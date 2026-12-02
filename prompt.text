@@ -1,0 +1,436 @@
+# ============================================
+# PROJECT — STEP BY STEP PROMPTS (BINOVA)
+# ============================================
+# STACK (সব prompt এ এটাই ধরা হয়েছে):
+#   Backend  : FastAPI (Python) + PostgreSQL 16 + SQLAlchemy + Alembic + Docker
+#   Frontend : Next.js 15 + JavaScript (ES2022+) + Tailwind CSS v4 + Docker
+#   টেস্ট     : pytest · Vitest · Playwright
+#
+# ব্যবহার: উপরে থেকে নিচে একটা একটা করে prompt কপি করে AI-কে দিব।
+# প্রতিটা step এর output আগের step এর সিদ্ধান্তের উপর দাঁড়ায়।
+# ============================================
+
+# ############################################
+# PART 1 — BACKEND (STEP 1 → 8)
+# ############################################
+
+
+# ------------------------------------------------
+# STEP 1 — PROJECT FEATURE PLANNING (মডিউল ২: ইউজার আর রোল ম্যানেজমেন্ট)
+# ------------------------------------------------
+PROMPT 1:
+
+"আমি 'Binova' নামে একটা মাল্টি-টেন্যান্ট SaaS প্রজেক্ট বানাব (দোকানের জন্য প্রোডাক্ট, স্টক, বিক্রয়, POS, কাস্টমার বাকি ও পেমেন্ট, রিটার্ন, খরচ, ড্যাশবোর্ড ও রিপোর্ট)। এখন শুধু মডিউল ২ — ইউজার আর রোল ম্যানেজমেন্টের জন্য প্ল্যানিং করব।
+
+Stack: backend FastAPI + PostgreSQL 16 + SQLAlchemy + Alembic + Docker, frontend Next.js 15 + JavaScript + Tailwind CSS v4 + Docker।
+
+মডিউল ২ লাগুলো:
+১. রেজিস্ট্রেশন (নতুন টেন্যান্ট + প্রথম Admin ইউজার)
+২. লগইন (ইমেইল + পাসওয়ার্ড, শুধু Active ইউজার পারবে)
+৩.“我的 প্রোফাইল” ভিউ (লগইন করার পর নিজের প্রোফাইল দেখতে পারবে)
+৪.“我的 প্রোফাইল” আপডেট (নাম ও পাসওয়ার্ড আপডেট করবে, ইমেইল বদলাতে পারবে না)
+৫. পাসওয়ার্ড রিসেট (ইমেইলে OTP, নতুন পাসওয়ার্ড সেট)
+৬. লগআউট (JWT টোকেন ব্ল্যাকলিস্ট)
+৭. ইউজার লিস্ট (শুধু Admin, নিজের টেন্যান্টের)
+৮. ইউজার তৈরি (শুধু Admin, রোল: Admin/Manager/Salesman, স্ট্যাটাস: Active/Inactive)
+৯. ইউজার আপডেট (শুধু Admin, নাম/রোল/স্ট্যাটাস, ইমেইল বদলানো যাবে না)
+১০. ইউজার ডিলিট (শুধু Admin)
+১১. ইউজার স্ট্যাটাস (Active/Inactive, Inactive হলে লগইন ব্লক)
+১২. রোল ভিত্তিক মেনু অ্যাক্সেস (Admin/Manager/Salesman)
+
+তুমি একজন senior product engineer এর মতো কাজ করো। এখন শুধু planning করো, কোড লিখো না।
+
+আমাকে এগুলো দাও:
+1. User roles / actors — কারা ব্যবহার করবে, কী কী পারমিশন থাকবে (Admin / Manager / Salesman)।
+2. Feature list — টেবিলে: feature name, description, priority (Must / Should / Could), MVP হবে কি না।
+3. MVP scope — প্রথম release-এ কী থাকবে, কী বাদ যাবে।
+4. User stories — প্রতিটা must-have feature এর জন্য 'As a ... I want ... so that ...'।
+5. প্রতিটা feature এর জন্য কোন API endpoint লাগবে — শুধু লিস্ট (method + path)।
+6. কোন কাজগুলো heavy / slow — যেগুলো background job এ যাবে (ইমেইল পাঠানো, রিপোর্ট তৈরি)। আলাদা করে লিস্ট দাও।
+7. Non-functional requirements — auth (JWT), multi-tenancy, rate limit, pagination, email notification, security (ইমেইল পরিবর্তনযোগ্য নয়, inactive ইউজার লগইন ব্লক)।
+8. Risky / unclear জায়গাগুলো আলাদা করে বলো (টেন্যান্ট রেজোলিউশন, ইমেইল ডেলিভারি, ইমেইল আপডেট লক)।
+
+শেষে একটা সংক্ষিপ্ত summary দাও যেটা README-তে রাখব।"
+
+
+# ------------------------------------------------
+# STEP 2 — DATABASE PLANNING (PostgreSQL)
+# ------------------------------------------------
+PROMPT 2:
+
+"Database: PostgreSQL 16। Backend: FastAPI (SQLAlchemy + Alembic ব্যবহার করব)।
+Features: [Step 1 এর ফাইনাল feature list পেস্ট করো]।
+Background job এ যাবে: [Step 1 এর heavy task লিস্ট]।
+
+এখন database planning করো। কোড দিও না, শুধু design।
+
+1. সব টেবিলের লিস্ট — প্রতিটার নাম আর এক লাইনে কাজ (users, menus, user_menus, role_default_menus, password_reset_otps, token_blacklist, tenants, ইত্যাদি)।
+2. প্রতিটা টেবিলের column: name, type (Postgres type), nullable, default, unique — টেবিল আকারে।
+  .users টেবিলে এই কলামগুলো অবশ্যই থাকবে: tenant_id (FK), name, email (LOWER(email) UNIQUE, পরিবর্তনযোগ্য নয়), password_hash, role (admin/manager/salesman), status (active/inactive), last_login_at।
+3. Relationship: one-to-one, one-to-many, many-to-many। কোন টেবিলে foreign key বসবে বলো।
+4. Enum / status field: কী কী value হতে পারে (Postgres enum নাকি varchar + check, যুক্তি দাও)।
+5. Index কোথায় লাগবে এবং কেন (search column, foreign key, unique)।
+6. সব টেবিলে common field: id (BIGINT IDENTITY, যুক্তি), created_at, updated_at, deleted_at (soft delete)।
+7. Background job এর জন্য দরকারি টেবিল / column (job status, retry count, error message)।
+8. একটা ERD বানाओ Mermaid format এ।
+9. Naming convention ঠিক করো (snake_case, plural table name)।
+10. Seed / dummy data কী কী লাগবে (ধরুন: প্রতিটি রোলের জন্য ডিফল্ট মেনু, tenants,ytest users)।
+
+শেষে Alembic migration order দাও: কোন টেবিল আগে তৈরি হবে।"
+
+
+# ------------------------------------------------
+# STEP 2.5 — DATABASE INDEX PLANNING (PostgreSQL)
+# ------------------------------------------------
+PROMPT 2.5:
+
+"Database: PostgreSQL 16। Table design: [Step 2 এর টেবিল ও কলাম ডিটেলস পেস্ট করো]।
+Feature list: [Step 1 এর ফাইনাল feature list]।
+
+এখন ডেটাবেস ইনডেক্স প্ল্যানিং করো। কোড দিও না, শুধু design।
+
+1. সাধারণ নিয়ম ঠিক করো:
+   - Primary Key (`id` BIGINT IDENTITY) → PostgreSQL নিজে থেকেই ইনডেক্স করে, আলাদা লাগবে না।
+   - `UNIQUE` constraint → নিজে থেকেই ইনডেক্স করে, আলাদা লাগবে না।
+   - `LOWER(name)` / `LOWER(email)`-expression unique → `CREATE UNIQUE INDEX` দিয়ে বানাবে।
+   - Foreign Key → PostgreSQL নিজে থেকে ইনডেক্স **করে না**। JOIN বা `ON DELETE RESTRICT/CASCADE` চেকে যে কলামগুলো ব্যবহার হবে, শুধু সেগুলোতে ইনডেক্স রাখবে।
+   - `tenant_id` আগে → মাল্টি-টেন্যান্ট কোয়েরিতে `WHERE tenant_id = ?` সবসময় থাকে, তাই composite ইনডেক্সে `tenant_id` প্রথম কলাম।
+   - নামকরণ: `uq_<table>_<cols>` (unique), `ix_<table>_<cols>` (সাধারণ)।
+2. প্রতিটা টেবিলের ইনডেক্স টেবিলে দাও: ইনডেক্স নাম, কলাম, ধরন (B-tree / Unique / Expression / Partial / Covering), কেন দরকার।
+3..users: `uq_users_email` on `LOWER(email)` (unique expression), `ix_users_tenant` on `(tenant_id)`।
+4. `token_blacklist`: `jti` unique index — প্রতিটি API রিকোয়েস্টে চেক হয়, তাই সবচেয়ে বেশি ব্যবহৃত লুকআপ।
+5. `user_menus`, `role_default_menus`: unique index on `(user_id, menu_id)` ও `(role, menu_id)`।
+6. `business_settings`: unique index on `(tenant_id)`।
+7. `colors`, `units`, `sizes`, `weights`, `categories`, `expense_categories`: `(tenant_id, LOWER(name))` unique expression + `(tenant_id, position)` b-tree।
+8. `products`: `(tenant_id, code)` unique, `(tenant_id, position)` b-tree, `(category_id, position)` b-tree (FK)।
+9. `stock_layers`: FIFO partial covering index on `(product_id, stock_date, id) INCLUDE (remaining_quantity) WHERE remaining_quantity > 0`; এছাড়া `(tenant_id, stock_date DESC)` b-tree।
+10. `customers`: `(tenant_id, phone)` unique, partial unique on `(tenant_id) WHERE is_walk_in = true`, partial `(tenant_id, total_due DESC) WHERE total_due > 0`।
+11. `sales_invoices`: `(tenant_id, invoice_no)` unique, `(tenant_id, invoice_date DESC, id DESC)`, `(tenant_id, status, invoice_date)`, `(customer_id, invoice_date DESC)` (FK)।
+12. `sales_invoice_items`: `(invoice_id)` (FK), `(product_id)` (FK)।
+13. `invoice_item_stock_allocations`: `(invoice_item_id)` (FK)।
+14. `payment_methods`: `(tenant_id, LOWER(name))` unique expression।
+15. `customer_payments`: `(invoice_id)` (FK), `(customer_id, payment_date DESC)` (FK), `(tenant_id, payment_date)`।
+16. `sales_returns`: `(tenant_id, return_no)` unique, `(tenant_id, return_date DESC)`।
+17. `sales_return_items`: `(return_id)` (FK), partial `(tenant_id, created_at DESC) WHERE return_type = 'wastage'`।
+18. `expenses`: `(tenant_id, expense_date DESC)`।
+19. ইচ্ছাকৃতভাবে যেগুলোতে ইনডেক্স রাখা হবে না (যেমন: `created_by` এককভাবে, খুব কম ব্যবহultured FK, একক `status`/`role`) ও তার কারণ দাও।
+20. ভবিষ্যতে লাগতে পারে এমন ইনডেক্সের লিস্ট দাও (যেমন: `pg_trgm` GIN on `products.name`, `customers.name`)।
+
+শেষে Alembic migration-এ `CREATE INDEX` কমান্ডের ক্রম দাও: কোন টেবিলের ইনডেক্স আগে তৈরি হবে।"
+
+
+# ------------------------------------------------
+# STEP 3 — BACKEND STRUCTURE (FastAPI)
+# ------------------------------------------------
+PROMPT 3:
+
+"Backend: FastAPI (Python)। Database: PostgreSQL (SQLAlchemy + Alembic)। Tables: [Step 2 এর টেবিল লিস্ট পেস্ট করো]।
+
+এখন project structure ঠিক করো। এখনো business logic লিখো না, শুধু ভিত্তি।
+
+1. পুরো folder structure tree আকারে দেখাও, প্রতিটা folder এর কাজ এক লাইনে।
+   - app/ (main.py, core/, api/v1/routers/, models/, schemas/, services/, db/, dependencies/)
+   - tests/, alembic/, .env.example
+2. প্রতি layer এর দায়িত্ব: router (শুধু request/response), service (business logic), model (DB), schema (Pydantic validation) — এক লাইনে করে।
+3. Pydantic schema convention — request schema vs response schema, config (from_attributes)।
+4. Environment variable এর লিস্ট দাও (.env.example) — DATABASE_URL, SECRET_KEY, JWT_SECRET_KEY,MAIL_* ইত্যাদি, কোনটা secret।
+5. Common middleware / dependency কী কী লাগবে: CORS, request logging, error handler, auth dependency, DB session dependency, rate limit, tenant resolution dependency।
+6. Standard API response format ঠিক করো — success আর error দুটোরই JSON shape দেখাও (FastAPI exception handler দিয়ে)।
+7. Error handling strategy — custom exception class, error code, HTTP status mapping (401 unauthorized, 403 forbidden, 404 not found, 409 duplicate)।
+8. Logging setup — কোন library, কোন level, format।
+9. Health check endpoint (/health) — DB check সহ কী রিটার্ন করবে।
+10. প্রথমে বানাতে হবে এমন boilerplate ফাইল লিস্ট দাও: main.py, config, db session, base model, router index, exception handler, .env.example।
+
+শেষে বলো: প্রথমে কোন ফাইলগুলো বানাব এবং কেন।"
+
+
+# ------------------------------------------------
+# STEP 4 — BACKGROUND JOBS (Email / Heavy Task)
+# ------------------------------------------------
+PROMPT 4:
+
+"Backend: FastAPI + PostgreSQL। Heavy task লিস্ট: [Step 1 থেকে — password reset email, welcome email]।
+
+এখন background job system এর design আর structure ঠিক করো।
+
+1. কোন কোন কাজ অবশ্যই background এ যাবে, আর কোনটা request এর ভেতরেই থাকবে — লিস্ট করো, যুক্তি দাও।
+2. Celery setup বানাও: broker (Redis), result backend, task module structure, worker start কমান্ড।
+3. Task folder structure দাও — প্রতিটা task আলাদা ফাইলে, naming convention সহ।
+4. Email পাঠানোর পূর্ণ design:
+   - email service class (SMTP), template কীভাবে render হবে (Jinja2), attachment support।
+   - dev এ email আসলে কোথায় যাবে (MailHog / console backend) — docker এ সেটা কীভাবে চলবে।
+   - retry policy, timeout, failure হলে কী হবে।
+5. Task trigger কীভাবে হবে — API endpoint থেকে .delay() / .apply_async(), আর transaction commit এর পরে পাঠানো নিশ্চিত করো।
+6. Idempotency — একই task দুইবার চলে গেলে duplicate email যাবে না, কীভাবে ঠেকাব।
+7. Job status tracking — কোন টেবিলে রাখব, user কীভাবে status দেখবে (endpoint দাও)।
+8. Celery Beat দরকার হবে কি না (scheduled job, cleanup, reminder) — থাকলে লিস্ট দাও।
+9. Failure handling: retry with backoff, max retry, dead letter / failed task log।
+10. Local এ test করার উপায় — task eager mode, unit test pattern।
+
+শেষে বলো: docker এ worker service কীভাবে compose এ বসবে (শুধু service ব্লক)।"
+
+
+# ------------------------------------------------
+# STEP 5 — DOCKER STEP (API + Postgres + Redis + Worker)
+# ------------------------------------------------
+PROMPT 5:
+
+"Stack: FastAPI + PostgreSQL + Redis (+ Celery worker)। Frontend: Next.js (পরে যোগ হবে)।
+
+এখন docker setup করো।
+
+1. docker-compose.yml বানাও — services: api (FastAPI), db (postgres 16), redis, worker (celery), [beat], [mailhog]।
+2. প্রতিটা service এর image, ports, environment, volumes, depends_on, healthcheck ঠিক করো।
+3. api এর Dockerfile — multi-stage, slim python base, non-root user, requirements আগে কপি করে layer cache।
+4. Development এ hot reload — volume mount + uvicorn --reload।
+5. .dockerignore ফাইল দাও।
+6. .env আর compose এর মধ্যে variable share কীভাবে হবে দেখাও (env_file)।
+7. Postgres data persist — named volume।
+8. startup order — db ready হলে api উঠবে, api না উঠলে worker শুরু হবে না (healthcheck condition / wait script)।
+9. Alembic migration compose থেকে কীভাবে চালাব (একবারের কমান্ড বা entrypoint)।
+10. Common কমান্ড লিস্ট: build, up, down, logs, exec shell, migrate, seed, worker log, rebuild without cache।
+11. Production এর জন্য আলাদা compose / Dockerfile stage দরকার হলে দাও।
+
+শেষে বলো: প্রথমবার চালানোর exact কমান্ড সিকোয়েন্স এবং কোন URL এ API দেখব (http://localhost:8000, Swagger: http://localhost:8000/docs)।"
+
+
+# ------------------------------------------------
+# STEP 6 — BACKEND SPRINT PLANNING
+# ------------------------------------------------
+PROMPT 6:
+
+"Feature list: [Step 1]। Database: [Step 2]। Structure: [Step 3]। Background job: [Step 4]। Docker: ready (Step 5)।
+
+এখন backend এর sprint planning করো। কোড লিখো না, শুধু plan।
+
+1. পুরো backend কে কয়টা sprint এ ভাগ করব ঠিক করো — প্রতিটা sprint ১ সপ্তাহ। মোট কত sprint বলো।
+2. প্রতিটা sprint এর জন্য লেখো:
+   - Sprint goal (এক লাইনে)
+   - Task list (checklist আকারে, ছোট টাস্ক)
+   - কোন কোন API endpoint এই sprint এ শেষ হবে
+   - কোন টেবিল / migration / background job লাগবে
+   - Definition of Done
+3. ক্রম ঠিক করো: foundation → auth → user & role management (মডিউল ২) → background job (email) → secondary module → integration → polish।
+4. প্রতিটা task এর effort (small / medium / large)।
+5. testing কোন sprint থেকে শুরু হবে বলো।
+6. রিস্কি টাস্ক চিহ্নিত করো (Celery, third-party email API, tenant isolation)।
+7. একটা টেবিল বানাও: Sprint | Goal | Endpoints | Tables | Jobs | DoD।
+
+শেষে বলো: আমি কোন sprint থেকে শুরু করব এবং প্রথম ৩টা কাজ কী।"
+
+
+# ------------------------------------------------
+# STEP 7 — BACKEND DEVELOPMENT (SPRINT BY SPRINT)
+# ------------------------------------------------
+PROMPT 7:
+
+"Sprint [নম্বর] শুরু করছি। Goal: [এই sprint এর goal]।
+Endpoints: [endpoint লিস্ট]। Tables: [টেবিল লিস্ট]। Jobs: [background job লিস্ট]।
+
+নিচের নিয়ম মেনে কোড লেখো:
+
+1. আগে কোডবেস পড়ো — folder structure, schema convention, error format, service pattern দেখে সেই প্যাটার্ন ফলো করো। নতুন প্যাটার্ন বানিও না।
+2. এক ফাইলে সব লিখবে না — router, schema, service, model, task আলাদা ফাইল।
+3. প্রতিটা endpoint এর জন্য যা যা লাগবে একসাথে পূর্ণ করো: schema + service + router + migration + test stub।
+4. Validation সবসময় Pydantic schema দিয়ে হবে, router এ manual check নয়।
+5. Error গ্লোবাল exception handler দিয়ে handle করো, প্রতিটা router এ try/except করে message লিখো না।
+6. DB access সবসময় service layer দিয়ে, router এ সরাসরি query নয়।
+7. Email / heavy কাজ অবশ্যই Celery task এ যাবে, request এর ভেতরে সরাসরি পাঠাবে না।
+8. প্রতিটা endpoint এ auth, permission, pagination, filtering ঠিকভাবে handle করো। Admin শুধু নিজের tenant_id এর ইউজার ম্যানেজ করবে।
+9. ইমেইল আপডেট রোধ করার লজিক রাখো (users.email immutable)।
+10. প্রতিটা endpoint এ storiesिले অ্যাক্সেস কন্ট্রোল যাচাই করো (অন্য টেন্যান্টের ডেটা দেখতে পাবে না)।
+
+শেষে বলো: কোন ফাইল তৈরি/পরিবর্তন হয়েছে, কোন migration লাগবে। সপ্তাহ শেষে checklist দাও: কোন endpoint কাজ করছে, কোনটা বাকি।"
+
+
+# ------------------------------------------------
+# STEP 8 — BACKEND TEST AUTOMATION
+# ------------------------------------------------
+PROMPT 8:
+
+"Backend এর মূল কাজ শেষ। এখন automated testing setup করো।
+Stack: FastAPI + PostgreSQL + Celery + Docker।
+
+1. Testing stack ঠিক করো — pytest, httpx/TestClient, pytest-asyncio, factory-boy।
+2. আলাদা test database কীভাবে ব্যবহার করব দেখাও (test env, docker service, per-test transaction rollback)।
+3. Test folder structure দাও: unit, integration, api, task test — কে কোথায় থাকবে।
+4. Test script / Makefile কমান্ড: test, test:watch, test:coverage।
+5. প্রতিটা module এর জন্য কী কী case লিখব:
+   - Service test — business logic (test DB)
+   - API test — endpoint + DB, status code, response shape
+   - Negative test — ভুল input (422), unauthorized (401), forbidden (403), not found (404), duplicate (409)
+6. Auth protected endpoint কীভাবে test করব (fixture দিয়ে token বানানো)।
+7. Celery task test — eager mode এ task চালানো, email পাঠানো mock করা, retry logic test।
+8. Fixtures / factory / seed helper বানাও।
+9. Coverage target ঠিক করো এবং কোন ফাইল বাদ যাবে বলো।
+10. CI pipeline (GitHub Actions) — lint (ruff) → type check (mypy) → test → coverage, docker service সহ।
+11. Flaky test এড়ানোর নিয়ম এবং test DB cleanup strategy।
+
+শেষে বলো: সব test চালানোর কমান্ড কী এবং একটা test fail হলে কীভাবে ধরব।"
+
+
+# ############################################
+# PART 2 — FRONTEND (STEP 9 → 13)
+# ############################################
+# শর্ত: backend + API documentation তৈরি হয়ে গেছে।
+# ক্রম: Design System → Architecture → API Layer → Docker → Sprint → Development → Test।
+# ############################################
+
+
+# ------------------------------------------------
+# STEP 9 — DESIGN SYSTEM (Next.js + Tailwind)
+# ------------------------------------------------
+PROMPT 9:
+
+"Frontend: Next.js + JavaScript + Tailwind CSS v4। প্রজেক্ট: Binova (দোকানের জন্য মাল্টি-টেন্যান্ট SaaS)।
+প্রোডাক্ট কী: দোকানের প্রোডাক্ট, স্টক, বিক্রয়, POS, কাস্টমার বাকি ও পেমেন্ট পরিচালনার সফটওয়্যার। ইউজার কারা: দোকানের মালিক (Admin), ম্যানেজার, বিক্রেতা (Salesman)।
+
+আগে শুধু design system ঠিক করো, কোনো page বানিও না।
+
+1. Tailwind theme এ color token ঠিক করো — primary, secondary, accent, background, surface, border, text, muted, success, warning, error। Hex value সহ, dark mode এর value আলাদা।
+2. Typography — font family, size scale, line height, weight, heading vs body mapping।
+3. Spacing, border radius, shadow, container max-width scale।
+4. Breakpoint ঠিক করো (Tailwind default ব্যবহার করব কি না, যুক্তি দাও)।
+5. Base component লিস্ট: Button, Input, Textarea, Select, Checkbox, Card, Modal, Table, Badge, Toast, Skeleton, Empty state, Pagination, Sidebar, Navbar।
+6. প্রতিটা component এর variant, prop (JSDoc দিয়ে documented) আর state (hover, focus, disabled, loading, error) বলো।
+7. File structure ঠিক করো — tailwind.config, globals.css, tokens, component folder; class merge utility (clsx + tailwind-merge) ব্যবহার করব কি না।
+8. Accessibility: focus ring, aria attribute, contrast, keyboard navigation।
+9. Icon library ঠিক করো (lucide-react)। UI element হিসেবে emoji ব্যবহার হবে না।
+10. একটা style guide page এর প্ল্যান দাও যেখানে সব token আর component দেখা যাবে।
+
+শেষে বলো: প্রথমে কোন ফাইলগুলো বানাব এবং কেন।"
+
+
+# ------------------------------------------------
+# STEP 10 — FRONTEND PROJECT ARCHITECTURE
+# ------------------------------------------------
+PROMPT 10:
+
+"Design system: [Step 9 এর সিদ্ধান্ত]। Backend: FastAPI + API documentation আছে। Project: Binova।
+
+এখন Next.js project architecture ঠিক করো। feature এখনো লিখো না, শুধু ভিত্তি।
+
+1. App Router ধরে পুরো folder structure tree আকারে — প্রতিটা folder এর কাজ এক লাইনে।
+   - app/ (route group, layout, page, loading, error), components/ (ui, shared, feature), lib/, hooks/, services/, types/, config/, public/।
+2. Route structure: কোন page লাগবে, কোনটা public, কোনটা protected, nested layout কীভাবে होगा।
+3. State management — server state (React Query / SWR), client state (Zustand / Context), কেন।
+4. Data fetching pattern — server component না client component, caching আর revalidation।
+5. Feature module convention — page, component, hook, service, type একসাথে কীভাবে থাকবে।
+6. Auth handling — token কোথায় রাখব (httpOnly cookie নাকি localStorage, যুক্তি), protected route guard, middleware।
+7. Error handling — global error boundary, not-found page, API error কে user message এ রূপান্তর।
+8. Environment variable লিস্ট (NEXT_PUBLIC_ কোথায় লাগবে) + .env.example।
+9. JavaScript config: jsconfig.json (path alias @/), ESLint + Prettier, Tailwind config। TypeScript নয় — `.js` / `.jsx` ফাইল।
+10. প্রথম বানাতে হবে এমন boilerplate ফাইল লিস্ট: root layout, providers, globals.css, api client, error boundary, not-found, .env.example।
+
+শেষে একটা checklist দাও: architecture setup শেষ হয়েছে কি না বোঝার জন্য।"
+
+
+# ------------------------------------------------
+# STEP 11 — API LAYER SETUP (FastAPI doc অনুযায়ী)
+# ------------------------------------------------
+PROMPT 11:
+
+"এখন backend এর API documentation ধরে frontend এর পুরো API layer তৈরি করো। কোড লেখো, কিন্তু UI page বানিও না।
+
+FastAPI API documentation:
+[এখানে পেস্ট করো — endpoint, method, request body, response, status code, auth header। FastAPI এর /docs JSON বা OpenAPI spec দিলে আরও ভালো]
+
+Architecture: [Step 10 এর folder structure]।
+
+1. প্রতিটা endpoint এর জন্য JSDoc `@typedef` — request, response, query param, path param। আলাদা ফাইলে রাখো (types.js), এক ফাইলে সব না।
+2. Base API client (fetch বা axios) — base URL env থেকে, auth token attach, JSON parse, timeout, error normalize।
+3. ApiError class / mapper — FastAPI এর error response (detail, 422 validation error) কে user-friendly message এ রূপান্তর।
+4. প্রতি feature এর service ফাইল (services/user.service.js) — শুধু API call, UI logic না।
+5. প্রতিটা service function এর hook (React Query / SWR) — loading, error, refetch সহ।
+6. Query key convention এবং stale time / cache invalidation কোথায় কী হবে।
+7. Auth endpoint এর জন্য interceptor / wrapper — 401 হলে কী হবে (refresh বা logout)।
+8. OpenAPI JSON থেকে type স্কিমা পড়ে JSDoc typedef হাতে লেখা হবে (openapi-typescript ব্যবহার হবে না, কারণ project JS)। কীভাবে গোছাবে দেখাও।
+9. MSW দিয়ে API mock করার ব্যবস্থা রাখো, যাতে backend ছাড়াও UI বানানো যায়।
+10. একটা টেবিল দাও: Feature | Endpoint | Service file | Hook name।
+
+শেষে বলো: কোন ফাইল তৈরি হয়েছে এবং কোন endpoint এখনো doc এ নেই।"
+
+
+# ------------------------------------------------
+# STEP 12 — DOCKER SETUP (FRONTEND + FULL STACK)
+# ------------------------------------------------
+PROMPT 12:
+
+"এখন frontend এর docker setup করো, যাতে backend + db + redis + worker এর সাথেই একসাথে চলে।
+
+Stack: Next.js, Node, Tailwind। Backend: FastAPI docker এ চলছে।
+
+1. frontend Dockerfile — multi-stage (deps → builder → runner), ছোট base image (node-alpine), non-root user।
+2. compose এ frontend service যোগ করো — volume mount, hot reload, port mapping।
+3. Production এর জন্য আলাদা build stage / docker-compose.prod.yml।
+4. NEXT_PUBLIC_ env build time এ লাগে — ঠিকভাবে handle করার উপায় দেখাও।
+5. Networking: browser থেকে API এর URL vs container থেকে internal URL (http://api:8000) — কোথায় কোনটা, স্পষ্ট করো। CORS কোথায় সেট করতে হবে বলো।
+6. .dockerignore (node_modules, .next, .env)।
+7. Health check এবং frontend কখন উঠবে (api ready হলে)।
+8. Common কমান্ড: build, up, down, logs, exec shell, rebuild without cache।
+9. পূর্ণ compose ফাইল দেখাও — services: frontend, api, worker, beat, db, redis, mailhog।
+10. Dev আর prod এর পার্থক্য এক টেবিলে দাও।
+
+শেষে বলো: প্রথমবার চালানোর exact কমান্ড এবং কোন URL এ app দেখব।"
+
+
+# ------------------------------------------------
+# STEP 13 — FRONTEND SPRINT PLANNING
+# ------------------------------------------------
+PROMPT 13:
+
+"Design system: ready (Step 9)। Architecture: ready (Step 10)। API layer: ready (Step 11)। Docker: ready (Step 12)।
+Backend API endpoints: [এখানে endpoint লিস্ট]।
+
+এখন frontend এর sprint planning করো। কোড লিখো না, শুধু plan।
+
+1. পুরো frontend কে কয়টা sprint এ ভাগ করব ঠিক করো — প্রতিটা sprint ১ সপ্তাহ। মোট কত sprint বলো।
+2. প্রতিটা sprint এর জন্য লেখো:
+   - Sprint goal (এক লাইনে)
+   - Task list (checklist)
+   - কোন page / screen এই sprint এ শেষ হবে
+   - কোন API hook ব্যবহার হবে
+   - Definition of Done
+3. ক্রম ঠিক করো: shell layout → auth page → profile page → user management page (শুধু Admin) → secondary page → responsive polish → loading/empty/error state → final QA।
+4. প্রতিটা task এর effort (small / medium / large)।
+5. testing কোন sprint থেকে শুরু হবে।
+6. রিস্কি টাস্ক চিহ্নিত করো।
+7. টেবিল বানাও: Sprint | Goal | Pages | API Hooks | DoD।
+
+শেষে বলো: কোন sprint থেকে শুরু করব এবং প্রথম ৩টা কাজ কী।"
+
+
+# ############################################
+# QUICK REFERENCE
+# ############################################
+# Backend  : 1 → 2 → 2.5 → 3 → 4 → 5 → 6 → 7 → 8
+# Frontend : 9 → 10 → 11 → 12 → 13
+#
+# কোন step এ কোন ইনপুট লাগবে:
+#  1 → শুধু প্রজেক্টের আইডিয়া (Binova, মডিউল ২)
+#  2 → Step 1 এর feature list
+#  3 → Step 2 এর টেবিল লিস্ট
+#  4 → Step 1 এর heavy task লিস্ট
+#  5 → stack (fixed)
+#  6 → Step 1-5 এর আউটপুট
+#  7 → Step 6 এর একটা sprint
+#  8 → পুরো backend কোড
+#  9 → প্রজেক্টের আইডিয়া + ইউজার
+# 10 → Step 9 এর design সিদ্ধান্ত
+# 11 → backend API doc (FastAPI /docs)
+# 12 → Step 10 এর structure
+# 13 → Step 9-12 এর আউটপুট
+# ============================================
+
+# ------------------------------------------------
+# নিয়ম
+# ------------------------------------------------
+# - একটা step শেষ না হলে পরেরটায় যাব না।
+# - প্রতিটা step এর আউটপুট ফাইলে সেভ করব।
+# - TODO.md এ টিক দিব।
+# - নতুন prompt এলে নিচে যোগ করব, মুছব না।
+
+# ------------------------------------------------
+# USER PROMPT LOG
+# ------------------------------------------------
+# (এখনো খালি)

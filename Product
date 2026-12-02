@@ -1,0 +1,91 @@
+# 📦 Feature Planning — Module by Module
+
+> **নিয়ম:** প্রতিটা module এর নাম আগে, তারপর সেই module এর ভেতরে ফিচারগুলোর নাম, তারপর প্রতিটা ফিচারের ভেতরে কী কী থাকবে।
+>
+> **টেবিল ফরম্যাট:** `Feature` = ফিচারের নাম · `Feature Details` = ফিচারটার ভেতরে কী কী থাকবে · `Role / Access` = কে ব্যবহার করতে পারবে।
+
+**Application type:** Multi-tenant (প্রতিটা tenant এর নিজের Admin, নিজের data — অন্য tenant কিছু দেখবে না)
+
+---
+
+## Module Index
+
+| # | Module | Feature সংখ্যা | Status |
+|---|---|---|---|
+| 1 | **Authentication Module** | 5 | 🟡 চলছে |
+| 2 | **User & Role Management** | 5 | 🟡 চলছে |
+| 3 | [Module Name] | — | ⬜ |
+
+---
+
+## Module 1 — Authentication Module
+
+> Registration · Login (JWT) · Logout · Forgot Password (OTP) · Password Reset (OTP)
+
+| # | Feature | Feature Details | Role / Access |
+|---|---|---|---|
+| 1 | **Registration** | Form field: **Name, Email, Password, Role**। Registration শেষ হলে ইউজার তৈরি হবে। Email duplicate হলে error। Password hash করে (bcrypt/argon2) সেভ হবে। **Role column আছে** — নতুন রেজিস্ট্রেশনে **default role = Admin**, পরে বদলানো যাবে। | Public (login ছাড়া) |
+| 2 | **Login (Email + Password)** | Email + password দিয়ে login। সফল হলে **JWT token** issue হবে (access + refresh)। ভুল password / ভুল email এ generic error। Login সফল হলে session তৈরি। | সব role |
+| 3 | **Logout** | Logged-in user logout করতে পারবে — token invalidate / refresh token revoke, frontend থেকে token মুছে যাবে। | Logged-in user |
+| 4 | **Forgot Password (OTP)** | User শুধু **email** দিবে → সেই email এ **৬ ডিজিটের OTP** যাবে (background job)। OTP verify হলে নতুন password দিতে পারবে। OTP expiry, ভুল OTP limit, resend option। | Public |
+| 5 | **Password Reset (OTP)** | আলাদা অপশন — user নিজের **email address** দিলে সেই email এ **৬ ডিজিট OTP** → verify → আসল password reset। OTP একবারই ব্যবহারযোগ্য, expire হবে। | Public / Logged-in |
+
+**প্রযুক্তি নোট**
+- Password কখনো plain text নয় — bcrypt/argon2 hash
+- JWT: access token (short) + refresh token (long), SECRET_KEY env এ
+- OTP: ৬ ডিজিট, DB তে hash করে রাখা, expiry timestamp, attempt count
+- OTP email → **Celery background job**
+
+---
+
+## Module 2 — User & Role Management
+
+> My Profile · User List (Admin) · User Status · Role · Tenant Isolation
+
+| # | Feature | Feature Details | Role / Access |
+|---|---|---|---|
+| 1 | **My Profile** | Login করার পর ইউজার নিজের profile দেখতে পারবে। চাইলে **update** করতে পারবে (নাম, ছবি ইত্যাদি)। চাইলে এখান থেকেই **password reset** করতে পারবে। **কিন্তু নিজের email address change করতে পারবে না।** | Logged-in user (সব role) |
+| 2 | **User List (Admin)** | Admin এর জন্য user list — **Create / Update / Delete / Show** (full CRUD)। **শুধু নিজের tenant এর user** দেখতে ও বদলাতে পারবে, অন্য tenant এর কিছু নয়। Search + filter + pagination। | **শুধু Admin** (নিজের tenant) |
+| 3 | **User Status (Active / Inactive)** | প্রতিটা user এর status থাকবে। **Active** হলে login করতে পারবে, **Inactive** হলে **login করতে পারবে না** (blocked message)। Admin status বদলাতে পারবে; inactive হলে চলতি session/token revoke। | Admin (বদলাতে), সব (নিজের status দেখতে) |
+| 4 | **Role** | ৩ ধরনের role — **Admin, Manager, Salesman**। role অনুযায়ী কী কী করতে পারবে সেটা **পরে ঠিক হবে** (permission matrix পরে যোগ হবে)। role বদলানো যাবে Admin এর মাধ্যমে। | Admin (assign), সব (নিজের role দেখতে) |
+| 5 | **Tenant Isolation** | Multi-tenant — প্রতিটা user একটা tenant এর অধীনে। নিজের tenant এর বাইরে কোনো data দেখা/বদলানো যাবে না। Admin শুধু নিজের tenant এর admin। | সব (সিস্টেম লেভেলে enforced) |
+
+**প্রযুক্তি নোট**
+- `users` টেবিলে থাকবে: `tenant_id`, `role`, `status`, `name`, `email` (unique), `password_hash`, timestamps
+- Email immutable — update schema তে email field রাখা হবে না (backend এ reject)
+- Status `inactive` হলে login এ **403** এবং existing refresh token revoke
+- সব query তে `tenant_id` filter — নাহলে cross-tenant leak
+
+---
+
+## Module 3 — [Module Name]
+
+| # | Feature | Feature Details | Role / Access |
+|---|---|---|---|
+| 1 | [ফিচার নাম] | [ফিচারটার ভেতরে কী কী থাকবে] | [কে পারবে] |
+
+---
+
+## Role তালিকা
+
+| Role | কী করতে পারবে |
+|---|---|
+| **Admin** | সব কিছু (নিজের tenant এর মধ্যে) — Registration এ default role |
+| **Manager** | [পরে ঠিক হবে — আপনি বলবেন] |
+| **Salesman** | [পরে ঠিক হবে — আপনি বলবেন] |
+
+---
+
+## Background Job এর জন্য চিহ্নিত কাজ
+
+| # | কাজ | কোন Module থেকে | কেন background এ (Celery) |
+|---|---|---|---|
+| 1 | OTP email পাঠানো | Module 1 (Forgot / Reset Password) | SMTP slow, fail হলে retry |
+| 2 | Welcome email (registration / admin created user) | Module 1, 2 | Response আটকে রাখা যাবে না |
+
+---
+
+## নোট
+
+- Priority পরে ঠিক করব: **Must / Should / Could**
+- MVP এ কী কী থাকবে আলাদা করে চিহ্নিত করব।

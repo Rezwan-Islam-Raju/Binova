@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binova ইউজার জার্নি</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@400..800&family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<style>
+/* পেজ লেআউট: প্রতিটা স্লাইড 1920×1080, স্ক্রিনের প্রস্থ অনুযায়ী ছোট-বড় হয় */
+html, body { margin: 0; background: #0E1822; }
+body { padding: 24px 16px 48px; box-sizing: border-box; }
+.frame { position: relative; width: 100%; max-width: 1600px; margin: 0 auto 24px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,.35); }
+.frame > section { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; transform-origin: top left; transform: scale(var(--s, 0.5)); }
+section h1, section h2, section h3, section p { margin: 0; }
+section aside { display: none; }
+section table { width: 100%; border-collapse: collapse; }
+section th, section td { padding: 0.35em 0.6em; text-align: left; border-bottom: 1px solid rgba(201, 212, 222, 0.35); }
+section th { font-weight: 700; }
+
+/* ডেকের স্টাইল (deck.css) */
+section { background: #F6F4EE; color: #1B2733; font-family: 'Hind Siliguri', Arial, sans-serif; padding: 128px; box-sizing: border-box; display: flex; flex-direction: column; gap: 40px; }
+section.alt { background: #E8ECF0; }
+section.dark { background: #13212E; color: #F6F4EE; }
+section.cover { justify-content: flex-end; gap: 32px; }
+
+h1, h2, h3 { font-family: 'Baloo Da 2', Arial, sans-serif; font-weight: 700; }
+h1 { font-size: 128px; line-height: 1.1; color: #13212E; }
+h2 { font-size: 64px; line-height: 1.15; color: #13212E; }
+h3 { font-size: 34px; line-height: 1.2; color: #13212E; }
+p { font-size: 28px; line-height: 1.45; }
+
+.dark h1 { color: #F6F4EE; }
+.head { display: flex; flex-direction: column; gap: 8px; }
+.eyebrow { font-size: 26px; font-weight: 600; color: #B5560F; }
+.dark .eyebrow { color: #F2A65A; }
+.lede { font-size: 36px; color: #C9D4DE; max-width: 1300px; }
+.meta { font-size: 26px; color: #9FB0C0; }
+
+.flow { display: flex; align-items: stretch; gap: 12px; }
+.arr { font-size: 44px; font-weight: 700; color: #B5560F; align-self: center; }
+.step { flex: 1; background: #FDFCF9; border: 3px solid #D3D9E0; border-radius: 20px; padding: 26px; display: flex; flex-direction: column; gap: 10px; }
+.step.key { border-color: #B5560F; }
+.step.mini { padding: 18px 20px; justify-content: center; }
+.step .num { font-size: 24px; font-weight: 700; color: #B5560F; }
+.step .txt { font-size: 26px; line-height: 1.4; color: #4A5563; }
+.step .strong { font-size: 26px; line-height: 1.4; color: #1B2733; font-weight: 600; }
+
+.chip { background: #EEF1F4; border-radius: 12px; padding: 8px 16px; font-size: 26px; line-height: 1.35; color: #1B2733; }
+.chip.hot { background: #FBE7D6; }
+.label { font-size: 28px; font-weight: 600; color: #13212E; }
+.note { background: #13212E; color: #F6F4EE; border-radius: 16px; padding: 22px 32px; font-size: 26px; line-height: 1.45; }
+
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.pills { display: flex; gap: 16px; align-items: center; }
+.pill { background: #FDFCF9; border: 3px solid #D3D9E0; border-radius: 40px; padding: 10px 28px; font-size: 28px; font-weight: 600; color: #1B2733; }
+.pill.done { background: #13212E; border-color: #13212E; color: #F6F4EE; }
+
+.fifo { display: grid; grid-template-columns: 1fr 260px 1fr; gap: 32px; align-items: center; }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.mid { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.mid .big { font-size: 64px; font-weight: 700; color: #B5560F; line-height: 1; }
+.mid .cap { font-size: 26px; font-weight: 600; color: #13212E; text-align: center; }
+.total { background: #13212E; border-radius: 20px; padding: 22px 26px; display: flex; flex-direction: column; gap: 4px; }
+.total .k { font-size: 24px; color: #C9D4DE; }
+.total .v { font-size: 40px; font-weight: 700; color: #F2A65A; line-height: 1.2; }
+
+.grid-table { font-size: 26px; color: #1B2733; }
+</style>
+</head>
+<body>
+<div class="frame">
+<section id="cover" class="dark cover">
+<p class="eyebrow">Binova · প্রোডাক্ট ইঞ্জিনিয়ারিং</p>
+<h1>ইউজার জার্নি</h1>
+<p class="lede">রেজিস্ট্রেশন থেকে রিপোর্ট পর্যন্ত: ইউজার কোন ফিচার থেকে কোন ফিচারে যায়</p>
+<p class="meta">ভিত্তি: প্রজেক্টের ফিচার প্ল্যানিং (১৫টা মডিউল) ও ডেটাবেস প্ল্যানিং</p>
+<aside>এই ডেকে প্রথমে পুরো জার্নি এক স্লাইডে, তারপর লম্বা জার্নিগুলো আলাদা স্লাইডে বিস্তারিত।</aside>
+</section>
+</div>
+<div class="frame">
+<section id="overview">
+<div class="head">
+<p class="eyebrow">এক নজরে</p>
+<h2>পুরো ইউজার জার্নি চার ধাপে</h2>
+</div>
+<div class="flow">
+<div class="step key">
+<p class="num">ধাপ ১</p>
+<h3>শুরু</h3>
+<p class="chip">রেজিস্ট্রেশন</p>
+<p class="chip">লগইন</p>
+<p class="chip">ফরগেট পাসওয়ার্ড</p>
+</div>
+<p class="arr">→</p>
+<div class="step">
+<p class="num">ধাপ ২ · একবার</p>
+<h3>সেটআপ</h3>
+<p class="chip">বিজনেস সেটিংস</p>
+<p class="chip">টিম ও মেনু</p>
+<p class="chip">অ্যাট্রিবিউট</p>
+<p class="chip">ক্যাটাগরি</p>
+<p class="chip">প্রোডাক্ট</p>
+</div>
+<p class="arr">→</p>
+<div class="step">
+<p class="num">ধাপ ৩ · প্রতিদিন</p>
+<h3>কাজ</h3>
+<p class="chip">স্টক অ্যাড</p>
+<p class="chip hot">সেলস ইনভয়েস</p>
+<p class="chip">কাস্টমার পেমেন্ট</p>
+<p class="chip">রিটার্ন ও ওয়েস্টেজ</p>
+<p class="chip">খরচ</p>
+</div>
+<p class="arr">→</p>
+<div class="step">
+<p class="num">ধাপ ৪ · নজরদারি</p>
+<h3>হিসাব দেখা</h3>
+<p class="chip">ড্যাশবোর্ড</p>
+<p class="chip">রিপোর্টস</p>
+</div>
+</div>
+<p class="note">লগইনের পর সবাই ড্যাশবোর্ডে আসে। কে কোন ফিচারে যেতে পারবে, তা ঠিক করে তার মেনু অ্যাক্সেস (মডিউল ৩)।</p>
+<aside>ধাপ ২ সাধারণত একবারই করা হয়, পরে দরকার হলে ফিরে আসা যায়। ধাপ ৩ প্রতিদিনের কাজ, আর তার কেন্দ্র হলো সেলস ইনভয়েস। পরের স্লাইডগুলোতে প্রতিটা ধাপের বিস্তারিত।</aside>
+</section>
+</div>
+<div class="frame">
+<section id="auth" class="alt">
+<div class="head">
+<p class="eyebrow">মডিউল ১ · অথেন্টিকেশন</p>
+<h2>রেজিস্ট্রেশন থেকে লগআউট</h2>
+</div>
+<div class="flow">
+<div class="step key">
+<p class="num">১</p>
+<h3>রেজিস্ট্রেশন</h3>
+<p class="txt">Name, Email, Password দিয়ে অ্যাকাউন্ট। প্রথম ইউজারের রোল হয় Admin।</p>
+</div>
+<p class="arr">→</p>
+<div class="step">
+<p class="num">২</p>
+<h3>লগইন</h3>
+<p class="txt">Email ও Password। Inactive ইউজার আটকে যাবে। সফল হলে JWT টোকেন।</p>
+</div>
+<p class="arr">→</p>
+<div class="step">
+<p class="num">৩</p>
+<h3>অ্যাপ ব্যবহার</h3>
+<p class="txt">ড্যাশবোর্ডে আসে, নিজের মেনু অ্যাক্সেস অনুযায়ী বাকি ফিচারে যায়।</p>
+</div>
+<p class="arr">→</p>
+<div class="step">
+<p class="num">৪</p>
+<h3>লগআউট</h3>
+<p class="txt">টোকেন ব্ল্যাকলিস্টে যায়, তারপর আর কাজ করে না।</p>
+</div>
+</div>
+<p class="label">পাসওয়ার্ড ভুলে গেলে (লগইন পেজ থেকে)</p>
+<div class="flow">
+<div class="step mini"><p class="strong">Email দেয়</p></div>
+<p class="arr">→</p>
+<div class="step mini"><p class="strong">Email-এ ৪ ডিজিটের OTP</p></div>
+<p class="arr">→</p>
+<div class="step mini"><p class="strong">OTP ভেরিফাই</p></div>
+<p class="arr">→</p>
+<div class="step mini"><p class="strong">নতুন পাসওয়ার্ড</p></div>
+<p class="arr">→</p>
+<div class="step mini"><p class="strong">আবার লগইন</p></div>
+</div>
+<aside>রেজিস্ট্রেশনের সময় পেছনে নতুন টেন্যান্ট, Walk-in Customer আর ডিফল্ট মেনু তৈরি হবে বলে ধরে নেওয়া হয়েছে (শেষ স্লাইড দেখুন)। পাসওয়ার্ড রিসেট মাই প্রোফাইল থেকেও করা যায়।</aside>
+</section>
+</div>
+<div class="frame">
+<section id="team">
+<div class="head">
+<p class="eyebrow">মডিউল ২–৩ · ইউজার, রোল ও মেনু পারমিশন</p>
+<h2>Admin যেভাবে টিম সাজায়</h2>
+</div>
+<div class="flow">
+<div class="step">
+<p class="num">১</p>
+<h3>ইউজার লিস্ট</h3>
+<p class="txt">শুধু Admin, শুধু নিজের টেন্যান্টের ইউজার।</p>
+</div>
+<p class="arr">→</p>
+<div class="step key">
+<p class="num">২</p>
+<h3>নতুন ইউজার</h3>
+<p class="txt">Name, Email, Password ও Role (Manager বা Salesman)।</p>
+</div>
+<p class="arr">→</p>
+<div class="step">
+<p class="num">৩</p>
+<h3>ডিফল্ট মেনু</h3>
+<p class="txt">রোল অনুযায়ী মেনু নিজে থেকেই যোগ হয়।</p>
+</div>
+<p class="arr">→</p>
+<div class="step">
+<p class="num">৪</p>
+<h3>ইউজার মেনুস</h3>
+<p class="txt">Admin চাইলে কোনো ইউজারের মেনু বাড়াতে বা কমাতে পারে।</p>
+</div>
+<p class="arr">→</p>
+<div class="step">
+<p class="num">৫</p>
+<h3>স্ট্যাটাস</h3>
+<p class="txt">Inactive করলে সেই ইউজার আর লগইন করতে পারে না।</p>
+</div>
+</div>
+<p class="note">সব ইউজারের জন্য: মাই প্রোফাইল থেকে প্রোফাইল দেখা, আপডেট ও পাসওয়ার্ড রিসেট। Email বদলানো যায় না।</p>
+<aside>কোন রোল কী কী করতে পারবে, তা এখনও ঠিক হয়নি; ঠিক হলে ডিফল্ট মেনুর তালিকা সেই অনুযায়ী বসবে। ধাপ ৪-এ Admin মেনু কম-বেশি করতে পারে, এটা ধরে নেওয়া।</aside>
+</section>
+</div>
+<div class="frame">
+<section id="catalog" class="alt">
+<div class="head">
+<p class="eyebrow">মডিউল ৪–৮ · সেটআপ</p>
+<h2>বিজনেস সেটআপ থেকে প্রথম স্টক পর্যন্ত</h2>
+</div>
+<div class="flow">
+<div class="step">
+<p class="num">১ · মডিউল ৪</p>
+<h3>বিজনেস সেটিংস</h3>
+<p class="txt">Logo, নাম, VAT %, Lowest Quantity, Currency ও Invoice Type।</p>
+</div>
+<p class="arr">→</p>
+<div class="step">
+<p class="num">২ · মডিউল ৫</p>
+<h3>অ্যাট্রিবিউট</h3>
+<p class="txt">Color, Unit, Size, Weight। নাম কেস-ইনসেনসিটিভ ইউনিক।</p>
+</div>
+<p class="arr">→</p>
+<div class="step">
+<p class="num">৩ · মডিউল ৬</p>
+<h3>ক্যাটাগরি</h3>
+<p class="txt">নাম, ইমেজ (অপশনাল), Drag &amp; Drop করে ক্রম।</p>
+</div>
+<p class="arr">→</p>
+<div class="step key">
+<p class="num">৪ · মডিউল ৭</p>
+<h3>প্রোডাক্ট</h3>
+<p class="txt">কোড অটো। ক্যাটাগরি, অ্যাট্রিবিউট ও Sales Price বাছাই।</p>
+</div>
+<p class="arr">→</p>
+<div class="step">
+<p class="num">৫ · মডিউল ৮</p>
+<h3>স্টক অ্যাড</h3>
+<p class="txt">Purchase Unit Cost, Quantity ও তারিখ দিলে নতুন FIFO লেয়ার।</p>
+</div>
+</div>
+<p class="note">ক্রমটা জরুরি: ক্যাটাগরি ছাড়া প্রোডাক্ট তৈরি হয় না, প্রোডাক্ট ছাড়া স্টক যোগ হয় না, আর স্টক ছাড়া বিক্রি হয় না।</p>
+<aside>বিজনেস সেটিংসের VAT % আর Lowest Quantity পরে ইনভয়েস ও লো স্টক লিস্টে কাজে লাগে। স্টকে পর্যাপ্ত পরিমাণ না থাকলে বিক্রি আটকে যাবে, এটা ধরে নেওয়া।</aside>
+</section>
+</div>
+<div class="frame">
+<section id="sales">
+<div class="head">
+<p class="eyebrow">মডিউল ১০ · সেলস ইনভয়েস</p>
+<h2>একটা বিক্রি যেভাবে সম্পূর্ণ হয়</h2>
+</div>
+<div class="flow">
+<div class="step">
+<p class="num">১</p>
+<h3>নতুন ইনভয়েস</h3>
+<p class="txt">Draft হিসেবে তৈরি। কাস্টমার বাছাই, ডিফল্ট Walk-in।</p>
+</div>
+<p class="arr">→</p>
+<div class="step">
+<p class="num">২</p>
+<h3>প্রোডাক্ট লাইন</h3>
+<p class="txt">Quantity, Unit Price ও Line Discount।</p>
+</div>
+<p class="arr">→</p>
+<div class="step">
+<p class="num">৩</p>
+<h3>অটো হিসাব</h3>
+<p class="txt">Sub Total → Taxable → VAT → Grand Total।</p>
+</div>
+<p class="arr">→</p>
+<div class="step key">
+<p class="num">৪</p>
+<h3>Completed</h3>
+<p class="txt">FIFO-তে স্টক কাটা হয়। কাস্টমারের Total Sale ও Due আপডেট।</p>
+</div>
+<p class="arr">→</p>
+<div class="step">
+<p class="num">৫</p>
+<h3>পেমেন্ট ও PDF</h3>
+<p class="txt">পুরো বা আংশিক পেমেন্ট। Standard বা Thermal PDF।</p>
+</div>
+</div>
+<p class="note">Draft অবস্থায় Edit ও Delete করা যায়, কিন্তু পেমেন্ট নেওয়া যায় না। Completed হলে স্টক ও হিসাব স্থায়ী হয়ে যায়।</p>
+<aside>Taxable = Sub Total − Invoice Discount; VAT = Taxable × VAT Rate ÷ 100; Grand Total = Taxable + VAT; Due = Grand Total − Return − (Paid − Refund)। Edit ও Delete শুধু Draft-এ, আর তৈরির সময় পুরো পেমেন্ট হলে ইনভয়েস সরাসরি Completed হবে কি না, এগুলো এখনও নিশ্চিত নয়।</aside>
+</section>
+</div>
+<div class="frame">
+<section id="fifo" class="alt">
+<div class="head">
+<p class="eyebrow">মডিউল ৮ · FIFO উদাহরণ</p>
+<h2>বিক্রির সময় স্টক কোন লেয়ার থেকে কাটে</h2>
+</div>
+<div class="fifo">
+<div class="stack">
+<p class="label">বিক্রির আগে</p>
+<div class="step">
+<h3>লেয়ার A · ১ জানুয়ারি</h3>
+<p class="txt">১০ পিস, প্রতিটা ৳৫০</p>
+</div>
+<div class="step">
+<h3>লেয়ার B · ১০ জানুয়ারি</h3>
+<p class="txt">১০ পিস, প্রতিটা ৳৬০</p>
+</div>
+</div>
+<div class="mid">
+<p class="big">→</p>
+<p class="cap">১৫ পিস বিক্রি</p>
+</div>
+<div class="stack">
+<p class="label">বিক্রির পর</p>
+<div class="step key">
+<h3>লেয়ার A থেকে ১০ পিস</h3>
+<p class="txt">১০ × ৳৫০ = ৳৫০০ · বাকি ০</p>
+</div>
+<div class="step">
+<h3>লেয়ার B থেকে ৫ পিস</h3>
+<p class="txt">৫ × ৳৬০ = ৳৩০০ · বাকি ৫</p>
+</div>
+<div class="total">
+<p class="k">এই বিক্রির আসল ক্রয়মূল্য (COGS)</p>
+<p class="v">৳৮০০</p>
+</div>
+</div>
+</div>
+<p class="note">পুরনো লেয়ার আগে খালি হয়। যে লেয়ার থেকে একবার বিক্রি হয়েছে, সেটা আর Edit বা Delete করা যায় না।</p>
+<aside>সংখ্যাগুলো শুধু বোঝানোর জন্য উদাহরণ। কোন লেয়ার থেকে কত পিস গেছে, তা invoice_item_stock_allocations টেবিলে থাকে; প্রফিট, রিস্টক আর ওয়েস্টেজের লস এখান থেকেই হিসাব হয়।</aside>
+</section>
+</div>
+<div class="frame">
+<section id="payment">
+<div class="head">
+<p class="eyebrow">মডিউল ৯ ও ১১ · কাস্টমার ও পেমেন্ট</p>
+<h2>বাকি টাকা যেভাবে আদায় হয়</h2>
+</div>
+<div class="flow">
+<div class="step">
+<p class="num">১</p>
+<h3>Due থাকা ইনভয়েস</h3>
+<p class="txt">শুধু Completed বা Returned ইনভয়েসে পেমেন্ট নেওয়া যায়।</p>
+</div>
+<p class="arr">→</p>
+<div class="step">
+<p class="num">২</p>
+<h3>কাস্টমার ডিউ লিস্ট</h3>
+<p class="txt">কোন কাস্টমারের কাছে কত টাকা বাকি।</p>
+</div>
+<p class="arr">→</p>
+<div class="step key">
+<p class="num">৩</p>
+<h3>পেমেন্ট নেওয়া</h3>
+<p class="txt">Amount, মেথড (Cash, bKash, Card) ও তারিখ।</p>
+</div>
+<p class="arr">→</p>
+<div class="step">
+<p class="num">৪</p>
+<h3>অটো আপডেট</h3>
+<p class="txt">ইনভয়েসের Paid ও Due, কাস্টমারের Total Paid ও Total Due।</p>
+</div>
+</div>
+<p class="label">ইনভয়েসের পেমেন্ট স্ট্যাটাস যেভাবে বদলায়</p>
+<div class="pills">
+<p class="pill">Unpaid</p>
+<p class="arr">→</p>
+<p class="pill">Partial</p>
+<p class="arr">→</p>
+<p class="pill done">Paid</p>
+</div>
+<p class="note">এক কাস্টমারের ইনভয়েসে অন্য কাস্টমারের পেমেন্ট নেওয়া যায় না। প্রতিটা পেমেন্ট কাস্টমারের পেমেন্ট হিস্ট্রিতে থাকে।</p>
+<aside>চতুর্থ স্ট্যাটাস Settled-এর মানে এখনও ঠিক হয়নি; সম্ভবত রিটার্ন বা রিফান্ডের পর হিসাব মিটে গেলে। পুরো টাকা দিয়ে কিনলে ইনভয়েস সরাসরি Paid হয়।</aside>
+</section>
+</div>
+<div class="frame">
+<section id="returns" class="alt">
+<div class="head">
+<p class="eyebrow">মডিউল ১২ · সেল রিটার্ন ও ওয়েস্টেজ</p>
+<h2>কাস্টমার পণ্য ফেরত দিলে</h2>
+</div>
+<div class="flow">
+<div class="step">
+<p class="num">১</p>
+<h3>ইনভয়েস বাছাই</h3>
+<p class="txt">শুধু Completed বা Returned ইনভয়েস।</p>
+</div>
+<p class="arr">→</p>
+<div class="step">
+<p class="num">২</p>
+<h3>আইটেম ও পরিমাণ</h3>
+<p class="txt">কোন প্রোডাক্ট কত পিস ফেরত এসেছে।</p>
+</div>
+<p class="arr">→</p>
+<div class="step key">
+<p class="num">৩</p>
+<h3>প্রতিটা আইটেমের ধরন</h3>
+<p class="chip">Restock: আবার স্টকে যায়</p>
+<p class="chip hot">Wastage: ক্রয়মূল্যের সমান লস</p>
+</div>
+<p class="arr">→</p>
+<div class="step">
+<p class="num">৪</p>
+<h3>Due অ্যাডজাস্ট</h3>
+<p class="txt">রিটার্নের টাকা আগে Due থেকে বাদ যায়।</p>
+</div>
+<p class="arr">→</p>
+<div class="step">
+<p class="num">৫</p>
+<h3>Refund</h3>
+<p class="txt">তারপরও টাকা বাকি থাকলে কাস্টমারকে ফেরত।</p>
+</div>
+</div>
+<p class="note">একই রিটার্নে কিছু আইটেম Restock আর কিছু Wastage হতে পারে। সব রিটার্ন রিটার্ন লিস্টে, আর নষ্ট পণ্য ওয়েস্টেজ লিস্টে দেখা যায়।</p>
+<aside>Due আগে, Refund পরে, এই ক্রম ধরে নেওয়া। Restock-এর পণ্য মূল FIFO লেয়ারেই ফেরত যাবে, এটাও ধরে নেওয়া। রিটার্ন ভ্যালুতে ডিসকাউন্ট ও VAT কীভাবে ধরা হবে, তা এখনও ঠিক হয়নি।</aside>
+</section>
+</div>
+<div class="frame">
+<section id="money">
+<div class="head">
+<p class="eyebrow">মডিউল ১৩–১৫ · খরচ, ড্যাশবোর্ড ও রিপোর্ট</p>
+<h2>খরচ লেখা আর পুরো হিসাব দেখা</h2>
+</div>
+<div class="cols">
+<div class="step">
+<p class="num">খরচ · মডিউল ১৩</p>
+<h3>প্রতিদিনের খরচ যোগ করা</h3>
+<p class="chip">১. এক্সপেন্স ক্যাটাগরি তৈরি (নাম ইউনিক, Active/Inactive)</p>
+<p class="chip">২. এক্সপেন্স যোগ: Title, Amount, তারিখ, Note</p>
+<p class="chip">৩. তারিখ দিয়ে ফিল্টার করে লিস্ট দেখা</p>
+</div>
+<div class="step key">
+<p class="num">হিসাব দেখা · মডিউল ১৪–১৫</p>
+<h3>ড্যাশবোর্ড ও রিপোর্ট</h3>
+<p class="txt">নিজে কোনো ডেটা তৈরি করে না। ইনভয়েস, পেমেন্ট, রিটার্ন, স্টক ও খরচের ডেটা পড়ে দেখায়।</p>
+<p class="chip">ড্যাশবোর্ড: Today, This Week, This Month</p>
+<p class="chip">রিপোর্ট: Last 7 Days, Last 30 Days, This Month, Custom</p>
+<p class="chip hot">৫টা রিপোর্ট: সেলস, প্রফিট/লস, ডিউ, স্টক, খরচ</p>
+</div>
+</div>
+<p class="note">ড্যাশবোর্ডে সামারির সাথে সর্বশেষ ১০টা করে ইনভয়েস, খরচ, ডিউ কাস্টমার আর লো স্টক প্রোডাক্ট দেখা যায়।</p>
+<aside>প্রফিট বলতে Gross (Sales − COGS) নাকি Net (খরচ, রিটার্ন ও ওয়েস্টেজ বাদে) দেখানো হবে, তা এখনও ঠিক হয়নি।</aside>
+</section>
+</div>
+<div class="frame">
+<section id="assumptions" class="dark">
+<div class="head">
+<p class="eyebrow">এখনও নিশ্চিত নয়</p>
+<h2 style="color:#F6F4EE">যেসব জায়গায় অনুমান করে জার্নি আঁকা হয়েছে</h2>
+</div>
+<table style="font-size:26px; color:#F6F4EE">
+<tr><th style="width:28%">জার্নির ধাপ</th><th style="width:72%">যা ধরে নেওয়া হয়েছে</th></tr>
+<tr><td>রেজিস্ট্রেশন</td><td>নতুন টেন্যান্ট তৈরি হয়; প্রথম ইউজার Admin, সাথে Walk-in Customer ও ডিফল্ট মেনু</td></tr>
+<tr><td>ইউজার মেনুস</td><td>Admin ডিফল্টের বাইরে কোনো ইউজারের মেনু বাড়াতে-কমাতে পারে</td></tr>
+<tr><td>সেলস ইনভয়েস</td><td>সবসময় Draft হিসেবে তৈরি; Edit ও Delete শুধু Draft অবস্থায়</td></tr>
+<tr><td>পেমেন্ট</td><td>ইনভয়েস Completed হওয়ার পর নেওয়া হয়; Walk-in Customer বাকিতে কিনতে পারে না</td></tr>
+<tr><td>স্টক</td><td>পর্যাপ্ত স্টক না থাকলে বিক্রি আটকে যায়</td></tr>
+<tr><td>রিটার্ন</td><td>টাকা আগে Due থেকে বাদ, বাকি থাকলে Refund; Restock পণ্য মূল FIFO লেয়ারে ফেরত</td></tr>
+</table>
+<aside>এগুলো ফিচার প্ল্যানিংয়ের খোলা প্রশ্ন থেকে এসেছে। কোনোটা বদলালে সংশ্লিষ্ট স্লাইডের জার্নিও বদলাবে।</aside>
+</section>
+</div>
+<script>
+function fit() {
+  document.querySelectorAll('.frame').forEach(function (f) {
+    f.style.setProperty('--s', f.clientWidth / 1920);
+  });
+}
+window.addEventListener('resize', fit);
+fit();
+</script>
+</body>
+</html>

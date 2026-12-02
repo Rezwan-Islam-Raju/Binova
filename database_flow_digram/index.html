@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binova ডেটা ফ্লো ডায়াগ্রাম</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  :root {
+    --bg: #F6F4EE;
+    --panel: #FDFCF9;
+    --ink: #1B2733;
+    --ink-soft: #4A5563;
+    --line: #D3D9E0;
+    --navy: #13212E;
+    --accent: #B5560F;
+    --accent-soft: #FBE7D6;
+    --blue-soft: #E3ECF6;
+    --blue: #1F4E7A;
+    --mono: 'JetBrains Mono', Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: 'Hind Siliguri', Arial, sans-serif; font-size: 16px; line-height: 1.55; }
+  header { background: var(--navy); color: #F6F4EE; padding: 28px 16px; }
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 0 16px; }
+  header .wrap { padding: 0; }
+  .eyebrow { color: #F2A65A; font-weight: 600; font-size: 14px; letter-spacing: .5px; margin: 0 0 4px; }
+  h1 { margin: 0 0 6px; font-size: 30px; line-height: 1.2; }
+  header p { margin: 0; color: #C9D4DE; max-width: 900px; }
+  h2 { font-size: 22px; margin: 40px 0 12px; }
+  h3 { font-size: 17px; margin: 0 0 6px; }
+  code, .mono { font-family: var(--mono); font-size: 13px; }
+
+  .legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 20px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .legend svg { display: block; margin: 0 0 8px; }
+
+  .toolbar { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: 12px 0; margin-top: 24px; }
+  .toolbar .wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .tab { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 15px; cursor: pointer; }
+  .tab[aria-pressed="true"] { background: var(--navy); color: #F6F4EE; border-color: var(--navy); }
+  .spacer { flex: 1; }
+  .ctrl { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 12px; font: inherit; cursor: pointer; min-width: 40px; }
+
+  .viewinfo { margin-top: 16px; }
+  .viewinfo h3 { font-size: 19px; }
+  #stage { margin-top: 12px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 12px; height: 78vh; overflow: auto; cursor: grab; }
+  #stage.dragging { cursor: grabbing; }
+  #canvas { padding: 24px; display: inline-block; min-width: 100%; }
+  #canvas svg { display: block; max-width: none !important; }
+  .status { padding: 24px; color: var(--ink-soft); }
+  .hint { color: var(--ink-soft); font-size: 14px; margin: 8px 0 0; }
+
+  table.flows { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); font-size: 15px; }
+  table.flows th, table.flows td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  table.flows th { background: #EEF1F4; font-weight: 600; }
+  .table-scroll { overflow-x: auto; border-radius: 12px; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .t-ext { background: var(--navy); color: #F6F4EE; }
+  .t-proc { background: var(--accent-soft); color: #7A3A0A; }
+  .t-store { background: var(--blue-soft); color: var(--blue); }
+
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+  ul.rules { margin: 0; padding-left: 20px; }
+  ul.rules li { margin: 4px 0; }
+  footer { color: var(--ink-soft); font-size: 14px; padding: 40px 0 60px; }
+
+  @media (max-width: 640px) {
+    h1 { font-size: 24px; }
+    #stage { height: 70vh; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Binova · প্রোডাক্ট ইঞ্জিনিয়ারিং</p>
+    <h1>ডেটা ফ্লো ডায়াগ্রাম (DFD)</h1>
+    <p>কোন ডেটা কার কাছ থেকে আসে, কোন প্রসেসে যায়, কোন ডেটা স্টোরে জমা হয় আর কোথা থেকে পড়া হয়। Level 0 থেকে Level 2 পর্যন্ত। ভিত্তি: ফিচার প্ল্যানিং, ডেটাবেস প্ল্যানিং ও ERD।</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <h2>চিহ্নগুলো কীভাবে পড়বেন</h2>
+  <div class="legend">
+    <div class="card">
+      <svg width="120" height="44" aria-label="external entity"><rect x="2" y="2" width="116" height="40" rx="4" fill="#13212E"/></svg>
+      <h3>এক্সটার্নাল এনটিটি</h3>
+      <div>সিস্টেমের বাইরের মানুষ বা সার্ভিস, যারা ডেটা দেয় বা নেয় (Admin, ইউজার, Customer, Email সার্ভিস)।</div>
+    </div>
+    <div class="card">
+      <svg width="120" height="44" aria-label="process"><circle cx="60" cy="22" r="20" fill="#FBE7D6" stroke="#B5560F" stroke-width="2"/></svg>
+      <h3>প্রসেস</h3>
+      <div>যেখানে ডেটা বদলায় বা হিসাব হয়। নম্বর দিয়ে লেভেল বোঝা যায়: <code>৭.০</code> Level 1, <code>৭.৩</code> তার Level 2।</div>
+    </div>
+    <div class="card">
+      <svg width="120" height="44" aria-label="data store"><rect x="2" y="4" width="116" height="36" fill="#E3ECF6" stroke="#1F4E7A" stroke-width="2"/><line x1="14" y1="4" x2="14" y2="40" stroke="#1F4E7A" stroke-width="2"/><line x1="106" y1="4" x2="106" y2="40" stroke="#1F4E7A" stroke-width="2"/></svg>
+      <h3>ডেটা স্টোর</h3>
+      <div>ডেটাবেসের এক বা একাধিক টেবিল (D1–D12)। প্রতিটা স্টোরে কোন টেবিল আছে, নিচে তালিকা দেওয়া।</div>
+    </div>
+    <div class="card">
+      <svg width="120" height="44" aria-label="data flow"><line x1="4" y1="22" x2="104" y2="22" stroke="#5B6B7A" stroke-width="2"/><polygon points="104,15 118,22 104,29" fill="#5B6B7A"/></svg>
+      <h3>ডেটা ফ্লো</h3>
+      <div>তীরের গায়ে লেখা থাকে কোন ডেটা যাচ্ছে। স্টোরের দিকে তীর = লেখা (write), স্টোর থেকে তীর = পড়া (read)।</div>
+    </div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <div class="wrap" id="tabs">
+    <span class="spacer"></span>
+    <button class="ctrl" id="zoomOut" aria-label="ছোট করুন">−</button>
+    <button class="ctrl" id="zoomFit">ফিট</button>
+    <button class="ctrl" id="zoomIn" aria-label="বড় করুন">+</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="viewinfo card"><h3 id="viewTitle"></h3><div id="viewDesc"></div></div>
+  <div id="stage"><div id="canvas"><div class="status">ডায়াগ্রাম লোড হচ্ছে…</div></div></div>
+  <p class="hint">মাউস দিয়ে টেনে ডায়াগ্রাম সরানো যায়। Level 1 অনেক বড়, তাই জটিল প্রসেসগুলোর আলাদা Level 2 ভিউ আছে।</p>
+
+  <h2 id="flowHeading">এই ভিউয়ের সব ডেটা ফ্লো</h2>
+  <div class="table-scroll">
+    <table class="flows" id="flowTable">
+      <thead><tr><th>#</th><th>কোথা থেকে</th><th>কোথায়</th><th>কোন ডেটা</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <h2>ডেটা স্টোর ও টেবিল</h2>
+  <div class="table-scroll">
+    <table class="flows" id="storeTable">
+      <thead><tr><th>স্টোর</th><th>নাম</th><th>ডেটাবেস টেবিল</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <h2>যা মাথায় রেখে আঁকা হয়েছে</h2>
+  <div class="card">
+    <ul class="rules">
+      <li><b>Admin</b> আলাদা এনটিটি শুধু সেই কাজগুলোর জন্য যা শুধু Admin পারে (রেজিস্ট্রেশন, ইউজার ও মেনু, বিজনেস সেটিংস)। বাকি কাজ <b>ইউজার (Admin / Manager / Salesman)</b> করে; কে কোনটা পারবে, তা মেনু অ্যাক্সেস ঠিক করে। কোন রোল কী পারবে, এখনও চূড়ান্ত নয়।</li>
+      <li><b>Customer</b> সিস্টেমে নিজে লগইন করে না। পেমেন্ট আর ফেরত পণ্য কাউন্টারে দেয়, ইউজার সেটা সিস্টেমে তোলে; DFD-তে ডেটার উৎস হিসেবে Customer দেখানো হয়েছে।</li>
+      <li>সব প্রসেস লগইন করা ইউজারের JWT আর <code>tenant_id</code> দিয়ে চলে, তাই প্রতিটা স্টোরে শুধু নিজের টেন্যান্টের ডেটা পড়া-লেখা হয়। ডায়াগ্রাম পরিষ্কার রাখতে এই চেকটা আলাদা তীর হিসেবে আঁকা হয়নি।</li>
+      <li>ড্যাশবোর্ড ও রিপোর্ট (১১.০) কোনো স্টোরে লেখে না, শুধু পড়ে।</li>
+      <li>ফিচার প্ল্যানিংয়ের খোলা প্রশ্নগুলো অনুযায়ী ধরে নেওয়া: রেজিস্ট্রেশনে টেন্যান্ট, সেটিংস, Walk-in Customer ও ডিফল্ট মেনু তৈরি হয়; ইনভয়েস Completed হলে FIFO স্টক কাটে; Restock পণ্য মূল লেয়ারে ফেরত যায়; রিটার্নের টাকা আগে Due থেকে, পরে Refund।</li>
+    </ul>
+  </div>
+
+  <footer>Stock-Bin · ডেটা ফ্লো ডায়াগ্রাম। ডায়াগ্রাম Mermaid দিয়ে আঁকা, তাই খুলতে ইন্টারনেট লাগবে।</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  // ---------- নোড ----------
+  var NODES = {
+    // এক্সটার্নাল এনটিটি
+    E_ADMIN: ['ext', 'Admin'],
+    E_USER: ['ext', 'ইউজার<br/>Admin / Manager / Salesman'],
+    E_CUST: ['ext', 'Customer'],
+    E_MAIL: ['ext', 'Email সার্ভিস'],
+    // Level 0
+    P0: ['proc', '০<br/>Stock-Bin সিস্টেম'],
+    // Level 1
+    P1: ['proc', '১.০<br/>অথেন্টিকেশন'],
+    P2: ['proc', '২.০<br/>ইউজার ও মেনু'],
+    P3: ['proc', '৩.০<br/>বিজনেস সেটিংস'],
+    P4: ['proc', '৪.০<br/>ক্যাটালগ'],
+    P5: ['proc', '৫.০<br/>স্টক FIFO'],
+    P6: ['proc', '৬.০<br/>কাস্টমার'],
+    P7: ['proc', '৭.০<br/>সেলস ইনভয়েস'],
+    P8: ['proc', '৮.০<br/>কাস্টমার পেমেন্ট'],
+    P9: ['proc', '৯.০<br/>রিটার্ন ও ওয়েস্টেজ'],
+    P10: ['proc', '১০.০<br/>খরচ'],
+    P11: ['proc', '১১.০<br/>ড্যাশবোর্ড ও রিপোর্ট'],
+    // Level 2: অথেন্টিকেশন
+    P1_1: ['proc', '১.১<br/>রেজিস্ট্রেশন'],
+    P1_2: ['proc', '১.২<br/>লগইন'],
+    P1_3: ['proc', '১.৩<br/>লগআউট'],
+    P1_4: ['proc', '১.৪<br/>OTP পাঠানো'],
+    P1_5: ['proc', '১.৫<br/>OTP যাচাই ও<br/>নতুন পাসওয়ার্ড'],
+    // Level 2: স্টক
+    P5_1: ['proc', '৫.১<br/>স্টক অ্যাড'],
+    P5_2: ['proc', '৫.২<br/>লেয়ার Edit / Delete'],
+    P5_3: ['proc', '৫.৩<br/>স্টক লিস্ট ও<br/>লো স্টক'],
+    P5_4: ['proc', '৫.৪<br/>স্টক হিস্ট্রি'],
+    // Level 2: সেলস
+    P7_1: ['proc', '৭.১<br/>Draft ইনভয়েস তৈরি'],
+    P7_2: ['proc', '৭.২<br/>লাইন ও হিসাব'],
+    P7_3: ['proc', '৭.৩<br/>Completed করা'],
+    P7_4: ['proc', '৭.৪<br/>FIFO স্টক বরাদ্দ'],
+    P7_5: ['proc', '৭.৫<br/>ইনভয়েস PDF'],
+    // Level 2: পেমেন্ট
+    P8_1: ['proc', '৮.১<br/>ইনভয়েস ও<br/>কাস্টমার যাচাই'],
+    P8_2: ['proc', '৮.২<br/>পেমেন্ট রেকর্ড'],
+    P8_3: ['proc', '৮.৩<br/>হিসাব আপডেট'],
+    // Level 2: রিটার্ন
+    P9_1: ['proc', '৯.১<br/>ইনভয়েস যাচাই ও<br/>আইটেম বাছাই'],
+    P9_2: ['proc', '৯.২<br/>Restock'],
+    P9_3: ['proc', '৯.৩<br/>Wastage লস'],
+    P9_4: ['proc', '৯.৪<br/>রিটার্ন ভ্যালু ও<br/>Due অ্যাডজাস্ট'],
+    P9_5: ['proc', '৯.৫<br/>Refund'],
+    // ডেটা স্টোর
+    D1: ['store', 'D1 · ইউজার ও অথ'],
+    D2: ['store', 'D2 · টেন্যান্ট ও সেটিংস'],
+    D3: ['store', 'D3 · মেনু পারমিশন'],
+    D4: ['store', 'D4 · অ্যাট্রিবিউট'],
+    D5: ['store', 'D5 · ক্যাটাগরি'],
+    D6: ['store', 'D6 · প্রোডাক্ট'],
+    D7: ['store', 'D7 · স্টক লেয়ার'],
+    D8: ['store', 'D8 · কাস্টমার'],
+    D9: ['store', 'D9 · সেলস ইনভয়েস'],
+    D10: ['store', 'D10 · পেমেন্ট'],
+    D11: ['store', 'D11 · রিটার্ন'],
+    D12: ['store', 'D12 · খরচ']
+  };
+
+  var STORES = [
+    ['D1', 'ইউজার ও অথ', 'users, password_reset_otps, token_blacklist'],
+    ['D2', 'টেন্যান্ট ও সেটিংস', 'tenants, business_settings'],
+    ['D3', 'মেনু পারমিশন', 'menus, user_menus, role_default_menus'],
+    ['D4', 'অ্যাট্রিবিউট', 'colors, units, sizes, weights'],
+    ['D5', 'ক্যাটাগরি', 'categories'],
+    ['D6', 'প্রোডাক্ট', 'products'],
+    ['D7', 'স্টক লেয়ার', 'stock_layers'],
+    ['D8', 'কাস্টমার', 'customers'],
+    ['D9', 'সেলস ইনভয়েস', 'sales_invoices, sales_invoice_items, invoice_item_stock_allocations'],
+    ['D10', 'পেমেন্ট', 'payment_methods, customer_payments'],
+    ['D11', 'রিটার্ন', 'sales_returns, sales_return_items'],
+    ['D12', 'খরচ', 'expense_categories, expenses']
+  ];
+
+  // ---------- ভিউ ও ফ্লো: [from, to, data] ----------
+  var VIEWS = [
+    {
+      key: 'l0', label: 'Level 0 · কনটেক্সট', dir: 'LR',
+      title: 'Level 0 · কনটেক্সট ডায়াগ্রাম',
+      desc: 'পুরো সিস্টেম একটা প্রসেস। শুধু দেখায় বাইরের কে কোন ডেটা দেয় আর কী ফেরত পায়।',
+      flows: [
+        ['E_ADMIN', 'P0', 'রেজিস্ট্রেশন, ইউজার ও মেনু, বিজনেস সেটিংস'],
+        ['P0', 'E_ADMIN', 'ইউজার লিস্ট'],
+        ['E_USER', 'P0', 'লগইন, প্রোডাক্ট, স্টক, বিক্রি, পেমেন্ট, রিটার্ন, খরচ'],
+        ['P0', 'E_USER', 'JWT ও মেনু, লিস্ট, ড্যাশবোর্ড, রিপোর্ট'],
+        ['E_CUST', 'P0', 'পেমেন্ট, ফেরত পণ্য'],
+        ['P0', 'E_CUST', 'ইনভয়েস PDF, Refund'],
+        ['P0', 'E_MAIL', '৪ ডিজিটের OTP ইমেইল']
+      ]
+    },
+    {
+      key: 'l1', label: 'Level 1 · সব প্রসেস', dir: 'LR',
+      title: 'Level 1 · ১১টা মূল প্রসেস',
+      desc: 'সিস্টেমকে ১১টা প্রসেসে ভাঙা হয়েছে (১৫টা মডিউল অনুযায়ী), সাথে ১২টা ডেটা স্টোর।',
+      flows: [
+        // ১.০ অথেন্টিকেশন
+        ['E_ADMIN', 'P1', 'রেজিস্ট্রেশন তথ্য'],
+        ['E_USER', 'P1', 'লগইন, লগআউট, OTP অনুরোধ'],
+        ['D1', 'P1', 'ইউজার, OTP যাচাই'],
+        ['P1', 'D1', 'ইউজার, OTP, ব্ল্যাকলিস্ট টোকেন'],
+        ['P1', 'D2', 'নতুন টেন্যান্ট ও সেটিংস'],
+        ['D3', 'P1', 'ডিফল্ট মেনু, ইউজারের মেনু'],
+        ['P1', 'D3', 'নতুন Admin-এর মেনু'],
+        ['P1', 'D8', 'Walk-in Customer'],
+        ['P1', 'E_USER', 'JWT ও মেনু'],
+        ['P1', 'E_MAIL', 'OTP ইমেইল'],
+        // ২.০ ইউজার ও মেনু
+        ['E_ADMIN', 'P2', 'ইউজার, রোল, স্ট্যাটাস, মেনু অ্যাক্সেস'],
+        ['P2', 'D1', 'ইউজার তৈরি ও আপডেট'],
+        ['D3', 'P2', 'রোলের ডিফল্ট মেনু'],
+        ['P2', 'D3', 'ইউজার মেনুস'],
+        ['P2', 'E_ADMIN', 'ইউজার লিস্ট'],
+        // ৩.০ বিজনেস সেটিংস
+        ['E_ADMIN', 'P3', 'Logo, নাম, VAT %, Lowest Qty, Currency, ইনভয়েস টাইপ'],
+        ['P3', 'D2', 'বিজনেস সেটিংস'],
+        // ৪.০ ক্যাটালগ
+        ['E_USER', 'P4', 'অ্যাট্রিবিউট, ক্যাটাগরি, প্রোডাক্ট'],
+        ['P4', 'D4', 'Color, Unit, Size, Weight'],
+        ['P4', 'D5', 'ক্যাটাগরি ও ক্রম'],
+        ['P4', 'D6', 'প্রোডাক্ট ও ক্রম'],
+        ['D7', 'P4', 'স্টক আছে কি না (ডিলিট চেক)'],
+        ['D9', 'P4', 'সেলস হিস্ট্রি (ডিলিট চেক)'],
+        // ৫.০ স্টক
+        ['E_USER', 'P5', 'Cost, Quantity, Stock Date'],
+        ['D6', 'P5', 'প্রোডাক্ট'],
+        ['P5', 'D7', 'নতুন লেয়ার'],
+        ['D2', 'P5', 'Lowest Quantity'],
+        ['P5', 'E_USER', 'স্টক লিস্ট, লো স্টক, হিস্ট্রি'],
+        // ৬.০ কাস্টমার
+        ['E_USER', 'P6', 'কাস্টমার তথ্য'],
+        ['P6', 'D8', 'কাস্টমার'],
+        ['D10', 'P6', 'পেমেন্ট হিস্ট্রি'],
+        ['P6', 'E_USER', 'ডিউ লিস্ট, পেমেন্ট হিস্ট্রি'],
+        // ৭.০ সেলস
+        ['E_USER', 'P7', 'কাস্টমার, প্রোডাক্ট, Qty, ডিসকাউন্ট'],
+        ['D8', 'P7', 'কাস্টমার'],
+        ['D6', 'P7', 'প্রোডাক্ট ও দাম'],
+        ['D2', 'P7', 'VAT %, ইনভয়েস টাইপ'],
+        ['D7', 'P7', 'পুরনো লেয়ার আগে'],
+        ['P7', 'D7', 'remaining কমানো'],
+        ['P7', 'D9', 'ইনভয়েস, লাইন, স্টক বরাদ্দ'],
+        ['P7', 'D8', 'Total Sale ও Due'],
+        ['P7', 'E_CUST', 'ইনভয়েস PDF'],
+        // ৮.০ পেমেন্ট
+        ['E_CUST', 'P8', 'টাকা (Cash / bKash / Card)'],
+        ['D9', 'P8', 'ইনভয়েস স্ট্যাটাস ও Due'],
+        ['P8', 'D10', 'পেমেন্ট রেকর্ড'],
+        ['P8', 'D9', 'Paid, Due, পেমেন্ট স্ট্যাটাস'],
+        ['P8', 'D8', 'Total Paid ও Due'],
+        // ৯.০ রিটার্ন
+        ['E_CUST', 'P9', 'ফেরত পণ্য'],
+        ['D9', 'P9', 'ইনভয়েস লাইন ও FIFO বরাদ্দ'],
+        ['P9', 'D11', 'রিটার্ন, আইটেম, লস'],
+        ['P9', 'D7', 'Restock পরিমাণ'],
+        ['P9', 'D9', 'return_amount, refund'],
+        ['P9', 'D8', 'Due আপডেট'],
+        ['P9', 'E_CUST', 'Refund'],
+        // ১০.০ খরচ
+        ['E_USER', 'P10', 'ক্যাটাগরি, Title, Amount, Date'],
+        ['P10', 'D12', 'খরচ'],
+        ['P10', 'E_USER', 'খরচের লিস্ট'],
+        // ১১.০ রিপোর্ট
+        ['E_USER', 'P11', 'পিরিয়ড ফিল্টার'],
+        ['D9', 'P11', 'সেলস, VAT, COGS'],
+        ['D10', 'P11', 'কালেকশন'],
+        ['D11', 'P11', 'রিটার্ন ও ওয়েস্টেজ'],
+        ['D7', 'P11', 'স্টক'],
+        ['D8', 'P11', 'ডিউ'],
+        ['D12', 'P11', 'খরচ'],
+        ['P11', 'E_USER', 'ড্যাশবোর্ড ও রিপোর্ট']
+      ]
+    },
+    {
+      key: 'l2auth', label: 'Level 2 · অথেন্টিকেশন', dir: 'LR',
+      title: 'Level 2 · ১.০ অথেন্টিকেশন',
+      desc: 'রেজিস্ট্রেশন, লগইন, লগআউট আর ফরগেট পাসওয়ার্ডের OTP ধাপগুলো।',
+      flows: [
+        ['E_ADMIN', 'P1_1', 'Name, Email, Password'],
+        ['P1_1', 'D2', 'নতুন টেন্যান্ট ও সেটিংস'],
+        ['P1_1', 'D1', 'Admin ইউজার'],
+        ['D3', 'P1_1', 'Admin রোলের ডিফল্ট মেনু'],
+        ['P1_1', 'D3', 'ইউজার মেনুস'],
+        ['P1_1', 'D8', 'Walk-in Customer'],
+        ['E_USER', 'P1_2', 'Email, Password'],
+        ['D1', 'P1_2', 'password_hash, স্ট্যাটাস'],
+        ['D3', 'P1_2', 'ইউজারের মেনু'],
+        ['P1_2', 'D1', 'last_login_at'],
+        ['P1_2', 'E_USER', 'JWT ও মেনু (Inactive হলে বাতিল)'],
+        ['E_USER', 'P1_3', 'লগআউট অনুরোধ'],
+        ['P1_3', 'D1', 'jti ব্ল্যাকলিস্টে'],
+        ['E_USER', 'P1_4', 'Email'],
+        ['D1', 'P1_4', 'ইউজার খোঁজা'],
+        ['P1_4', 'D1', 'OTP hash ও মেয়াদ'],
+        ['P1_4', 'E_MAIL', '৪ ডিজিটের OTP'],
+        ['E_USER', 'P1_5', 'OTP ও নতুন পাসওয়ার্ড'],
+        ['D1', 'P1_5', 'OTP hash, মেয়াদ, attempts'],
+        ['P1_5', 'D1', 'নতুন password_hash, used_at'],
+        ['P1_5', 'E_USER', 'সফল বা ব্যর্থ বার্তা']
+      ]
+    },
+    {
+      key: 'l2stock', label: 'Level 2 · স্টক', dir: 'LR',
+      title: 'Level 2 · ৫.০ স্টক (FIFO)',
+      desc: 'স্টক যোগ, লেয়ার Edit/Delete-এর নিয়ম, স্টক লিস্ট, লো স্টক আর স্টক হিস্ট্রি।',
+      flows: [
+        ['E_USER', 'P5_1', 'Product, Cost, Qty, Date'],
+        ['D6', 'P5_1', 'প্রোডাক্ট যাচাই'],
+        ['P5_1', 'D7', 'নতুন লেয়ার (remaining = quantity)'],
+        ['E_USER', 'P5_2', 'Edit / Delete অনুরোধ'],
+        ['D7', 'P5_2', 'quantity ও remaining_quantity'],
+        ['P5_2', 'D7', 'আপডেট বা ডিলিট (শুধু অবিক্রিত লেয়ার)'],
+        ['P5_2', 'E_USER', 'বাতিল বার্তা (বিক্রি হয়ে থাকলে)'],
+        ['D7', 'P5_3', 'প্রোডাক্ট অনুযায়ী remaining যোগফল'],
+        ['D2', 'P5_3', 'Lowest Quantity'],
+        ['P5_3', 'E_USER', 'স্টক লিস্ট ও লো স্টক'],
+        ['D7', 'P5_4', 'Stock In রেকর্ড'],
+        ['P5_4', 'E_USER', 'স্টক হিস্ট্রি']
+      ]
+    },
+    {
+      key: 'l2sales', label: 'Level 2 · সেলস ইনভয়েস', dir: 'LR',
+      title: 'Level 2 · ৭.০ সেলস ইনভয়েস',
+      desc: 'Draft থেকে Completed, FIFO বরাদ্দ আর PDF। স্টক আর কাস্টমারের হিসাব শুধু Completed হওয়ার সময় বদলায়।',
+      flows: [
+        ['E_USER', 'P7_1', 'কাস্টমার বাছাই'],
+        ['D8', 'P7_1', 'কাস্টমার (ডিফল্ট Walk-in)'],
+        ['P7_1', 'D9', 'নতুন Draft ইনভয়েস'],
+        ['E_USER', 'P7_2', 'প্রোডাক্ট, Qty, দাম, ডিসকাউন্ট'],
+        ['D6', 'P7_2', 'প্রোডাক্ট ও Sales Price'],
+        ['D2', 'P7_2', 'VAT %'],
+        ['P7_2', 'D9', 'লাইন, Sub Total, VAT, Grand Total'],
+        ['E_USER', 'P7_3', 'Completed অনুরোধ'],
+        ['D9', 'P7_3', 'Draft ইনভয়েস ও লাইন'],
+        ['P7_3', 'P7_4', 'প্রতিটা লাইনের পরিমাণ'],
+        ['D7', 'P7_4', 'পুরনো লেয়ার আগে'],
+        ['P7_4', 'D7', 'remaining_quantity কমানো'],
+        ['P7_4', 'D9', 'স্টক বরাদ্দ ও unit_cost'],
+        ['P7_3', 'D9', 'status = completed'],
+        ['P7_3', 'D8', 'Total Sale ও Due'],
+        ['E_USER', 'P7_5', 'PDF অনুরোধ'],
+        ['D9', 'P7_5', 'ইনভয়েস ও লাইন'],
+        ['D2', 'P7_5', 'Logo, নাম, ইনভয়েস টাইপ'],
+        ['P7_5', 'E_CUST', 'Standard বা Thermal PDF']
+      ]
+    },
+    {
+      key: 'l2pay', label: 'Level 2 · পেমেন্ট', dir: 'LR',
+      title: 'Level 2 · ৮.০ কাস্টমার পেমেন্ট',
+      desc: 'শুধু Completed বা Returned ইনভয়েসে, আর একই কাস্টমারের ইনভয়েসে পেমেন্ট।',
+      flows: [
+        ['E_USER', 'P8_1', 'ইনভয়েস বাছাই'],
+        ['E_CUST', 'P8_1', 'টাকা (Cash / bKash / Card)'],
+        ['D9', 'P8_1', 'স্ট্যাটাস, কাস্টমার, Due'],
+        ['P8_1', 'E_USER', 'বাতিল বার্তা (Draft বা অন্য কাস্টমার)'],
+        ['P8_1', 'P8_2', 'যাচাই করা পেমেন্ট'],
+        ['D10', 'P8_2', 'পেমেন্ট মেথড'],
+        ['P8_2', 'D10', 'customer_payments রেকর্ড'],
+        ['P8_2', 'P8_3', 'পেমেন্টের পরিমাণ'],
+        ['P8_3', 'D9', 'paid, due, payment_status'],
+        ['P8_3', 'D8', 'Total Paid ও Total Due']
+      ]
+    },
+    {
+      key: 'l2ret', label: 'Level 2 · রিটার্ন', dir: 'LR',
+      title: 'Level 2 · ৯.০ রিটার্ন ও ওয়েস্টেজ',
+      desc: 'প্রতিটা ফেরত আইটেম Restock অথবা Wastage; তারপর রিটার্ন ভ্যালু আগে Due থেকে বাদ, বাকি থাকলে Refund।',
+      flows: [
+        ['E_CUST', 'P9_1', 'ফেরত পণ্য'],
+        ['E_USER', 'P9_1', 'ইনভয়েস, আইটেম, পরিমাণ, ধরন'],
+        ['D9', 'P9_1', 'ইনভয়েস লাইন ও returned_quantity'],
+        ['P9_1', 'P9_2', 'Restock আইটেম'],
+        ['P9_1', 'P9_3', 'Wastage আইটেম'],
+        ['D9', 'P9_2', 'FIFO বরাদ্দ'],
+        ['P9_2', 'D7', 'মূল লেয়ারে remaining ফেরত'],
+        ['D9', 'P9_3', 'বরাদ্দের unit_cost'],
+        ['P9_3', 'D11', 'loss_amount'],
+        ['P9_2', 'P9_4', 'আইটেমের রিটার্ন ভ্যালু'],
+        ['P9_3', 'P9_4', 'আইটেমের রিটার্ন ভ্যালু'],
+        ['P9_4', 'D11', 'রিটার্ন ও আইটেম রেকর্ড'],
+        ['P9_4', 'D9', 'return_amount, due, returned_quantity'],
+        ['P9_4', 'D8', 'Total Due'],
+        ['P9_4', 'P9_5', 'Due-এর বাড়তি টাকা'],
+        ['P9_5', 'D11', 'refund_amount'],
+        ['P9_5', 'D9', 'refund_amount'],
+        ['P9_5', 'E_CUST', 'Refund']
+      ]
+    }
+  ];
+
+  var KIND_TEXT = { ext: 'এক্সটার্নাল', proc: 'প্রসেস', store: 'স্টোর' };
+
+  function plain(label) { return label.replace(/<br\/>/g, ' '); }
+
+  function buildMermaid(view) {
+    var used = {};
+    view.flows.forEach(function (f) { used[f[0]] = true; used[f[1]] = true; });
+    var out = ['flowchart ' + view.dir];
+    Object.keys(used).forEach(function (id) {
+      var n = NODES[id];
+      if (n[0] === 'ext') out.push('  ' + id + '["' + n[1] + '"]:::ext');
+      else if (n[0] === 'proc') out.push('  ' + id + '(("' + n[1] + '")):::proc');
+      else out.push('  ' + id + '[["' + n[1] + '"]]:::store');
+    });
+    view.flows.forEach(function (f) {
+      out.push('  ' + f[0] + ' -->|"' + f[2] + '"| ' + f[1]);
+    });
+    out.push('  classDef ext fill:#13212E,stroke:#13212E,color:#F6F4EE;');
+    out.push('  classDef proc fill:#FBE7D6,stroke:#B5560F,stroke-width:2px,color:#1B2733;');
+    out.push('  classDef store fill:#E3ECF6,stroke:#1F4E7A,stroke-width:2px,color:#1B2733;');
+    return out.join('\n');
+  }
+
+  // ---------- রেন্ডার ----------
+  var stage = document.getElementById('stage');
+  var canvas = document.getElementById('canvas');
+  var current = VIEWS[0];
+  var zoom = 1, natW = 0, natH = 0, renderCount = 0;
+
+  function applyZoom() {
+    var svg = canvas.querySelector('svg');
+    if (!svg || !natW) return;
+    svg.setAttribute('width', Math.round(natW * zoom));
+    svg.setAttribute('height', Math.round(natH * zoom));
+    svg.style.width = Math.round(natW * zoom) + 'px';
+    svg.style.height = Math.round(natH * zoom) + 'px';
+  }
+  function fit() {
+    if (!natW) return;
+    zoom = Math.min(1.5, (stage.clientWidth - 48) / natW);
+    applyZoom();
+  }
+
+  function tag(id) {
+    var n = NODES[id];
+    return '<span class="tag t-' + n[0] + '">' + KIND_TEXT[n[0]] + '</span> ' + plain(n[1]);
+  }
+
+  function fillFlowTable() {
+    document.getElementById('flowHeading').textContent = current.title + ': সব ডেটা ফ্লো';
+    var tbody = document.querySelector('#flowTable tbody');
+    tbody.innerHTML = '';
+    current.flows.forEach(function (f, i) {
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + (i + 1) + '</td><td>' + tag(f[0]) + '</td><td>' + tag(f[1]) + '</td><td>' + f[2] + '</td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  function render() {
+    document.getElementById('viewTitle').textContent = current.title;
+    document.getElementById('viewDesc').textContent = current.desc;
+    fillFlowTable();
+    if (typeof mermaid === 'undefined') {
+      canvas.innerHTML = '<div class="status">Mermaid লোড হয়নি। ইন্টারনেট সংযোগ দেখে পেজটা আবার খুলুন।</div>';
+      return;
+    }
+    canvas.innerHTML = '<div class="status">ডায়াগ্রাম আঁকা হচ্ছে…</div>';
+    renderCount += 1;
+    mermaid.render('dfd' + renderCount, buildMermaid(current)).then(function (res) {
+      canvas.innerHTML = res.svg;
+      var svg = canvas.querySelector('svg');
+      var vb = svg.viewBox && svg.viewBox.baseVal;
+      natW = vb && vb.width ? vb.width : svg.getBBox().width;
+      natH = vb && vb.height ? vb.height : svg.getBBox().height;
+      svg.removeAttribute('style');
+      fit();
+    }).catch(function (err) {
+      canvas.innerHTML = '<div class="status">ডায়াগ্রাম আঁকা যায়নি: ' + String(err && err.message || err) + '</div>';
+    });
+  }
+
+  // ---------- ট্যাব ও কন্ট্রোল ----------
+  var tabs = document.getElementById('tabs');
+  var spacer = tabs.querySelector('.spacer');
+  VIEWS.forEach(function (v, i) {
+    var b = document.createElement('button');
+    b.className = 'tab';
+    b.textContent = v.label;
+    b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+    b.addEventListener('click', function () {
+      current = v;
+      tabs.querySelectorAll('.tab').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+      b.setAttribute('aria-pressed', 'true');
+      render();
+    });
+    tabs.insertBefore(b, spacer);
+  });
+  document.getElementById('zoomIn').addEventListener('click', function () { zoom = Math.min(4, zoom * 1.25); applyZoom(); });
+  document.getElementById('zoomOut').addEventListener('click', function () { zoom = Math.max(0.1, zoom / 1.25); applyZoom(); });
+  document.getElementById('zoomFit').addEventListener('click', fit);
+
+  var drag = null;
+  stage.addEventListener('mousedown', function (e) {
+    drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop };
+    stage.classList.add('dragging');
+    e.preventDefault();
+  });
+  window.addEventListener('mousemove', function (e) {
+    if (!drag) return;
+    stage.scrollLeft = drag.l - (e.clientX - drag.x);
+    stage.scrollTop = drag.t - (e.clientY - drag.y);
+  });
+  window.addEventListener('mouseup', function () { drag = null; stage.classList.remove('dragging'); });
+
+  // ---------- স্টোর টেবিল ----------
+  var sbody = document.querySelector('#storeTable tbody');
+  STORES.forEach(function (s) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td><span class="tag t-store">' + s[0] + '</span></td><td>' + s[1] + '</td><td><code>' + s[2] + '</code></td>';
+    sbody.appendChild(tr);
+  });
+
+  // ---------- শুরু ----------
+  if (typeof mermaid !== 'undefined') {
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      theme: 'base',
+      themeVariables: {
+        fontFamily: "'Hind Siliguri', Arial, sans-serif",
+        lineColor: '#5B6B7A',
+        edgeLabelBackground: '#FFFFFF',
+        primaryTextColor: '#1B2733'
+      },
+      flowchart: { useMaxWidth: false, htmlLabels: true, curve: 'basis', nodeSpacing: 40, rankSpacing: 70 }
+    });
+  }
+  render();
+})();
+</script>
+</body>
+</html>

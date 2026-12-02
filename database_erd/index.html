@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binova ডেটাবেস ERD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  :root {
+    --bg: #F6F4EE;
+    --panel: #FDFCF9;
+    --ink: #1B2733;
+    --ink-soft: #4A5563;
+    --line: #D3D9E0;
+    --navy: #13212E;
+    --accent: #B5560F;
+    --accent-soft: #FBE7D6;
+    --mono: 'JetBrains Mono', Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: 'Hind Siliguri', Arial, sans-serif; font-size: 16px; line-height: 1.55; }
+  header { background: var(--navy); color: #F6F4EE; padding: 28px 16px; }
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 0 16px; }
+  header .wrap { padding: 0; }
+  .eyebrow { color: #F2A65A; font-weight: 600; font-size: 14px; letter-spacing: .5px; margin: 0 0 4px; }
+  h1 { margin: 0 0 6px; font-size: 30px; line-height: 1.2; }
+  header p { margin: 0; color: #C9D4DE; max-width: 900px; }
+  h2 { font-size: 22px; margin: 40px 0 12px; }
+  h3 { font-size: 17px; margin: 0 0 6px; }
+  code, .mono { font-family: var(--mono); font-size: 13px; }
+
+  .legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 20px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .sym { font-family: var(--mono); font-weight: 600; color: var(--accent); font-size: 18px; }
+  .legend svg { display: block; margin: 6px 0; }
+
+  .toolbar { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: 12px 0; margin-top: 24px; }
+  .toolbar .wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .tab { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 15px; cursor: pointer; }
+  .tab[aria-pressed="true"] { background: var(--navy); color: #F6F4EE; border-color: var(--navy); }
+  .spacer { flex: 1; }
+  .ctrl { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 12px; font: inherit; cursor: pointer; min-width: 40px; }
+  label.chk { display: inline-flex; gap: 6px; align-items: center; font-size: 15px; cursor: pointer; }
+
+  #stage { margin-top: 16px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 12px; height: 78vh; overflow: auto; cursor: grab; position: relative; }
+  #stage.dragging { cursor: grabbing; }
+  #canvas { padding: 24px; display: inline-block; min-width: 100%; }
+  #canvas svg { display: block; max-width: none !important; }
+  .status { padding: 24px; color: var(--ink-soft); }
+  .hint { color: var(--ink-soft); font-size: 14px; margin: 8px 0 0; }
+
+  table.rel { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 15px; }
+  table.rel th, table.rel td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  table.rel th { background: #EEF1F4; font-weight: 600; position: sticky; top: 0; }
+  table.rel tr:last-child td { border-bottom: none; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .p-1n { background: #E3ECF6; color: #1F4E7A; }
+  .p-11 { background: var(--accent-soft); color: #7A3A0A; }
+  .table-scroll { overflow-x: auto; }
+
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+  ul.rules { margin: 0; padding-left: 20px; }
+  ul.rules li { margin: 4px 0; }
+  footer { color: var(--ink-soft); font-size: 14px; padding: 40px 0 60px; }
+
+  @media (max-width: 640px) {
+    h1 { font-size: 24px; }
+    #stage { height: 70vh; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Binova · প্রোডাক্ট ইঞ্জিনিয়ারিং</p>
+    <h1>ডেটাবেস ERD (Entity Relationship Diagram)</h1>
+    <p>২৫টা টেবিল, প্রতিটা Primary Key ও Foreign Key, আর প্রতিটা সম্পর্কের দুই দিকের cardinality। ভিত্তি: <span class="mono">ডেটাবেস প্ল্যানিং.md</span>।</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <h2>চিহ্নগুলো কীভাবে পড়বেন (Crow's Foot)</h2>
+  <div class="legend">
+    <div class="card">
+      <span class="sym">||</span>
+      <svg width="120" height="24" aria-label="exactly one"><line x1="0" y1="12" x2="120" y2="12" stroke="#13212E" stroke-width="2"/><line x1="100" y1="4" x2="100" y2="20" stroke="#13212E" stroke-width="2"/><line x1="108" y1="4" x2="108" y2="20" stroke="#13212E" stroke-width="2"/></svg>
+      <h3>ঠিক ১টা (Exactly one)</h3>
+      <div>FK <code>NOT NULL</code>: প্রতিটা child-এর একটা parent থাকতেই হবে।</div>
+    </div>
+    <div class="card">
+      <span class="sym">|o</span>
+      <svg width="120" height="24" aria-label="zero or one"><line x1="0" y1="12" x2="120" y2="12" stroke="#13212E" stroke-width="2"/><line x1="108" y1="4" x2="108" y2="20" stroke="#13212E" stroke-width="2"/><circle cx="94" cy="12" r="6" fill="#fff" stroke="#13212E" stroke-width="2"/></svg>
+      <h3>০ বা ১টা (Zero or one)</h3>
+      <div>FK <code>NULL</code> হতে পারে, অথবা <code>UNIQUE</code> FK-এর অপর দিক।</div>
+    </div>
+    <div class="card">
+      <span class="sym">o{</span>
+      <svg width="120" height="24" aria-label="zero or many"><line x1="0" y1="12" x2="120" y2="12" stroke="#13212E" stroke-width="2"/><line x1="104" y1="12" x2="120" y2="2" stroke="#13212E" stroke-width="2"/><line x1="104" y1="12" x2="120" y2="22" stroke="#13212E" stroke-width="2"/><circle cx="94" cy="12" r="6" fill="#fff" stroke="#13212E" stroke-width="2"/></svg>
+      <h3>০ বা অনেক (Zero or many)</h3>
+      <div>parent থাকলেও child না থাকতে পারে, আবার অনেকগুলোও থাকতে পারে।</div>
+    </div>
+    <div class="card">
+      <span class="sym">|{</span>
+      <svg width="120" height="24" aria-label="one or many"><line x1="0" y1="12" x2="120" y2="12" stroke="#13212E" stroke-width="2"/><line x1="104" y1="12" x2="120" y2="2" stroke="#13212E" stroke-width="2"/><line x1="104" y1="12" x2="120" y2="22" stroke="#13212E" stroke-width="2"/><line x1="96" y1="4" x2="96" y2="20" stroke="#13212E" stroke-width="2"/></svg>
+      <h3>১ বা অনেক (One or many)</h3>
+      <div>ডেটাবেস নিজে এটা এনফোর্স করতে পারে না; এই প্রজেক্টে এমন নিয়ম অ্যাপ লেভেলে (নিচে দেখুন)।</div>
+    </div>
+  </div>
+  <p class="hint">ডায়াগ্রামের cardinality ডেটাবেস স্কিমা যা নিশ্চিত করে ঠিক সেটাই দেখায় (NOT NULL, NULL, UNIQUE)। যেসব নিয়ম অ্যাপ নিশ্চিত করবে, সেগুলো পেজের নিচে আলাদা করে লেখা।</p>
+</div>
+
+<div class="toolbar">
+  <div class="wrap" id="tabs">
+    <span class="spacer"></span>
+    <label class="chk"><input type="checkbox" id="optTenant" checked> tenants-এর সম্পর্ক</label>
+    <label class="chk"><input type="checkbox" id="optTs"> created_at / updated_at</label>
+    <button class="ctrl" id="zoomOut" aria-label="ছোট করুন">−</button>
+    <button class="ctrl" id="zoomFit">ফিট</button>
+    <button class="ctrl" id="zoomIn" aria-label="বড় করুন">+</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div id="stage"><div id="canvas"><div class="status">ডায়াগ্রাম লোড হচ্ছে…</div></div></div>
+  <p class="hint">মাউস দিয়ে টেনে ডায়াগ্রাম সরানো যায়। "tenants-এর সম্পর্ক" বন্ধ করলে পূর্ণ ERD অনেক পরিষ্কার দেখায়; তবু প্রতিটা টেবিলের <code>tenant_id</code> কলাম FK হিসেবে থাকে।</p>
+
+  <h2>Many-to-Many ও One-to-One সম্পর্ক</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3><span class="pill p-1n">M : N</span> users ↔ menus</h3>
+      <div>মাঝের টেবিল <code>user_menus</code>। একজন ইউজারের অনেক মেনু, একটা মেনু অনেক ইউজারের। <code>UNIQUE (user_id, menu_id)</code>।</div>
+    </div>
+    <div class="card">
+      <h3><span class="pill p-1n">M : N</span> sales_invoice_items ↔ stock_layers</h3>
+      <div>মাঝের টেবিল <code>invoice_item_stock_allocations</code>। FIFO-তে একটা বিক্রির লাইন একাধিক লেয়ার থেকে স্টক নিতে পারে, আর একটা লেয়ার থেকে অনেক লাইনে বিক্রি হয়।</div>
+    </div>
+    <div class="card">
+      <h3><span class="pill p-1n">M : N</span> role ↔ menus</h3>
+      <div>মাঝের টেবিল <code>role_default_menus</code>। <code>role</code> কোনো টেবিল নয়, তিনটা নির্দিষ্ট মান (admin / manager / salesman), তাই ডায়াগ্রামে শুধু menus-এর দিক দেখা যায়।</div>
+    </div>
+    <div class="card">
+      <h3><span class="pill p-11">1 : 0..1</span> tenants ↔ business_settings</h3>
+      <div><code>business_settings.tenant_id</code> UNIQUE, তাই প্রতি টেন্যান্টে সর্বোচ্চ ১টা সেটিংস। রেজিস্ট্রেশনে তৈরি হলে বাস্তবে ঠিক ১টা।</div>
+    </div>
+    <div class="card">
+      <h3><span class="pill p-1n">Self</span> menus → menus</h3>
+      <div><code>menus.parent_id</code> নিজের টেবিলেরই <code>id</code>। NULL হলে মূল মেনু, না হলে সাব-মেনু।</div>
+    </div>
+    <div class="card">
+      <h3>সম্পর্ক নেই: weights</h3>
+      <div><code>products</code>-এ এখন শুধু unit, color, size-এর FK আছে। Weight প্রোডাক্টে যুক্ত হবে কি না, ফিচার প্ল্যানিংয়ে এখনও খোলা প্রশ্ন।</div>
+    </div>
+  </div>
+
+  <h2>সব সম্পর্কের তালিকা</h2>
+  <div class="table-scroll">
+    <table class="rel" id="relTable">
+      <thead><tr><th>#</th><th>Parent (PK)</th><th>Child.FK কলাম</th><th>Parent দিক</th><th>Child দিক</th><th>ধরন</th><th>মানে</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <h2>যেসব নিয়ম ডেটাবেস নয়, অ্যাপ নিশ্চিত করবে</h2>
+  <div class="card">
+    <ul class="rules">
+      <li>রেজিস্ট্রেশনে একটা টেন্যান্টের সাথে ঠিক ১টা Admin ইউজার, ১টা <code>business_settings</code> আর ১টা Walk-in Customer তৈরি হবে। তাই বাস্তবে <code>tenants → users</code> হলো ১ বা অনেক।</li>
+      <li>প্রতি টেন্যান্টে Walk-in Customer সর্বোচ্চ ১টা: partial unique <code>(tenant_id) WHERE is_walk_in</code> দিয়ে ডেটাবেসও এটা আটকায়।</li>
+      <li><code>customer_payments.customer_id</code> আর <code>sales_returns.customer_id</code> অবশ্যই সংশ্লিষ্ট ইনভয়েসের <code>customer_id</code>-এর সমান হবে।</li>
+      <li>একই টেন্যান্টের ভেতরেই সব সম্পর্ক: যেমন একটা প্রোডাক্টের <code>category_id</code> অন্য টেন্যান্টের ক্যাটাগরি হতে পারবে না।</li>
+      <li>Completed ইনভয়েসে কমপক্ষে ১টা লাইন (<code>sales_invoice_items</code>) থাকবে।</li>
+      <li><code>sales_return_items.invoice_item_id</code>-এর লাইন একই রিটার্নের ইনভয়েসের হতে হবে, আর মোট ফেরতের পরিমাণ বিক্রির পরিমাণের বেশি হবে না।</li>
+    </ul>
+  </div>
+
+  <footer>Stock-Bin · ডেটাবেস ERD · PostgreSQL। ডায়াগ্রাম Mermaid দিয়ে আঁকা, তাই প্রথমবার খুলতে ইন্টারনেট লাগবে।</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  // ---------- ডেটা মডেল: ডেটাবেস প্ল্যানিং.md অনুযায়ী ----------
+  // কলাম: [type, name, keys, comment]
+  var TABLES = {
+    tenants: [
+      ['BIGINT', 'id', 'PK', ''],
+      ['VARCHAR(20)', 'status', '', 'active / inactive']
+    ],
+    users: [
+      ['BIGINT', 'id', 'PK', ''],
+      ['BIGINT', 'tenant_id', 'FK', ''],
+      ['VARCHAR(100)', 'name', '', ''],
+      ['VARCHAR(150)', 'email', 'UK', 'LOWER(email) unique'],
+      ['VARCHAR(255)', 'password_hash', '', ''],
+      ['VARCHAR(20)', 'role', '', 'admin / manager / salesman'],
+      ['VARCHAR(20)', 'status', '', 'active / inactive'],
+      ['TIMESTAMPTZ', 'last_login_at', '', 'NULL']
+    ],
+    password_reset_otps: [
+      ['BIGINT', 'id', 'PK', ''],
+      ['BIGINT', 'user_id', 'FK', 'ON DELETE CASCADE'],
+      ['VARCHAR(255)', 'otp_hash', '', ''],
+      ['TIMESTAMPTZ', 'expires_at', '', ''],
+      ['SMALLINT', 'attempts', '', ''],
+      ['TIMESTAMPTZ', 'verified_at', '', 'NULL'],
+      ['TIMESTAMPTZ', 'used_at', '', 'NULL']
+    ],
+    token_blacklist: [
+      ['BIGINT', 'id', 'PK', ''],
+      ['VARCHAR(64)', 'jti', 'UK', ''],
+      ['BIGINT', 'user_id', 'FK', 'ON DELETE CASCADE'],
+      ['TIMESTAMPTZ', 'expires_at', '', '']
+    ],
+    menus: [
+      ['BIGINT', 'id', 'PK', ''],
+      ['VARCHAR(100)', 'name', '', ''],
+      ['BIGINT', 'parent_id', 'FK', 'NULL, self'],
+      ['INTEGER', 'position', '', '']
+    ],
+    user_menus: [
+      ['BIGINT', 'id', 'PK', ''],
+      ['BIGINT', 'tenant_id', 'FK', ''],
+      ['BIGINT', 'user_id', 'FK', 'UK user_id + menu_id'],
+      ['BIGINT', 'menu_id', 'FK', '']
+    ],
+    role_default_menus: [
+      ['BIGINT', 'id', 'PK', ''],
+      ['VARCHAR(20)', 'role', '', 'UK role + menu_id'],
+      ['BIGINT', 'menu_id', 'FK', '']
+    ],
+    business_settings: [
+      ['BIGINT', 'id', 'PK', ''],
+      ['BIGINT', 'tenant_id', 'FK, UK', ''],
+      ['VARCHAR(500)', 'logo_url', '', 'NULL'],
+      ['VARCHAR(150)', 'business_name', '', ''],
+      ['VARCHAR(150)', 'email', '', 'NULL'],
+      ['VARCHAR(20)', 'phone', '', 'NULL'],
+      ['TEXT', 'address', '', 'NULL'],
+      ['NUMERIC', 'vat_percentage', '', '5,2'],
+      ['NUMERIC', 'lowest_quantity', '', '12,3'],
+      ['CHAR(3)', 'currency_code', '', ''],
+      ['VARCHAR(20)', 'invoice_type', '', 'standard / thermal']
+    ],
+    colors: attr(), units: attr(), sizes: attr(), weights: attr(),
+    categories: [
+      ['BIGINT', 'id', 'PK', ''],
+      ['BIGINT', 'tenant_id', 'FK', ''],
+      ['VARCHAR(100)', 'name', 'UK', 'tenant_id + LOWER(name)'],
+      ['VARCHAR(500)', 'image_url', '', 'NULL'],
+      ['INTEGER', 'position', '', '']
+    ],
+    products: [
+      ['BIGINT', 'id', 'PK', ''],
+      ['BIGINT', 'tenant_id', 'FK', ''],
+      ['VARCHAR(30)', 'code', 'UK', 'tenant_id + code'],
+      ['VARCHAR(150)', 'name', '', ''],
+      ['BIGINT', 'category_id', 'FK', 'RESTRICT'],
+      ['BIGINT', 'unit_id', 'FK', 'NULL, RESTRICT'],
+      ['BIGINT', 'color_id', 'FK', 'NULL, RESTRICT'],
+      ['BIGINT', 'size_id', 'FK', 'NULL, RESTRICT'],
+      ['NUMERIC', 'sales_price', '', '14,2'],
+      ['VARCHAR(500)', 'image_url', '', 'NULL'],
+      ['VARCHAR(20)', 'status', '', 'active / inactive'],
+      ['INTEGER', 'position', '', '']
+    ],
+    stock_layers: [
+      ['BIGINT', 'id', 'PK', ''],
+      ['BIGINT', 'tenant_id', 'FK', ''],
+      ['BIGINT', 'product_id', 'FK', 'RESTRICT'],
+      ['NUMERIC', 'purchase_unit_cost', '', '14,2'],
+      ['NUMERIC', 'quantity', '', '12,3'],
+      ['NUMERIC', 'remaining_quantity', '', '12,3'],
+      ['DATE', 'stock_date', '', 'FIFO order'],
+      ['BIGINT', 'created_by', 'FK', 'NULL']
+    ],
+    customers: [
+      ['BIGINT', 'id', 'PK', ''],
+      ['BIGINT', 'tenant_id', 'FK', ''],
+      ['VARCHAR(100)', 'name', '', ''],
+      ['VARCHAR(20)', 'phone', 'UK', 'NULL, tenant_id + phone'],
+      ['BOOLEAN', 'is_walk_in', '', 'max 1 per tenant'],
+      ['NUMERIC', 'total_sale', '', '14,2'],
+      ['NUMERIC', 'total_paid', '', '14,2'],
+      ['NUMERIC', 'total_due', '', '14,2']
+    ],
+    sales_invoices: [
+      ['BIGINT', 'id', 'PK', ''],
+      ['BIGINT', 'tenant_id', 'FK', ''],
+      ['VARCHAR(30)', 'invoice_no', 'UK', 'tenant_id + invoice_no'],
+      ['BIGINT', 'customer_id', 'FK', 'RESTRICT'],
+      ['DATE', 'invoice_date', '', ''],
+      ['VARCHAR(20)', 'status', '', 'draft / completed / returned'],
+      ['VARCHAR(20)', 'payment_status', '', 'unpaid / partial / paid / settled'],
+      ['NUMERIC', 'sub_total', '', '14,2'],
+      ['NUMERIC', 'invoice_discount_amount', '', '14,2'],
+      ['NUMERIC', 'taxable_amount', '', '14,2'],
+      ['NUMERIC', 'vat_rate', '', '5,2'],
+      ['NUMERIC', 'vat_amount', '', '14,2'],
+      ['NUMERIC', 'grand_total', '', '14,2'],
+      ['NUMERIC', 'paid_amount', '', '14,2'],
+      ['NUMERIC', 'return_amount', '', '14,2'],
+      ['NUMERIC', 'refund_amount', '', '14,2'],
+      ['NUMERIC', 'due_amount', '', '14,2'],
+      ['TEXT', 'note', '', 'NULL'],
+      ['TIMESTAMPTZ', 'completed_at', '', 'NULL'],
+      ['BIGINT', 'created_by', 'FK', 'NULL']
+    ],
+    sales_invoice_items: [
+      ['BIGINT', 'id', 'PK', ''],
+      ['BIGINT', 'tenant_id', 'FK', ''],
+      ['BIGINT', 'invoice_id', 'FK', 'ON DELETE CASCADE'],
+      ['BIGINT', 'product_id', 'FK', 'RESTRICT'],
+      ['NUMERIC', 'quantity', '', '12,3'],
+      ['NUMERIC', 'unit_price', '', '14,2'],
+      ['NUMERIC', 'line_gross', '', '14,2'],
+      ['NUMERIC', 'line_discount_amount', '', '14,2'],
+      ['NUMERIC', 'line_total', '', '14,2'],
+      ['NUMERIC', 'returned_quantity', '', '12,3']
+    ],
+    invoice_item_stock_allocations: [
+      ['BIGINT', 'id', 'PK', ''],
+      ['BIGINT', 'tenant_id', 'FK', ''],
+      ['BIGINT', 'invoice_item_id', 'FK', 'ON DELETE CASCADE'],
+      ['BIGINT', 'stock_layer_id', 'FK', 'RESTRICT'],
+      ['NUMERIC', 'quantity', '', '12,3'],
+      ['NUMERIC', 'unit_cost', '', '14,2'],
+      ['NUMERIC', 'returned_quantity', '', '12,3']
+    ],
+    payment_methods: [
+      ['BIGINT', 'id', 'PK', ''],
+      ['BIGINT', 'tenant_id', 'FK', ''],
+      ['VARCHAR(50)', 'name', 'UK', 'tenant_id + LOWER(name)'],
+      ['VARCHAR(20)', 'status', '', 'active / inactive']
+    ],
+    customer_payments: [
+      ['BIGINT', 'id', 'PK', ''],
+      ['BIGINT', 'tenant_id', 'FK', ''],
+      ['BIGINT', 'invoice_id', 'FK', 'RESTRICT'],
+      ['BIGINT', 'customer_id', 'FK', 'RESTRICT'],
+      ['BIGINT', 'payment_method_id', 'FK', ''],
+      ['NUMERIC', 'amount', '', '14,2'],
+      ['DATE', 'payment_date', '', ''],
+      ['TEXT', 'note', '', 'NULL'],
+      ['BIGINT', 'created_by', 'FK', 'NULL']
+    ],
+    sales_returns: [
+      ['BIGINT', 'id', 'PK', ''],
+      ['BIGINT', 'tenant_id', 'FK', ''],
+      ['VARCHAR(30)', 'return_no', 'UK', 'tenant_id + return_no'],
+      ['BIGINT', 'invoice_id', 'FK', 'RESTRICT'],
+      ['BIGINT', 'customer_id', 'FK', ''],
+      ['DATE', 'return_date', '', ''],
+      ['NUMERIC', 'return_value', '', '14,2'],
+      ['NUMERIC', 'due_adjusted_amount', '', '14,2'],
+      ['NUMERIC', 'refund_amount', '', '14,2'],
+      ['BIGINT', 'refund_method_id', 'FK', 'NULL'],
+      ['TEXT', 'note', '', 'NULL'],
+      ['BIGINT', 'created_by', 'FK', 'NULL']
+    ],
+    sales_return_items: [
+      ['BIGINT', 'id', 'PK', ''],
+      ['BIGINT', 'tenant_id', 'FK', ''],
+      ['BIGINT', 'return_id', 'FK', 'ON DELETE CASCADE'],
+      ['BIGINT', 'invoice_item_id', 'FK', ''],
+      ['BIGINT', 'product_id', 'FK', ''],
+      ['NUMERIC', 'quantity', '', '12,3'],
+      ['VARCHAR(20)', 'return_type', '', 'restock / wastage'],
+      ['NUMERIC', 'return_value', '', '14,2'],
+      ['NUMERIC', 'loss_amount', '', '14,2']
+    ],
+    expense_categories: [
+      ['BIGINT', 'id', 'PK', ''],
+      ['BIGINT', 'tenant_id', 'FK', ''],
+      ['VARCHAR(100)', 'name', 'UK', 'tenant_id + LOWER(name)'],
+      ['VARCHAR(20)', 'status', '', 'active / inactive'],
+      ['INTEGER', 'position', '', '']
+    ],
+    expenses: [
+      ['BIGINT', 'id', 'PK', ''],
+      ['BIGINT', 'tenant_id', 'FK', ''],
+      ['BIGINT', 'expense_category_id', 'FK', 'RESTRICT'],
+      ['VARCHAR(150)', 'title', '', ''],
+      ['NUMERIC', 'amount', '', '14,2'],
+      ['DATE', 'expense_date', '', ''],
+      ['TEXT', 'note', '', 'NULL'],
+      ['BIGINT', 'created_by', 'FK', 'NULL']
+    ]
+  };
+  function attr() {
+    return [
+      ['BIGINT', 'id', 'PK', ''],
+      ['BIGINT', 'tenant_id', 'FK', ''],
+      ['VARCHAR(50)', 'name', 'UK', 'tenant_id + LOWER(name)']
+    ];
+  }
+
+  // সম্পর্ক: [parent, parentSide, childSide, child, fkColumn]
+  // parentSide: '||' = ঠিক ১টা (FK NOT NULL), '|o' = ০ বা ১টা (FK NULL)
+  // childSide:  'o{' = ০ বা অনেক, 'o|' = ০ বা ১টা (UNIQUE FK)
+  var RELS = [
+    ['tenants', '||', 'o{', 'users', 'tenant_id'],
+    ['tenants', '||', 'o|', 'business_settings', 'tenant_id'],
+    ['users', '||', 'o{', 'password_reset_otps', 'user_id'],
+    ['users', '||', 'o{', 'token_blacklist', 'user_id'],
+    ['menus', '|o', 'o{', 'menus', 'parent_id'],
+    ['tenants', '||', 'o{', 'user_menus', 'tenant_id'],
+    ['users', '||', 'o{', 'user_menus', 'user_id'],
+    ['menus', '||', 'o{', 'user_menus', 'menu_id'],
+    ['menus', '||', 'o{', 'role_default_menus', 'menu_id'],
+    ['tenants', '||', 'o{', 'colors', 'tenant_id'],
+    ['tenants', '||', 'o{', 'units', 'tenant_id'],
+    ['tenants', '||', 'o{', 'sizes', 'tenant_id'],
+    ['tenants', '||', 'o{', 'weights', 'tenant_id'],
+    ['tenants', '||', 'o{', 'categories', 'tenant_id'],
+    ['tenants', '||', 'o{', 'products', 'tenant_id'],
+    ['categories', '||', 'o{', 'products', 'category_id'],
+    ['units', '|o', 'o{', 'products', 'unit_id'],
+    ['colors', '|o', 'o{', 'products', 'color_id'],
+    ['sizes', '|o', 'o{', 'products', 'size_id'],
+    ['tenants', '||', 'o{', 'stock_layers', 'tenant_id'],
+    ['products', '||', 'o{', 'stock_layers', 'product_id'],
+    ['users', '|o', 'o{', 'stock_layers', 'created_by'],
+    ['tenants', '||', 'o{', 'customers', 'tenant_id'],
+    ['tenants', '||', 'o{', 'sales_invoices', 'tenant_id'],
+    ['customers', '||', 'o{', 'sales_invoices', 'customer_id'],
+    ['users', '|o', 'o{', 'sales_invoices', 'created_by'],
+    ['tenants', '||', 'o{', 'sales_invoice_items', 'tenant_id'],
+    ['sales_invoices', '||', 'o{', 'sales_invoice_items', 'invoice_id'],
+    ['products', '||', 'o{', 'sales_invoice_items', 'product_id'],
+    ['tenants', '||', 'o{', 'invoice_item_stock_allocations', 'tenant_id'],
+    ['sales_invoice_items', '||', 'o{', 'invoice_item_stock_allocations', 'invoice_item_id'],
+    ['stock_layers', '||', 'o{', 'invoice_item_stock_allocations', 'stock_layer_id'],
+    ['tenants', '||', 'o{', 'payment_methods', 'tenant_id'],
+    ['tenants', '||', 'o{', 'customer_payments', 'tenant_id'],
+    ['sales_invoices', '||', 'o{', 'customer_payments', 'invoice_id'],
+    ['customers', '||', 'o{', 'customer_payments', 'customer_id'],
+    ['payment_methods', '||', 'o{', 'customer_payments', 'payment_method_id'],
+    ['users', '|o', 'o{', 'customer_payments', 'created_by'],
+    ['tenants', '||', 'o{', 'sales_returns', 'tenant_id'],
+    ['sales_invoices', '||', 'o{', 'sales_returns', 'invoice_id'],
+    ['customers', '||', 'o{', 'sales_returns', 'customer_id'],
+    ['payment_methods', '|o', 'o{', 'sales_returns', 'refund_method_id'],
+    ['users', '|o', 'o{', 'sales_returns', 'created_by'],
+    ['tenants', '||', 'o{', 'sales_return_items', 'tenant_id'],
+    ['sales_returns', '||', 'o{', 'sales_return_items', 'return_id'],
+    ['sales_invoice_items', '||', 'o{', 'sales_return_items', 'invoice_item_id'],
+    ['products', '||', 'o{', 'sales_return_items', 'product_id'],
+    ['tenants', '||', 'o{', 'expense_categories', 'tenant_id'],
+    ['tenants', '||', 'o{', 'expenses', 'tenant_id'],
+    ['expense_categories', '||', 'o{', 'expenses', 'expense_category_id'],
+    ['users', '|o', 'o{', 'expenses', 'created_by']
+  ];
+
+  var VIEWS = [
+    { key: 'full', label: 'পূর্ণ ERD (২৫ টেবিল)', tables: null },
+    { key: 'access', label: 'অথেন্টিকেশন ও অ্যাক্সেস', tables: ['tenants', 'users', 'password_reset_otps', 'token_blacklist', 'menus', 'user_menus', 'role_default_menus', 'business_settings'] },
+    { key: 'catalog', label: 'প্রোডাক্ট ও স্টক', tables: ['colors', 'units', 'sizes', 'weights', 'categories', 'products', 'stock_layers'] },
+    { key: 'sales', label: 'বিক্রি, পেমেন্ট ও রিটার্ন', tables: ['customers', 'products', 'stock_layers', 'sales_invoices', 'sales_invoice_items', 'invoice_item_stock_allocations', 'payment_methods', 'customer_payments', 'sales_returns', 'sales_return_items'] },
+    { key: 'expense', label: 'খরচ', tables: ['users', 'expense_categories', 'expenses'] }
+  ];
+
+  var SIDE_TEXT = { '||': 'ঠিক ১টা', '|o': '০ বা ১টা', 'o{': '০ বা অনেক', 'o|': '০ বা ১টা' };
+
+  // ---------- Mermaid টেক্সট তৈরি ----------
+  function buildMermaid(view, showTenant, showTs) {
+    var names = view.tables ? view.tables.slice() : Object.keys(TABLES);
+    if (view.key === 'full' && !showTenant) names = names.filter(function (n) { return n !== 'tenants'; });
+    var set = {};
+    names.forEach(function (n) { set[n] = true; });
+    var out = ['erDiagram'];
+    RELS.forEach(function (r) {
+      if (set[r[0]] && set[r[3]]) out.push('  ' + r[0] + ' ' + r[1] + '--' + r[2] + ' ' + r[3] + ' : "' + r[4] + '"');
+    });
+    names.forEach(function (n) {
+      out.push('  ' + n + ' {');
+      var cols = TABLES[n].slice();
+      if (showTs) cols.push(['TIMESTAMPTZ', 'created_at', '', ''], ['TIMESTAMPTZ', 'updated_at', '', '']);
+      cols.forEach(function (c) {
+        var line = '    ' + c[0] + ' ' + c[1];
+        if (c[2]) line += ' ' + c[2];
+        if (c[3]) line += ' "' + c[3] + '"';
+        out.push(line);
+      });
+      out.push('  }');
+    });
+    return out.join('\n');
+  }
+
+  // ---------- রেন্ডার ----------
+  var stage = document.getElementById('stage');
+  var canvas = document.getElementById('canvas');
+  var current = VIEWS[0];
+  var zoom = 1, natW = 0, natH = 0, renderCount = 0;
+
+  function applyZoom() {
+    var svg = canvas.querySelector('svg');
+    if (!svg || !natW) return;
+    svg.setAttribute('width', Math.round(natW * zoom));
+    svg.setAttribute('height', Math.round(natH * zoom));
+    svg.style.width = Math.round(natW * zoom) + 'px';
+    svg.style.height = Math.round(natH * zoom) + 'px';
+  }
+  function fit() {
+    if (!natW) return;
+    zoom = Math.min(1.5, (stage.clientWidth - 48) / natW);
+    applyZoom();
+  }
+
+  function render() {
+    if (typeof mermaid === 'undefined') {
+      canvas.innerHTML = '<div class="status">Mermaid লোড হয়নি। ইন্টারনেট সংযোগ দেখে পেজটা আবার খুলুন।</div>';
+      return;
+    }
+    var text = buildMermaid(current, document.getElementById('optTenant').checked, document.getElementById('optTs').checked);
+    canvas.innerHTML = '<div class="status">ডায়াগ্রাম আঁকা হচ্ছে…</div>';
+    renderCount += 1;
+    mermaid.render('erd' + renderCount, text).then(function (res) {
+      canvas.innerHTML = res.svg;
+      var svg = canvas.querySelector('svg');
+      var vb = svg.viewBox && svg.viewBox.baseVal;
+      natW = vb && vb.width ? vb.width : svg.getBBox().width;
+      natH = vb && vb.height ? vb.height : svg.getBBox().height;
+      svg.removeAttribute('style');
+      fit();
+    }).catch(function (err) {
+      canvas.innerHTML = '<div class="status">ডায়াগ্রাম আঁকা যায়নি: ' + String(err && err.message || err) + '</div>';
+    });
+  }
+
+  // ---------- ট্যাব ও কন্ট্রোল ----------
+  var tabs = document.getElementById('tabs');
+  var spacer = tabs.querySelector('.spacer');
+  VIEWS.forEach(function (v, i) {
+    var b = document.createElement('button');
+    b.className = 'tab';
+    b.textContent = v.label;
+    b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+    b.addEventListener('click', function () {
+      current = v;
+      tabs.querySelectorAll('.tab').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+      b.setAttribute('aria-pressed', 'true');
+      render();
+    });
+    tabs.insertBefore(b, spacer);
+  });
+  document.getElementById('optTenant').addEventListener('change', render);
+  document.getElementById('optTs').addEventListener('change', render);
+  document.getElementById('zoomIn').addEventListener('click', function () { zoom = Math.min(4, zoom * 1.25); applyZoom(); });
+  document.getElementById('zoomOut').addEventListener('click', function () { zoom = Math.max(0.1, zoom / 1.25); applyZoom(); });
+  document.getElementById('zoomFit').addEventListener('click', fit);
+
+  // টেনে সরানো (drag to pan)
+  var drag = null;
+  stage.addEventListener('mousedown', function (e) {
+    drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop };
+    stage.classList.add('dragging');
+    e.preventDefault();
+  });
+  window.addEventListener('mousemove', function (e) {
+    if (!drag) return;
+    stage.scrollLeft = drag.l - (e.clientX - drag.x);
+    stage.scrollTop = drag.t - (e.clientY - drag.y);
+  });
+  window.addEventListener('mouseup', function () { drag = null; stage.classList.remove('dragging'); });
+
+  // ---------- সম্পর্কের টেবিল ----------
+  var tbody = document.querySelector('#relTable tbody');
+  RELS.forEach(function (r, i) {
+    var oneToOne = r[2] === 'o|';
+    var kind = oneToOne ? '<span class="pill p-11">1 : 0..1</span>' : (r[0] === r[3] ? '<span class="pill p-1n">Self 1 : N</span>' : '<span class="pill p-1n">1 : N</span>');
+    var parentPhrase = r[1] === '||' ? 'ঠিক ১টা ' + r[0] + '-এর সাথে যুক্ত (FK NOT NULL)' : '০ বা ১টা ' + r[0] + '-এর সাথে যুক্ত (FK NULL হতে পারে)';
+    var meaning = 'একটা ' + r[0] + '-এর ' + SIDE_TEXT[r[2]] + ' ' + r[3] + ' থাকতে পারে; প্রতিটা ' + r[3] + ' ' + parentPhrase + '।';
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + (i + 1) + '</td><td><code>' + r[0] + '.id</code></td><td><code>' + r[3] + '.' + r[4] + '</code></td>' +
+      '<td><span class="mono">' + r[1] + '</span> ' + SIDE_TEXT[r[1]] + '</td><td><span class="mono">' + r[2] + '</span> ' + SIDE_TEXT[r[2]] + '</td>' +
+      '<td>' + kind + '</td><td>' + meaning + '</td>';
+    tbody.appendChild(tr);
+  });
+
+  // ---------- শুরু ----------
+  if (typeof mermaid !== 'undefined') {
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      theme: 'base',
+      themeVariables: {
+        fontFamily: "'Hind Siliguri', 'JetBrains Mono', Arial, sans-serif",
+        primaryColor: '#FDFCF9',
+        primaryBorderColor: '#13212E',
+        primaryTextColor: '#1B2733',
+        lineColor: '#5B6B7A',
+        attributeBackgroundColorOdd: '#FFFFFF',
+        attributeBackgroundColorEven: '#F3F5F8'
+      },
+      er: { useMaxWidth: false, layoutDirection: 'TB', minEntityWidth: 120, entityPadding: 12 }
+    });
+  }
+  render();
+})();
+</script>
+</body>
+</html>
