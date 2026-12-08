@@ -1,0 +1,52 @@
+# Local environment files may contain credentials.
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Python virtual environments.
+venv/
+.venv/
+
+# Python caches, test output, and build artifacts.
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+build/
+
+# Frontend dependencies and generated output.
+node_modules/
+.next/
+.turbo/
+.vercel/
+out/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+playwright/.cache/
+
+# Local runtime data and logs.
+Project_Backend/uploads/
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Operating-system and editor files.
+.DS_Store
+Thumbs.db
+.idea/
