@@ -1,0 +1,13 @@
+{
+  "name": "binova-backend-api-automation",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --env-file-if-exists=.env run.js",
+    "test:verbose": "node --env-file-if-exists=.env run.js --verbose",
+    "test:unit": "node --test tests/*.test.js"
+  }
+}
