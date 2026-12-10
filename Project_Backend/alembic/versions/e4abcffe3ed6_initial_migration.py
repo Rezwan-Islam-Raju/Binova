@@ -385,7 +385,7 @@ def upgrade() -> None:
     sa.CheckConstraint('purchase_unit_cost >= 0', name='ck_stock_layers_cost'),
     sa.CheckConstraint('quantity > 0', name='ck_stock_layers_quantity'),
     sa.CheckConstraint('remaining_quantity >= 0 AND remaining_quantity <= quantity', name='ck_stock_layers_remaining'),
-    sa.ForeignKeyConstraint(['created_by'], ['users.id'], name='fk_stock_layers_created_by'),
+    sa.ForeignKeyConstraint(['created_by'], ['users.id'], name='fk_stock_layers_created_by', ondelete='RESTRICT'),
     sa.ForeignKeyConstraint(['product_id'], ['products.id'], name='fk_stock_layers_product', ondelete='RESTRICT'),
     sa.ForeignKeyConstraint(['tenant_id'], ['tenants.id'], name='fk_stock_layers_tenant'),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_stock_layers'))

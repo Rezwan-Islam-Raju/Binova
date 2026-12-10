@@ -1,5 +1,5 @@
-import { BinovaWorkspace } from "@/components/binova-workspace";
+import { redirect } from "next/navigation";
 
 export default function HomePage() {
-  return <BinovaWorkspace />;
+  redirect("/dashboard");
 }

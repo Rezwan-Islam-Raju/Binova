@@ -7,7 +7,7 @@ import { sleep } from "../src/dates.js";
 export async function run(t) {
   await t.step("18.01", "অজানা ইমেইলের password reset response", async (s) => {
     const response = await s.post("/api/v1/auth/forgot-password", {
-      json: { email: `unknown.${demo.run}@stockbin-demo.com` }, expect: 200,
+      json: { email: `unknown.${demo.run}@binova-demo.com` }, expect: 200,
     });
     s.truthy("non-disclosing message", response.body?.message?.includes("If an account exists"));
   });

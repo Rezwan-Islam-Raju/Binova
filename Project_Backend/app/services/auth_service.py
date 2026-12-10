@@ -154,6 +154,14 @@ def _invalid_code() -> AppError:
     return AppError(400, "otp_invalid", "The code is incorrect or has expired. Request a new code.")
 
 
+def _expired_code() -> AppError:
+    return AppError(400, "otp_expired", "The code has expired. Request a new code.")
+
+
+def _too_many_attempts() -> AppError:
+    return AppError(429, "otp_too_many_attempts", "Too many wrong codes. Request a new code.")
+
+
 def verify_reset_otp(db: Session, *, email: str, otp: str) -> IssuedToken:
     user = find_user_by_email(db, email)
     if user is None:
@@ -165,16 +173,18 @@ def verify_reset_otp(db: Session, *, email: str, otp: str) -> IssuedToken:
         .order_by(PasswordResetOtp.created_at.desc(), PasswordResetOtp.id.desc())
         .limit(1)
     )
-    if record is None or record.expires_at <= _now():
+    if record is None:
         raise _invalid_code()
+    if record.expires_at <= _now():
+        raise _expired_code()
     if record.attempts >= settings.OTP_MAX_ATTEMPTS:
-        raise AppError(429, "otp_too_many_attempts", "Too many wrong codes. Request a new code.")
+        raise _too_many_attempts()
 
     if not verify_otp(otp, record.otp_hash):
         record.attempts += 1
         db.commit()
         if record.attempts >= settings.OTP_MAX_ATTEMPTS:
-            raise AppError(429, "otp_too_many_attempts", "Too many wrong codes. Request a new code.")
+            raise _too_many_attempts()
         raise _invalid_code()
 
     record.verified_at = _now()

@@ -1,0 +1,22 @@
+[run]
+; pytest.ini-তে --cov=app দেওয়া আছে; এখানে শুধু কী কী বাদ যাবে তা নির্ধারণ করা হয়।
+source = app
+omit =
+    app/__init__.py
+    */__init__.py
+    venv/*
+    tests/*
+
+[report]
+; টার্মিনালে % লিখে রিপোর্ট: কোন জায়গায় টেস্ট হয়নি (Missing)
+precision = 1
+show_missing = True
+skip_covered = True
+exclude_lines =
+    pragma: no cover
+    if __name__ == .__main__.:
+    raise NotImplementedError
+    TYPE_CHECKING
+
+[html]
+directory = reports/coverage

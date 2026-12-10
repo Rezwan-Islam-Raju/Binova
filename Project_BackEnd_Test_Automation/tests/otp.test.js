@@ -13,10 +13,10 @@ test("reads the latest OTP for an email from a local log file", async () => {
   await writeFile(
     logFile,
     [
-      `[DEV EMAIL] to=${email} subject=Your Stock-Bin password reset code`,
-      "Your Stock-Bin verification code is 1234.",
-      `[DEV EMAIL] to=${email} subject=Your Stock-Bin password reset code`,
-      "Your Stock-Bin verification code is 9876.",
+      `[DEV EMAIL] to=${email} subject=Your Binova password reset code`,
+      "Your Binova verification code is 1234.",
+      `[DEV EMAIL] to=${email} subject=Your Binova password reset code`,
+      "Your Binova verification code is 9876.",
     ].join("\n"),
     "utf8",
   );
@@ -47,7 +47,7 @@ test("reads a local PowerShell UTF-16 log", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "binova-otp-"));
   const logFile = path.join(directory, "backend.log");
   const email = "sumon@example.com";
-  const log = `[DEV EMAIL] to=${email} subject=Your Stock-Bin password reset code\nAt line 2 char 138\nYour Stock-Bin verification code is 5084.`;
+  const log = `[DEV EMAIL] to=${email} subject=Your Binova password reset code\nAt line 2 char 138\nYour Binova verification code is 5084.`;
   await writeFile(logFile, Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(log, "utf16le")]));
 
   try {

@@ -18,7 +18,7 @@ from app.core.errors import register_error_handlers
 from app.schemas.common import HealthResponse
 
 API_DESCRIPTION = """
-Stock-Bin: মাল্টি-টেন্যান্ট ইনভেন্টরি, সেলস ও FIFO স্টক।
+Binova: মাল্টি-টেন্যান্ট ইনভেন্টরি, সেলস ও FIFO স্টক।
 
 **লগইন:** `POST /api/v1/auth/login` → `access_token`। এরপর প্রতিটা রিকোয়েস্টে `Authorization: Bearer <token>`।
 উপরের **Authorize** বাটনে টোকেন দিলে Swagger থেকেই চালানো যাবে।

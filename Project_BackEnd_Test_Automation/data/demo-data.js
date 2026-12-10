@@ -4,11 +4,11 @@ const run = timestampRunId();
 
 export const demo = {
   run,
-  business: { name: "Rahman General Store", email: `rahman.${run}@stockbin-demo.com`, password: "Rahman@2026" },
-  secondBusiness: { name: "Karim Pharmacy", email: `pharmacy.${run}@stockbin-demo.com`, password: "Pharmacy@2026" },
-  manager: { name: "Karim Hossain", email: `karim.${run}@stockbin-demo.com`, password: "Karim@2026" },
-  salesman: { name: "Sumon Ahmed", email: `sumon.${run}@stockbin-demo.com`, password: "Sumon@2026" },
-  temporaryUser: { name: "Nadia Islam", email: `nadia.${run}@stockbin-demo.com`, password: "Nadia@2026" },
+  business: { name: "Rahman General Store", email: `rahman.${run}@binova-demo.com`, password: "Rahman@2026" },
+  secondBusiness: { name: "Karim Pharmacy", email: `pharmacy.${run}@binova-demo.com`, password: "Pharmacy@2026" },
+  manager: { name: "Karim Hossain", email: `karim.${run}@binova-demo.com`, password: "Karim@2026" },
+  salesman: { name: "Sumon Ahmed", email: `sumon.${run}@binova-demo.com`, password: "Sumon@2026" },
+  temporaryUser: { name: "Nadia Islam", email: `nadia.${run}@binova-demo.com`, password: "Nadia@2026" },
   customers: [
     { name: "Jamal Uddin", phone: "01712345678" },
     { name: "Farida Begum", phone: "01819876543" },

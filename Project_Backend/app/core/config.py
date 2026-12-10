@@ -16,7 +16,7 @@ class Settings(BaseSettings):
 
     # ---------- অ্যাপ ----------
     APP_ENV: Literal["local", "staging", "production"] = "local"
-    APP_NAME: str = "Stock-Bin API"
+    APP_NAME: str = "Binova API"
     APP_VERSION: str = "0.1.0"
     API_V1_PREFIX: str = "/api/v1"
     CORS_ORIGINS: str = "http://localhost:3000"
@@ -38,7 +38,7 @@ class Settings(BaseSettings):
     SMTP_PORT: int = 587
     SMTP_USER: str = ""
     SMTP_PASSWORD: str = ""
-    MAIL_FROM: str = "no-reply@stockbin.app"
+    MAIL_FROM: str = "no-reply@binova.app"
 
     # ---------- আপলোড ----------
     UPLOAD_DIR: str = "uploads"

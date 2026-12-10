@@ -1,5 +1,5 @@
 {
-  "name": "stockbin-frontend",
+  "name": "binova-frontend",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -8,7 +8,7 @@
     "start": "next start -p 3002",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "gen:api": "openapi-typescript ../Project_Backend/docs/openapi.json -o src/types/api.ts",
+    "gen:api": "openapi-typescript ../Project_BackEnd_Test_Automation/data/openapi.json -o src/types/api.ts",
     "test:unit": "vitest run",
     "test:e2e": "playwright test"
   },

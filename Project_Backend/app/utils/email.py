@@ -9,7 +9,7 @@ from email.message import EmailMessage
 
 from app.core.config import settings
 
-logger = logging.getLogger("stockbin.email")
+logger = logging.getLogger("binova.email")
 
 _PLACEHOLDER_HOSTS = {"", "smtp.example.com"}
 
@@ -41,8 +41,8 @@ def send_email(to: str, subject: str, body: str) -> None:
 
 def send_otp_email(to: str, otp: str) -> None:
     body = (
-        f"Your Stock-Bin verification code is {otp}.\n\n"
+        f"Your Binova verification code is {otp}.\n\n"
         f"It expires in {settings.OTP_EXPIRE_MINUTES} minutes. "
         "If you didn't ask to reset your password, you can ignore this email."
     )
-    send_email(to, "Your Stock-Bin password reset code", body)
+    send_email(to, "Your Binova password reset code", body)

@@ -48,10 +48,16 @@ def do_run_migrations(connection: Connection) -> None:
 
 
 async def run_async_migrations() -> None:
+    connect_args: dict = {}
+    if os.getenv("TEST_SCHEMA"):
+        # টেস্ট: একই ডেটাবেসের আলাদা schema-তে migration (asyncpg শুধু dict নেয়)
+        connect_args["server_settings"] = {"search_path": os.environ["TEST_SCHEMA"]}
+
     connectable = async_engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
+        connect_args=connect_args,
     )
 
     async with connectable.connect() as connection:
