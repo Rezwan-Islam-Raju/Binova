@@ -1,0 +1,129 @@
+{
+  "story": "Day 4 — দোকানের খরচ এন্ট্রি (সপ্তাহজুড়ে)",
+  "expenses": [
+    {
+      "title": "Shop rent — December",
+      "category": "Shop rent",
+      "amount": "15000.00",
+      "date": {
+        "daysAgo": 5
+      },
+      "note": "মাসিক ভাড়া"
+    },
+    {
+      "title": "Salary — Karim (manager)",
+      "category": "Staff salary",
+      "amount": "12000.00",
+      "date": {
+        "daysAgo": 5
+      },
+      "note": "মাসিক বেতন"
+    },
+    {
+      "title": "Salary — Sumon (salesman)",
+      "category": "Staff salary",
+      "amount": "9000.00",
+      "date": {
+        "daysAgo": 5
+      },
+      "note": ""
+    },
+    {
+      "title": "Electricity bill",
+      "category": "Electricity & generator",
+      "amount": "1850.00",
+      "date": {
+        "daysAgo": 3
+      },
+      "note": "DESCO বিল"
+    },
+    {
+      "title": "Generator diesel",
+      "category": "Electricity & generator",
+      "amount": "2200.00",
+      "date": {
+        "daysAgo": 2
+      },
+      "note": "লোডশেডিংয়ে"
+    },
+    {
+      "title": "Transport — goods pickup",
+      "category": "Transport & fuel",
+      "amount": "800.00",
+      "date": {
+        "daysAgo": 2
+      },
+      "note": "রায়েরবাগ থেকে মাল তুলেছি"
+    },
+    {
+      "title": "CNG auto fare",
+      "category": "Transport & fuel",
+      "amount": "350.00",
+      "date": {
+        "daysAgo": 1
+      },
+      "note": ""
+    },
+    {
+      "title": "Tea & biscuits for staff",
+      "category": "Tea & snacks",
+      "amount": "420.00",
+      "date": {
+        "daysAgo": 1
+      },
+      "note": ""
+    },
+    {
+      "title": "Receipt book & pens",
+      "category": "Stationery & printing",
+      "amount": "650.00",
+      "date": {
+        "daysAgo": 1
+      },
+      "note": ""
+    },
+    {
+      "title": "Fixing shop shutter",
+      "category": "Repair & maintenance",
+      "amount": "1500.00",
+      "date": {
+        "daysAgo": 1
+      },
+      "note": "দরজার lock ভাঙা"
+    },
+    {
+      "title": "Mobile recharge & internet",
+      "category": "Mobile & internet",
+      "amount": "599.00",
+      "date": {
+        "daysAgo": 0
+      },
+      "note": ""
+    },
+    {
+      "title": "Carry bags & boxes",
+      "category": "Packaging materials",
+      "amount": "1800.00",
+      "date": {
+        "daysAgo": 0
+      },
+      "note": "খুচরা প্যাকেট"
+    },
+    {
+      "title": "Misc — broom & detergent",
+      "category": "Miscellaneous",
+      "amount": "300.00",
+      "date": {
+        "daysAgo": 0
+      },
+      "note": "",
+      "delete": true
+    }
+  ],
+  "edits": {
+    "rename": {
+      "from": "CNG auto fare",
+      "to": "CNG auto fare (office commute)"
+    }
+  }
+}

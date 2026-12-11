@@ -1,0 +1,43 @@
+{
+  "story": "Day 2 — প্রতিটা প্রোডাক্টের জন্য FIFO স্টক লেয়ার। একাধিক লেয়ার = পুরনো ক্রয়ের দাম আলাদা (FIFO test-এর জন্য)।",
+  "layers": [
+    { "product": "Miniket Rice 5kg", "entries": [
+      { "quantity": "60", "purchase_unit_cost": "430.00", "stock_date": { "daysAgo": 6 } },
+      { "quantity": "40", "purchase_unit_cost": "445.00", "stock_date": { "daysAgo": 2 } }
+    ]},
+    { "product": "Chikon Rice 25kg", "entries": [
+      { "quantity": "20", "purchase_unit_cost": "1520.00", "stock_date": { "daysAgo": 6 } },
+      { "quantity": "15", "purchase_unit_cost": "1580.00", "stock_date": { "daysAgo": 1 } }
+    ]},
+    { "product": "Soybean Oil 1L", "entries": [
+      { "quantity": "48", "purchase_unit_cost": "168.00", "stock_date": { "daysAgo": 5 } },
+      { "quantity": "24", "purchase_unit_cost": "172.00", "stock_date": { "daysAgo": 1 } }
+    ]},
+    { "product": "Mustard Oil 500ml", "entries": [
+      { "quantity": "36", "purchase_unit_cost": "138.00", "stock_date": { "daysAgo": 5 } }
+    ]},
+    { "product": "Farm Fresh Milk 1L", "entries": [
+      { "quantity": "60", "purchase_unit_cost": "62.00", "stock_date": { "daysAgo": 1 } }
+    ]},
+    { "product": "Farm Eggs (12 pcs)", "entries": [
+      { "quantity": "30", "purchase_unit_cost": "118.00", "stock_date": { "daysAgo": 1 } }
+    ]},
+    { "product": "Mango Juice 250ml", "entries": [
+      { "quantity": "120", "purchase_unit_cost": "21.00", "stock_date": { "daysAgo": 4 } },
+      { "quantity": "60", "purchase_unit_cost": "22.50", "stock_date": { "daysAgo": 1 } }
+    ]},
+    { "product": "Tapti Water 1.5L", "entries": [
+      { "quantity": "100", "purchase_unit_cost": "17.00", "stock_date": { "daysAgo": 4 } }
+    ]},
+    { "product": "Potato Chips 50g", "entries": [
+      { "quantity": "80", "purchase_unit_cost": "13.50", "stock_date": { "daysAgo": 3 } }
+    ]},
+    { "product": "Lux Soap 100g", "entries": [
+      { "quantity": "50", "purchase_unit_cost": "44.00", "stock_date": { "daysAgo": 3 } }
+    ]}
+  ],
+  "edits": {
+    "layerEdit": { "product": "Chikon Rice 25kg", "entryIndex": 1, "quantity": "18", "purchase_unit_cost": "1560.00" },
+    "layerDelete": { "product": "Lux Soap 100g", "entryIndex": 0, "replacement": { "quantity": "45", "purchase_unit_cost": "46.00" } }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "admin": {
+    "name": "Rahim Uddin",
+    "email": "rahim@rahmangeneral.com",
+    "password": "Rahim@2026",
+    "role": "admin"
+  },
+  "managers": [
+    {
+      "name": "Karim Hossain",
+      "email": "karim@rahmangeneral.com",
+      "password": "Karim@2026",
+      "role": "manager"
+    },
+    {
+      "name": "Nasrin Akter",
+      "email": "nasrin@rahmangeneral.com",
+      "password": "Nasrin@2026",
+      "role": "manager"
+    }
+  ],
+  "salesmen": [
+    {
+      "name": "Sumon Ahmed",
+      "email": "sumon@rahmangeneral.com",
+      "password": "Sumon@2026",
+      "role": "salesman"
+    },
+    {
+      "name": "Faruk Islam",
+      "email": "faruk@rahmangeneral.com",
+      "password": "Faruk@2026",
+      "role": "salesman"
+    }
+  ],
+  "menuAccess": {
+    "story": "প্রতিটা user-এর মেনু অ্যাক্সেস: দেওয়া, সরানো, রোলের ডিফল্টে ফেরানো — তারপর সেই user হিসেবে লগইন করে sidebar verify।",
+    "checks": [
+      {
+        "user": "karim@rahmangeneral.com",
+        "revoke": [
+          "Expenses"
+        ],
+        "expectHidden": [
+          "Expenses"
+        ],
+        "expectVisible": [
+          "Dashboard",
+          "Sales invoices",
+          "Reports"
+        ]
+      },
+      {
+        "user": "nasrin@rahmangeneral.com",
+        "revoke": [
+          "Reports"
+        ],
+        "expectHidden": [
+          "Reports"
+        ],
+        "expectVisible": [
+          "Dashboard",
+          "Sales invoices",
+          "Customers"
+        ]
+      },
+      {
+        "user": "sumon@rahmangeneral.com",
+        "grant": [
+          "Products"
+        ],
+        "expectVisible": [
+          "Products"
+        ]
+      },
+      {
+        "user": "faruk@rahmangeneral.com",
+        "revoke": [
+          "Returns"
+        ],
+        "expectHidden": [
+          "Returns"
+        ]
+      }
+    ]
+  },
+  "statusToggle": "nasrin@rahmangeneral.com"
+}

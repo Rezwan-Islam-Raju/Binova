@@ -1,0 +1,11 @@
+{
+  "story": "Day 4 — কাস্টমার পেমেন্ট: পুরো, আংশিক, বাকি রাখা, পরে আদায়",
+  "payments": [
+    { "key": "pay-jamal-full", "invoice": "inv-jamal", "amount": "full", "method": "bKash", "note": "bKash দিয়ে পুরোটা দিল" },
+    { "key": "pay-farida-part", "invoice": "inv-farida", "amount": "300.00", "method": "Cash", "note": "আগে ৩০০, বাকিটা পরে" },
+    { "key": "pay-habib-full", "invoice": "inv-habib", "amount": "full", "method": "Bank transfer (DBBL)", "note": "ব্যাংক ট্রান্সফার" },
+    { "key": "pay-malek-part", "invoice": "inv-malek", "amount": "500.00", "method": "Cash", "note": "আংশিক পরিশোধ" },
+    { "key": "pay-edit-me", "invoice": "inv-sharmin", "amount": "200.00", "method": "Cash", "note": "ভুল নোট — ঠিক করব", "edit": { "method": "Nagad", "note": "Nagad-এ পাঠিয়েছে" } },
+    { "key": "pay-delete-me", "invoice": "inv-sharmin", "amount": "100.00", "method": "Cash", "note": "ভুল এন্ট্রি — ডিলিট", "delete": true }
+  ]
+}

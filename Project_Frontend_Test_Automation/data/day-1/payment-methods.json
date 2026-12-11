@@ -1,0 +1,14 @@
+{
+  "methods": [
+    "Cash",
+    "bKash",
+    "Nagad",
+    "Rocket",
+    "Card (Visa/Mastercard)",
+    "Bank transfer (DBBL)"
+  ],
+  "edits": {
+    "rename": { "from": "Debit/Credit card", "to": "Card (Visa/Mastercard)" },
+    "toggle": { "name": "Bank transfer (DBBL)", "to": "inactive" }
+  }
+}

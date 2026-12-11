@@ -39,6 +39,8 @@ playwright/.cache/
 
 # Local runtime data and logs.
 Project_Backend/uploads/
+Project_Backend/tests/.uploads/
+.state/
 logs/
 *.log
 npm-debug.log*

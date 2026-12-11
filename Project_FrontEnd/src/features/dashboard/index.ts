@@ -7,9 +7,8 @@ export {
   getDueCustomers,
   getRecentExpenses,
   getReport,
-  REPORT_KEYS,
-  type ReportKey,
 } from "./server/queries";
+export { REPORT_KEYS, type ReportKey } from "./reports";
 export type {
   DashboardSummary,
   LowStockItem,

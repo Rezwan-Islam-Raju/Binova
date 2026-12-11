@@ -1,0 +1,23 @@
+{
+  "story": "Day 4 — রিটার্ন: Restock (ফিরে স্টকে) ও Wastage (নষ্ট) দুই রকমই",
+  "returns": [
+    {
+      "key": "ret-jamal-restock",
+      "invoice": "inv-jamal",
+      "items": [{ "product": "Miniket Rice 5kg", "quantity": "1", "returnType": "restock" }],
+      "note": "এক ব্যাগ ফাটানো — ফেরত নিয়েছি"
+    },
+    {
+      "key": "ret-walkin-wastage",
+      "invoice": "inv-walkin",
+      "items": [{ "product": "Tapti Water 1.5L", "quantity": "1", "returnType": "wastage" }],
+      "note": "বোতল ভাঙা — write-off"
+    },
+    {
+      "key": "ret-habib-wastage",
+      "invoice": "inv-habib",
+      "items": [{ "product": "Chikon Rice 25kg", "quantity": "1", "returnType": "wastage" }],
+      "note": "বস্তায় ছিদ্র — নষ্ট"
+    }
+  ]
+}

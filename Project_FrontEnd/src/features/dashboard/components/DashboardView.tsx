@@ -152,10 +152,10 @@ export function DashboardView({
             <PeriodSelect
               options={[
                 { value: "today", label: "Today" },
-                { value: "this_week", label: "This week" },
-                { value: "this_month", label: "This month" },
+                { value: "week", label: "This week" },
+                { value: "month", label: "This month" },
               ]}
-              defaultValue="this_month"
+              defaultValue="month"
               clearDateRange
             />
           </div>

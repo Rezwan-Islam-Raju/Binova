@@ -1,0 +1,10 @@
+{
+  "units": ["pcs", "kg", "gram", "litre", "packet", "bag", "dozen", "box", "bundle"],
+  "colors": ["White", "Red", "Green", "Blue", "Yellow"],
+  "sizes": ["Small", "Medium", "Large", "Family Pack"],
+  "weights": ["250g", "500g", "1kg", "5kg", "10kg"],
+  "edits": {
+    "rename": { "type": "units", "from": "gram", "to": "grams" },
+    "delete": { "type": "colors", "name": "Yellow" }
+  }
+}

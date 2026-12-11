@@ -1,0 +1,50 @@
+{
+  "story": "Day 3 — ১০জন কাস্টমার (তৈরি + এডিট + ডিলিট)",
+  "customers": [
+    {
+      "name": "Jamal Uddin",
+      "phone": "01712345678"
+    },
+    {
+      "name": "Farida Begum",
+      "phone": "01819876543"
+    },
+    {
+      "name": "Habib Traders",
+      "phone": "01911223344"
+    },
+    {
+      "name": "Rina Khatun",
+      "phone": "01622334455"
+    },
+    {
+      "name": "Abdul Malek",
+      "phone": "01555667788"
+    },
+    {
+      "name": "Sharmin Sultana",
+      "phone": "01788990011"
+    },
+    {
+      "name": "Kamal Hossain",
+      "phone": "01833445566"
+    },
+    {
+      "name": "Nishat Parvin",
+      "phone": "01966778899"
+    },
+    {
+      "name": "Babul Mia",
+      "phone": "01699001122"
+    },
+    {
+      "name": "Credit Test Customer",
+      "phone": "",
+      "delete": true
+    }
+  ],
+  "edit": {
+    "name": "Jamal Uddin",
+    "phone": "01712345679"
+  }
+}

@@ -22,7 +22,7 @@ export default async function DashboardPage({
   const list = parseListParams(params);
 
   const [summary, lowStock, recentInvoices, dueCustomers, recentExpenses] = await Promise.all([
-    getDashboardSummary(params.period as string | undefined, list.from, list.to),
+    getDashboardSummary((params.period as string | undefined) ?? "month", list.from, list.to),
     getLowStock().catch(() => []),
     getRecentInvoices().catch(() => []),
     getDueCustomers().catch(() => []),

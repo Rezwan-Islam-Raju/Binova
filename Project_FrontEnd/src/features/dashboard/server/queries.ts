@@ -34,9 +34,7 @@ export function getRecentExpenses(): Promise<RecentExpense[]> {
   return backendFetch<RecentExpense[]>("/dashboard/recent-expenses");
 }
 
-const REPORTS = ["sales", "profit-loss", "due", "stock", "expenses"] as const;
-export type ReportKey = (typeof REPORTS)[number];
-export const REPORT_KEYS = REPORTS;
+import type { ReportKey } from "../reports";
 
 export function getReport(
   report: ReportKey,

@@ -8,7 +8,7 @@ import { DateRangeFilter, DownloadButton, PeriodSelect } from "@/components/shar
 import { Money } from "@/components/shared";
 import { Card, EmptyState } from "@/components/ui";
 import { cn } from "@/lib/utils";
-import { REPORT_KEYS, type ReportKey } from "../server/queries";
+import { REPORT_KEYS, type ReportKey } from "../reports";
 import type { ReportResponse } from "../types";
 
 const REPORT_LABELS: Record<ReportKey, string> = {

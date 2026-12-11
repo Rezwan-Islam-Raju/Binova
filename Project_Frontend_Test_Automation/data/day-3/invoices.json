@@ -1,0 +1,141 @@
+{
+  "story": "Day 3 — সপ্তাহের বিক্রি: নাম করা কাস্টমার আর এক walk-in বিক্রি (সাথে সাথে নগদ)",
+  "invoices": [
+    {
+      "key": "inv-jamal",
+      "customer": "Jamal Uddin",
+      "note": "মাসিক হোলসেল অর্ডার — আংশিক পরিশোধ করবে",
+      "lines": [
+        {
+          "product": "Miniket Rice 5kg",
+          "quantity": "2"
+        },
+        {
+          "product": "Soybean Oil 1L",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "key": "inv-farida",
+      "customer": "Farida Begum",
+      "note": "",
+      "lines": [
+        {
+          "product": "Farm Fresh Milk 1L",
+          "quantity": "4"
+        },
+        {
+          "product": "Farm Eggs (12 pcs)",
+          "quantity": "1"
+        },
+        {
+          "product": "Potato Chips 50g",
+          "quantity": "2"
+        }
+      ]
+    },
+    {
+      "key": "inv-habib",
+      "customer": "Habib Traders",
+      "invoice_discount": "150.00",
+      "note": "পাইকারি দামে",
+      "lines": [
+        {
+          "product": "Chikon Rice 25kg",
+          "quantity": "5"
+        },
+        {
+          "product": "Mustard Oil 500ml",
+          "quantity": "3"
+        },
+        {
+          "product": "Lux Soap 100g",
+          "quantity": "10"
+        }
+      ]
+    },
+    {
+      "key": "inv-walkin",
+      "customer": "Walk-in",
+      "note": "",
+      "lines": [
+        {
+          "product": "Tapti Water 1.5L",
+          "quantity": "6"
+        },
+        {
+          "product": "Mango Juice 250ml",
+          "quantity": "4"
+        }
+      ],
+      "payFullAtSale": {
+        "method": "Cash",
+        "note": "নগদ"
+      }
+    },
+    {
+      "key": "inv-rina",
+      "customer": "Rina Khatun",
+      "draft": true,
+      "note": "",
+      "lines": [
+        {
+          "product": "Tapti Water 1.5L",
+          "quantity": "10"
+        },
+        {
+          "product": "Lux Soap 100g",
+          "quantity": "3"
+        }
+      ],
+      "completeAfterEdit": {
+        "addLines": [
+          {
+            "product": "Potato Chips 50g",
+            "quantity": "2"
+          }
+        ],
+        "note": "পরে আসা কেনা — সম্পূর্ণ করলাম"
+      }
+    },
+    {
+      "key": "inv-malek",
+      "customer": "Abdul Malek",
+      "note": "বাকি রাখব — পরে দেব",
+      "lines": [
+        {
+          "product": "Farm Fresh Milk 1L",
+          "quantity": "6"
+        },
+        {
+          "product": "Farm Eggs (12 pcs)",
+          "quantity": "2"
+        },
+        {
+          "product": "Mango Juice 250ml",
+          "quantity": "12"
+        }
+      ]
+    },
+    {
+      "key": "inv-sharmin",
+      "customer": "Sharmin Sultana",
+      "note": "",
+      "lines": [
+        {
+          "product": "Soybean Oil 1L",
+          "quantity": "2"
+        },
+        {
+          "product": "Mustard Oil 500ml",
+          "quantity": "2"
+        },
+        {
+          "product": "Chikon Rice 25kg",
+          "quantity": "1"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "story": "Day 2 — ১০+ প্রোডাক্ট তৈরি, একটা এডিট (price), একটা ডিলিট",
+  "products": [
+    {
+      "name": "Miniket Rice 5kg",
+      "category": "Rice & Grains",
+      "unit": "packet",
+      "sales_price": "485.00"
+    },
+    {
+      "name": "Chikon Rice 25kg",
+      "category": "Rice & Grains",
+      "unit": "bag",
+      "sales_price": "1650.00"
+    },
+    {
+      "name": "Soybean Oil 1L",
+      "category": "Cooking Oil",
+      "unit": "pcs",
+      "sales_price": "195.00"
+    },
+    {
+      "name": "Mustard Oil 500ml",
+      "category": "Cooking Oil",
+      "unit": "pcs",
+      "sales_price": "165.00"
+    },
+    {
+      "name": "Farm Fresh Milk 1L",
+      "category": "Dairy & Eggs",
+      "unit": "litre",
+      "sales_price": "78.00"
+    },
+    {
+      "name": "Farm Eggs (12 pcs)",
+      "category": "Dairy & Eggs",
+      "unit": "dozen",
+      "sales_price": "145.00"
+    },
+    {
+      "name": "Mango Juice 250ml",
+      "category": "Beverages",
+      "unit": "pcs",
+      "sales_price": "30.00"
+    },
+    {
+      "name": "Tapti Water 1.5L",
+      "category": "Beverages",
+      "unit": "pcs",
+      "sales_price": "25.00"
+    },
+    {
+      "name": "Potato Chips 50g",
+      "category": "Snacks & Namkeen",
+      "unit": "packet",
+      "sales_price": "20.00"
+    },
+    {
+      "name": "Lux Soap 100g",
+      "category": "Personal Care",
+      "unit": "pcs",
+      "sales_price": "62.00"
+    },
+    {
+      "name": "Seasonal Watermelon (pc)",
+      "category": "Bakery & Confectionery",
+      "unit": "pcs",
+      "sales_price": "40.00",
+      "action": "delete"
+    }
+  ],
+  "edit": {
+    "name": "Lux Soap 100g",
+    "sales_price": "65.00"
+  }
+}

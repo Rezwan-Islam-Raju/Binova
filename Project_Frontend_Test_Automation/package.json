@@ -1,0 +1,17 @@
+{
+  "name": "binova-frontend-test-automation",
+  "private": true,
+  "description": "Stock-Bin frontend test automation (Playwright, feature-wise, day-wise demo data)",
+  "scripts": {
+    "day1": "playwright test scripts/day-1",
+    "day2": "playwright test scripts/day-2",
+    "day3": "playwright test scripts/day-3",
+    "day4": "playwright test scripts/day-4",
+    "day5": "playwright test scripts/day-5",
+    "days": "playwright test scripts",
+    "browser:close": "node scripts/lib/close-browser.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1"
+  }
+}

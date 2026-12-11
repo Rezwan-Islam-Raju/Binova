@@ -1,0 +1,41 @@
+# python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# virtual environments
+venv/
+.venv/
+
+# packaging / build
+build/
+dist/
+*.egg-info/
+
+# testing & coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage/
+reports/coverage/
+
+# env files (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# runtime uploads (user-uploaded files; regenerate via API)
+uploads/
+tests/.uploads/
+
+# logs
+*.log
+
+# os / editor
+.DS_Store
+Thumbs.db
+.idea/

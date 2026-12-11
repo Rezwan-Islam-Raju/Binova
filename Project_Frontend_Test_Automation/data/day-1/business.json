@@ -1,0 +1,11 @@
+{
+  "business_name": "Rahman General Store",
+  "email": "info@rahmangeneral.com",
+  "phone": "+8801711-234567",
+  "address": "House 12, Road 5, Dhanmondi, Dhaka 1209",
+  "vat_percentage": "5",
+  "lowest_quantity": "10",
+  "currency_code": "BDT",
+  "invoice_type": "standard",
+  "logo": "logo.png"
+}

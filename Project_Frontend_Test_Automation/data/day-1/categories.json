@@ -1,0 +1,18 @@
+{
+  "names": [
+    "Rice & Grains",
+    "Cooking Oil",
+    "Dairy & Eggs",
+    "Beverages",
+    "Snacks & Namkeen",
+    "Spices & Masala",
+    "Personal Care",
+    "Household & Cleaning",
+    "Bakery & Confectionery",
+    "Stationery & Gift Items"
+  ],
+  "rename": {
+    "from": "Stationery & Gift Items",
+    "to": "Stationery & Gifts"
+  }
+}

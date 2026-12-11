@@ -1,0 +1,70 @@
+{
+  "story": "Day 5 — সপ্তাহের বাকি আদায় + চূড়ান্ত বিক্রি, তারপর ড্যাশবোর্ড/রিপোর্ট মিলানো",
+  "collections": [
+    {
+      "invoice": "inv-farida",
+      "amount": "full",
+      "method": "Cash",
+      "note": "বাকিটা নগদে নিলাম"
+    },
+    {
+      "invoice": "inv-malek",
+      "amount": "full",
+      "method": "bKash",
+      "note": "পুরো বাকিটা bKash-এ"
+    },
+    {
+      "invoice": "inv-sharmin",
+      "amount": "full",
+      "method": "Nagad",
+      "note": "পুরোটা Nagad-এ"
+    }
+  ],
+  "invoices": [
+    {
+      "key": "inv-day5-kamal",
+      "customer": "Kamal Hossain",
+      "note": "সপ্তাহান্তের বিক্রি",
+      "lines": [
+        {
+          "product": "Miniket Rice 5kg",
+          "quantity": "1"
+        },
+        {
+          "product": "Mango Juice 250ml",
+          "quantity": "6"
+        }
+      ],
+      "payFullAtSale": {
+        "method": "Cash",
+        "note": "নগদ"
+      }
+    },
+    {
+      "key": "inv-day5-nishat",
+      "customer": "Nishat Parvin",
+      "note": "",
+      "lines": [
+        {
+          "product": "Farm Fresh Milk 1L",
+          "quantity": "3"
+        },
+        {
+          "product": "Tapti Water 1.5L",
+          "quantity": "4"
+        }
+      ]
+    }
+  ],
+  "expenses": [
+    {
+      "title": "Fresh vegetables for staff tiffin",
+      "category": "Tea & snacks",
+      "amount": "500.00",
+      "date": {
+        "daysAgo": 0
+      },
+      "note": ""
+    }
+  ]
+}
