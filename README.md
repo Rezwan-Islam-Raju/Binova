@@ -7,11 +7,11 @@
   <a href="https://github.com/zxrezwan/Binova"><strong>github.com/zxrezwan/Binova</strong></a>
 </p>
 
-**Binova** is a multi-tenant Point of Sale (POS) and shop-management system designed for Bangladeshi businesses. It provides an integrated platform to manage sales, products, inventory, customers, payments, returns, expenses, and business reports.
+**Binova** is a modern multi-tenant Point of Sale (POS) and shop-management system designed to simplify everyday business operations.
 
-Built with **Next.js, React, FastAPI, and PostgreSQL**, Binova combines a modern Bengali-first user interface with a secure, scalable backend architecture.
+It provides an integrated platform to manage sales, products, inventory, customers, payments, returns, expenses, and business reports.
 
-The product interface is designed primarily for Bengali-speaking users, while the source code, comments, and technical documentation are maintained in English.
+Built with **Next.js, React, FastAPI, and PostgreSQL**, Binova combines a modern user interface with a secure, scalable backend architecture.
 
 ---
 
@@ -48,8 +48,8 @@ Binova follows a separated frontend/backend architecture.
                   ┌───────────▼────────────┐
                   │    Next.js Frontend    │
                   │                        │
-                  │  Dashboard              │
-                  │  POS & Invoices         │
+                  │  Dashboard             │
+                  │  POS & Invoices        │
                   │  Products & Inventory  │
                   │  Customers & Ledger    │
                   │  Payments & Returns    │
@@ -127,7 +127,7 @@ Binova follows a separated frontend/backend architecture.
 | Playwright | Frontend E2E automation |
 | Node.js | API test automation |
 | Vitest | Frontend unit testing |
-| pytest | Backend API and service testing |
+| pytest | Backend testing |
 | Chromium | Browser automation |
 
 ---
@@ -173,15 +173,13 @@ Binova/
 │   ├── src/
 │   ├── public/
 │   ├── tests/
-│   ├── package.json
-│   └── README.md
+│   └── package.json
 │
 ├── Project_Backend/
 │   ├── app/
 │   ├── alembic/
 │   ├── tests/
-│   ├── requirements.txt
-│   └── backend-structure.md
+│   └── requirements.txt
 │
 ├── Project_Frontend_Test_Automation/
 │   ├── scripts/
@@ -209,8 +207,6 @@ Binova/
 
 ## ⚙️ Prerequisites
 
-Make sure the following tools are installed:
-
 | Requirement | Version |
 |---|---|
 | Node.js | 22 or higher |
@@ -222,8 +218,6 @@ Make sure the following tools are installed:
 ---
 
 ## 🚀 Installation & Setup
-
-Follow these steps to run Binova locally.
 
 ### 1. Clone the Repository
 
@@ -238,14 +232,6 @@ Create the database:
 
 ```sql
 CREATE DATABASE binova;
-```
-
-Make sure PostgreSQL is running on:
-
-```text
-Host: localhost
-Port: 5432
-Database: binova
 ```
 
 ### 3. Backend Setup
@@ -268,9 +254,7 @@ Create the environment configuration file:
 copy app\.env.example app\.env
 ```
 
-Update `app/.env` with your local configuration.
-
-Important environment variables:
+Configure your local environment:
 
 ```env
 DATABASE_URL=
@@ -350,7 +334,7 @@ http://localhost:3002
 
 ### 5. Generate API Types
 
-The frontend supports type-safe API definitions generated from the backend OpenAPI specification.
+Generate type-safe API definitions from the backend OpenAPI specification:
 
 ```bash
 npm run gen:api
@@ -400,8 +384,6 @@ Run the complete test suite:
 npm run days
 ```
 
-The five-day test scenario covers:
-
 | Day | Test Coverage |
 |---|---|
 | Day 1 | Authentication, users, permissions, categories, attributes, settings, payment methods |
@@ -447,7 +429,7 @@ The backend test suite uses a separate `test_binova` database schema.
 
 ### Demo Account
 
-The automation fixtures create a demo shop named **Rahman General Store**, located in Dhaka, Bangladesh.
+The automation fixtures create a demo shop account for testing the application's features.
 
 | Role | Email | Password |
 |---|---|---|
@@ -461,13 +443,11 @@ Their credentials are available in:
 Project_Frontend_Test_Automation/data/day-1/users.json
 ```
 
-**Note:** Demo credentials are for local testing and automation only. They are not real production accounts.
+**Note:** These credentials are for local testing and automation only. They are not real production accounts.
 
 ---
 
 ## 📚 Additional Documentation
-
-Detailed technical documentation is maintained inside the repository.
 
 | Documentation | Description |
 |---|---|
@@ -533,7 +513,7 @@ Its architecture focuses on:
 - Maintainable frontend and backend separation.
 - Secure multi-tenant data isolation.
 - Reliable inventory and financial workflows.
-- Bengali-first usability.
+- User-friendly interface design.
 - Automated testing and regression coverage.
 - Extensible architecture for future business features.
 
@@ -541,18 +521,19 @@ Its architecture focuses on:
 
 ## 📌 Project Information
 
-**Project:** Binova  
-**Category:** Multi-Tenant POS & Shop Management System  
-**Frontend:** Next.js 15 + React 19 + TypeScript  
-**Backend:** FastAPI + SQLAlchemy 2  
-**Database:** PostgreSQL  
-**Timezone:** Asia/Dhaka  
-**Primary Market:** Bangladesh
+| Category | Details |
+|---|---|
+| Project | Binova |
+| Type | Multi-Tenant POS & Shop Management System |
+| Frontend | Next.js 15 + React 19 + TypeScript |
+| Backend | FastAPI + SQLAlchemy 2 |
+| Database | PostgreSQL |
+| Timezone | Asia/Dhaka |
 
 ---
 
 <p align="center">
   <strong>Binova — Run Your Business Smarter.</strong>
   <br />
-  Built with ❤️ for Bangladeshi Businesses.
+  Built with ❤️
 </p>
