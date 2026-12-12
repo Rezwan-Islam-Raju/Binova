@@ -2,6 +2,11 @@
 
 ### Smart Business Management. Simplified.
 
+<p align="center">
+  <a href="https://github.com/zxrezwan"><strong>@zxrezwan</strong></a> ·
+  <a href="https://github.com/zxrezwan/Binova"><strong>github.com/zxrezwan/Binova</strong></a>
+</p>
+
 **Binova** is a multi-tenant Point of Sale (POS) and shop-management system designed for Bangladeshi businesses. It provides an integrated platform to manage sales, products, inventory, customers, payments, returns, expenses, and business reports.
 
 Built with **Next.js, React, FastAPI, and PostgreSQL**, Binova combines a modern Bengali-first user interface with a secure, scalable backend architecture.
