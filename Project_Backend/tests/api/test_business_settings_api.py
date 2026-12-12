@@ -1,4 +1,4 @@
-"""মডিউল ৪ — বিজনেস সেটিংস: দেখে সবাই, বদলায় শুধু Admin; লোগো আপলোড।"""
+"""Module 4 — Business settings: everyone can view, only Admin can update; logo upload."""
 
 from __future__ import annotations
 
@@ -48,7 +48,7 @@ def test_update_settings_saves_everything(client, db) -> None:
         else:
             assert body[key] == value
 
-    # রিলোডের পরও থাকে
+    # Persists after reload
     assert _settings(shop)["business_name"] == "Rahman Traders"
 
 
@@ -101,7 +101,7 @@ def test_logo_upload_and_remove(client, db) -> None:
     assert url.startswith(f"/uploads/logos/{shop.tenant_id}/")
     assert url.endswith(".png")
 
-    # ফাইলটা সত্যিই সেভ হয়েছে এবং static URL-এ দেখা যায়
+    # The file was actually saved and is reachable at its static URL
     assert shop.client.get(url).status_code == 200
     assert shop.client.get(url).headers["content-type"] == "image/png"
 

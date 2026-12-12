@@ -1,4 +1,4 @@
-"""রিপোর্ট Excel (.xlsx) ফাইলে। সব রিপোর্ট একই আকারে আসে, তাই একটাই ফাংশন।"""
+"""Reports as Excel (.xlsx) files. All reports share the same shape, so one function suffices."""
 
 from datetime import date
 from decimal import Decimal
@@ -46,7 +46,7 @@ def build_report_xlsx(title: str, period_label: str, business_name: str, columns
 
     for row in rows:
         write([row.get(key) for key, _ in columns])
-    # মোটের সারি শুধু যখন অন্তত একটা কলামের মোট আছে (P&L-এর মতো রিপোর্টে নেই)
+    # Write the totals row only when at least one column has a total (not present in reports like P&L)
     if any(key in totals for key, _ in columns[1:]):
         first_key = columns[0][0]
         write([("Total" if key == first_key else totals.get(key)) for key, _ in columns], bold=True)

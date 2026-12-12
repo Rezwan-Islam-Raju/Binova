@@ -83,7 +83,7 @@ export class ApiClient {
     const additional = documented.filter((item) =>
       !this.endpoints.some((endpoint) => endpoint.method === item.method && endpoint.path === item.path),
     );
-    if (missing.length) this.runner.addFailure({ stepId: "00.02", stepName: "API কভারেজ ক্যাটালগ", message: `Catalog routes missing from OpenAPI: ${missing.map((item) => `${item.method} ${item.path}`).join(", ")}` });
+    if (missing.length) this.runner.addFailure({ stepId: "00.02", stepName: "API coverage catalog", message: `Catalog routes missing from OpenAPI: ${missing.map((item) => `${item.method} ${item.path}`).join(", ")}` });
     if (additional.length) this.warnings.push(`OpenAPI has uncatalogued routes: ${additional.map((item) => `${item.method} ${item.path}`).join(", ")}`);
   }
 

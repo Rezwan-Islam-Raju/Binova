@@ -1,120 +1,120 @@
-# মডিউল ২ — ইউজার আর রোল ম্যানেজমেন্ট
+# Module 2 — User and Role Management
 
-প্রজেক্ট: Binova (মাল্টি-টেন্যান্ট দোকান SaaS)
-মডিউল নম্বর: ২
-টেবিল: `users`, `menus`, `user_menus`, `role_default_menus`, `password_reset_otps`, `token_blacklist`
+Project: Binova (multi-tenant shop SaaS)
+Module number: 2
+Tables: `users`, `menus`, `user_menus`, `role_default_menus`, `password_reset_otps`, `token_blacklist`
 
 ---
 
-## ১. ইউজার রোল / আক্টর
+## 1. User Roles / Actors
 
-| রোল | কে | কী কী পারমিশন থাকবে |
+| Role | Who | What permissions they have |
 |---|---|---|
-| **Admin** | টেন্যান্টের মালিক | নিজের টেন্যান্টের সব ইউজার তৈরি/আপডেট/ডিলিট/ভিউ করতে পারবে। নিজের প্রোফাইল আপডেট করতে পারবে, ইমেইল বদলাতে পারবে না। পাসওয়ার্ড রিসেট করতে পারবে। সব মেনু দেখতে পারবে। |
-| **Manager** | টেন্যান্টের ম্যানেজার | টেন্যান্টের কিছু মেনু দেখতে পারবে (Admin রোলের ডিফল্ট মেনু অনুযায়ী)। নিজের প্রোফাইল আপডেট করতে পারবে, ইমেইল বদলাতে পারবে না। পাসওয়ার্ড রিসেট করতে পারবে। অন্যান্য ইউজার তৈরি/ডিলিট করতে পারবে না। |
-| **Salesman** | দোকানের विक্রেতা | শুধু বিক্রি/পোজ ব্যবহার করা মেনু দেখতে পারবে। নিজের প্রোফাইল আপডেট করতে পারবে, ইমেইল বদলাতে পারবে না। পাসওয়ার্ড রিসেট করতে পারবে। ইউজার লিস্ট দেখতে/তैयার করতে পারবে না। |
+| **Admin** | Tenant owner | Can create/update/delete/view all users of their own tenant. Can update their own profile, cannot change email. Can reset password. Can see all menus. |
+| **Manager** | Tenant's manager | Can view some of the tenant's menus (per the Admin role's default menus). Can update their own profile, cannot change email. Can reset password. Cannot create/delete other users. |
+| **Salesman** | Shop salesperson | Can only see menus used for sales/POS. Can update their own profile, cannot change email. Can reset password. Cannot view/create the user list. |
 
-> **নিয়ম:** একজন ইউজার শুধু নিজের টেন্যান্টের ডেটা দেখবে/সಂಪাদন করতে পারবে। অন্য টেন্যান্টের ইউজার বা ডেটা অ্যাক্সেস করা যাবে না।
+> **Rule:** A user can only view/edit data of their own tenant. Other tenants' users or data must not be accessible.
 
 ---
 
-## ২. ফিচার তালিকা
+## 2. Feature List
 
-| # | ফিচার নাম | বর্ণনা | অগ্রাধিকার | MVP |
+| # | Feature name | Description | Priority | MVP |
 |---|---|---|---|---|
-| ১ | রেজিস্ট্রেশন (দোকান খোলা) | নতুন টেন্যান্ট ও প্রথম_ADMIN ইউজার তৈরি | Must | হ্যাঁ |
-| ২ | লগইন | ইমেইল + পাসওয়ার্ড দিয়ে লগইন, শুধু `active` ইউজার পারবে | Must | হ্যাঁ |
-| ৩ |“我的プロファイル” /“我的プロファイル” ভিউ | লগইন করে নিজের প্রোফাইল দেখতে পারবে | Must | হ্যাঁ |
-| ৪ |“我的プロファিল” আপডেট | নাম ও পাসওয়ার্ড আপডেট করতে পারবে (ইমেইল বদলানো যাবে না) | Must | হ্যাঁ |
-| ৫ | পাসওয়ার্ড রিসেট (ফরগেট পাসওয়ার্ড) | ইমেইলে OTP পাঠানো, নতুন পাসওয়ার্ড সেট করা | Must | হ্যাঁ |
-| ৬ | লগআউট | JWT টোকেন ব্ল্যাকলিস্টে যোগ করানো | Must | হ্যাঁ |
-| ৭ | ইউজার লিস্ট | শুধু Admin, নিজের টেন্যান্টের সব ইউজার দেখতে পারবে | Must | হ্যাঁ |
-| ৮ | ইউজার তৈরি | শুধু Admin, নতুন ইউজার তৈরি (রোল, স্ট্যাটাস নির্বাচন) | Must | হ্যাঁ |
-| ৯ | ইউজার আপডেট | শুধু Admin, ইউজারের নাম/রোল/স্ট্যাটাস আপডেট (ইমেইল বদলানো যাবে না) | Must | হ্যাঁ |
-| ১০ | ইউজার ডিলিট | শুধু Admin, ইউজার ডিলিট করতে পারবে | Should | হ্যাঁ |
-| ১১ | ইউজার স্ট্যাটাস (Active/Inactive) | Inactive ইউজার লগইন করতে পারবে না | Must | হ্যাঁ |
-| ১২ | মেনু অ্যাক্সেস কন্ট্রোল | রোল অনুযায়ী মেনু দেখানো/লুকানো | Must | হ্যাঁ |
+| 1 | Registration (opening a shop) | Create a new tenant and the first admin user | Must | Yes |
+| 2 | Login | Login with email + password; only `active` users can log in | Must | Yes |
+| 3 | "My Profile" view | Logged-in user can view their own profile | Must | Yes |
+| 4 | "My Profile" update | Can update name & password (email cannot be changed) | Must | Yes |
+| 5 | Password reset (forgot password) | OTP sent to email, set new password | Must | Yes |
+| 6 | Logout | Adds JWT token to blacklist | Must | Yes |
+| 7 | User list | Admin only; can view all users of own tenant | Must | Yes |
+| 8 | Create user | Admin only; create new user (select role, status) | Must | Yes |
+| 9 | Update user | Admin only; update user's name/role/status (email cannot be changed) | Must | Yes |
+| 10 | Delete user | Admin only; can delete a user | Should | Yes |
+| 11 | User status (Active/Inactive) | Inactive users cannot log in | Must | Yes |
+| 12 | Menu access control | Show/hide menus based on role | Must | Yes |
 
 ---
 
-## ৩. ইউজার স্টোরি (Must-have)
+## 3. User Stories (Must-have)
 
-| # | ইউজার স্টোরি |
+| # | User Story |
 |---|---|
-| ১ | As a দোকান মালিক, আমি নতুন দোকান খুলতে চাই, যাতে আমি আমার ব্যবসা চালাতে পারি। |
-| ২ | As a ইউজার, আমি ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করতে চাই, যাতে আমি ড্যাশবোর্ড দেখতে পাই। |
-| ৩ | As a ইউজার, আমি আমার প্রোফাইল দেখতে চাই, যাতে আমি আমার তথ্য যাচাই করতে পারি। |
-| ৪ | As a ইউজার, আমি আমার নাম আর পাসওয়ার্ড আপডেট করতে চাই, কিন্তু ইমেইল বদলাতে চাই না। |
-| ৫ | As a ইউজার, আমি পাসওয়ার্ড ভুলে গেলে ইমেইলে OTP পেয়ে নতুন পাসওয়ার্ড সেট করতে চাই। |
-| ৬ | As a Admin, আমি আমার দোকানের সব ইউজার লিস্ট দেখতে চাই। |
-| � | As a Admin, আমি নতুন ইউজার তৈরি করতে চাই (রোল: Admin/Manager/Salesman, স্ট্যাটাস: Active/Inactive)। |
-| ৮ | As a Admin, আমি ইউজারের রোল বা স্ট্যাটাস পরিবর্তন করতে চাই। |
-| 9 | As a Admin, আমি ইউজার ডিলিট করতে চাই। |
-| ১০ | As a সিস্টেম, inaktive ইউজার লগইন করতে না পারে। |
+| 1 | As a shop owner, I want to open a new shop so that I can run my business. |
+| 2 | As a user, I want to log in with email & password so that I can see the dashboard. |
+| 3 | As a user, I want to view my profile so that I can verify my information. |
+| 4 | As a user, I want to update my name and password but not change my email. |
+| 5 | As a user, I want to receive an OTP by email and set a new password when I forget my password. |
+| 6 | As an Admin, I want to view the list of all users in my shop. |
+| 7 | As an Admin, I want to create a new user (role: Admin/Manager/Salesman, status: Active/Inactive). |
+| 8 | As an Admin, I want to change a user's role or status. |
+| 9 | As an Admin, I want to delete a user. |
+| 10 | As the system, inactive users must not be able to log in. |
 
 ---
 
-## ৪. API এন্ডপয়েন্ট (শুধু লিস্ট)
+## 4. API Endpoints (list only)
 
-| # | মেথড | পথ | বিবরণ | অথরিসেশন |
+| # | Method | Path | Description | Authorization |
 |---|---|---|---|---|
-| ১ | POST | `/api/v1/auth/register` | নতুন টেন্যান্ট ও অ্যাডমিন ইউজার রেজিস্ট্রেশন | পাবলিক |
-| ২ | POST | `/api/v1/auth/login` | লগইন, JWT রিটার্ন | পাবলিক |
-| ৩ | POST | `/api/v1/auth/logout` | টোকেন ব্ল্যাকলিস্ট | প্রমাণিত ইউজার |
-| ৪ | GET | `/api/v1/users/me` | নিজের প্রোফাইল ভিউ | প্রমাণিত ইউজার |
-| ৫ | PUT | `/api/v1/users/me` | নিজের প্রোফাইল আপডেট (নাম, পাসওয়ার্ড) | প্রমাণিত ইউজার |
-| ৬ | POST | `/api/v1/auth/forgot-password` | পাসওয়ার্ড রিসেটের জন্য OTP পাঠানো | পাবলিক |
-| ৭ | POST | `/api/v1/auth/reset-password` | OTP ভেরিফাই করে নতুন পাসওয়ার্ড সেট | পাবলিক |
-| ৮ | GET | `/api/v1/users` | ইউজার লিস্ট (শুধু টেন্যান্টের) | শুধু Admin |
-| ৯ | POST | `/api/v1/users` | নতুন ইউজার তৈরি | শুধু Admin |
-| ১০ | PUT | `/api/v1/users/{user_id}` | ইউজার আপডেট (নাম, রোল, স্ট্যাটাস) | শুধু Admin |
-| ১১ | DELETE | `/api/v1/users/{user_id}` | ইউজার ডিলিট | শুধু Admin |
-| ১২ | GET | `/api/v1/menus` | মেনু লিস্ট (রোল অনুযায়ী অ্যাক্সেসযোগ্য) | প্রমাণিত ইউজার |
+| 1 | POST | `/api/v1/auth/register` | Register new tenant & admin user | Public |
+| 2 | POST | `/api/v1/auth/login` | Login, returns JWT | Public |
+| 3 | POST | `/api/v1/auth/logout` | Token blacklist | Authenticated user |
+| 4 | GET | `/api/v1/users/me` | View own profile | Authenticated user |
+| 5 | PUT | `/api/v1/users/me` | Update own profile (name, password) | Authenticated user |
+| 6 | POST | `/api/v1/auth/forgot-password` | Send OTP for password reset | Public |
+| 7 | POST | `/api/v1/auth/reset-password` | Verify OTP and set new password | Public |
+| 8 | GET | `/api/v1/users` | User list (own tenant only) | Admin only |
+| 9 | POST | `/api/v1/users` | Create new user | Admin only |
+| 10 | PUT | `/api/v1/users/{user_id}` | Update user (name, role, status) | Admin only |
+| 11 | DELETE | `/api/v1/users/{user_id}` | Delete user | Admin only |
+| 12 | GET | `/api/v1/menus` | Menu list (accessible per role) | Authenticated user |
 
 ---
 
-## ৫. ব্যাকগ্রাউন্ড জব (Heavy task)
+## 5. Background Jobs (Heavy tasks)
 
-| জব | বর্ণনা |
+| Job | Description |
 |---|---|
-| পাসওয়ার্ড রিসেট ইমেইল | ভুলে গেলে পাসওয়ার্ডের জন্য OTP ইমেইলে পাঠানো |
-| ওয়েলকাম ইমেইল | নতুন টেন্যান্ট রেজিস্ট্রেশনের পর ইমেইল |
+| Password reset email | Send OTP to email for forgot password |
+| Welcome email | Email after a new tenant registers |
 
 ---
 
-## ৬. নন-ফंकশনাল প্রয়োজনীয়তা
+## 6. Non-functional Requirements
 
-- **Auth:** JWT (access + refresh), পাসওয়ার্ড bcrypt/argon2 হ্যাশ
-- **Multi-tenancy:** প্রতিটি রিকোয়েস্টে `tenant_id` ফিল্টার, ক্লায়েন্ট থেকে টেন্যান্ট আইডি আলাদা পাঠাবেন না (সাবডোমেন অথবা JWT থেকেresolve)
-- **Permission:** রোল ভিত্তিক অ্যাক্সেস কন্ট্রোল (RBAC), Admin শুধু নিজের টেন্যান্টের ইউজার ম্যানেজ করবে
-- **Pagination:** ইউজার লিস্টে পেজিনেশন
-- **Email:** ডেভেলপমেন্টে কনসোল/মেইলহগ, প্রোডাকশনে SMTP
-- **Rate limit:** লগইন ও রেজিস্ট্রেশনে ব্রুট ফোর্স প্রতিরোধ
-- **Security:** ইমেইল কেস-ইনসেনসিটিভ ইউনিক, ইমেইল পরিবর্তনযোগ্য নয়, inactive ইউজার লগইন ব্লক
+- **Auth:** JWT (access + refresh), password bcrypt/argon2 hash
+- **Multi-tenancy:** `tenant_id` filter on every request; client must not send tenant id separately (resolved from subdomain or JWT)
+- **Permission:** Role-based access control (RBAC); Admin manages only their own tenant's users
+- **Pagination:** Pagination on the user list
+- **Email:** Console/Mailgun in development, SMTP in production
+- **Rate limit:** Brute-force protection on login and registration
+- **Security:** Case-insensitive unique email, email cannot be changed, inactive users blocked from login
 
 ---
 
-## ৭. ঝুঁকি / অস্থির জায়গা
+## 7. Risks / Unstable Areas
 
-| জায়গা | তত্পরতা |
+| Area | Urgency |
 |---|---|
-| টেন্যান্ট রেজোলিউশন | রিকোয়েস্ট থেকে কোন টেন্যান্টের ইউজার বোঝা যাবে কীভাবে (সাবডোমেন vs হেডার vs JWT ক্লেইম) |
-| ইমেইল ডেলিভারি | ডেভেলপমেন্টে ইমেইল আসবে কি না, প্রোডাকশনে কোন SMTP প্রোভাইਡার |
-| আপডেটের aika ইমেইল লক | ইমেইল আপডেট রোধ করার লজিক রাউটার নাকি সার্ভিসে রাখা |
+| Tenant resolution | How to determine which tenant's user a request belongs to (subdomain vs header vs JWT claim) |
+| Email delivery | Whether email works in development, which SMTP provider in production |
+| Email lock on update | Whether the email-update-blocking logic lives in the router or service layer |
 
 ---
 
-## ৮. সারাংশ (README এর জন্য)
+## 8. Summary (for README)
 
-Binova মডিউল ২ হলো মাল্টি-টেন্যান্ট দোকান সಾಫটওয়্যারের ইউজার ও রোল ম্যানেজমেন্ট মডিউল। এতে রেজিস্ট্রেশন, লগইন,“我的プロファイル” ভিউ ও আপডেট, পাসওয়ার্ড রিসেট, লগআউট, ইউজার লিস্ট, ইউজার তৈরি/আপডেট/ডিলিট (শুধু Admin), ইউজার স্ট্যাটাস (Active/Inactive), আর রোল ভিত্তিক মেনু অ্যাক্সেস কন্ট্রোল রয়েছে। الیمن শুধু নিজের টেন্যান্টের ইউজার ম্যানেজ করতে পারবে। ইমেইল বদলানো যাবে না।
+Binova Module 2 is the user and role management module of the multi-tenant shop software. It includes registration, login, "My Profile" view & update, password reset, logout, user list, user create/update/delete (Admin only), user status (Active/Inactive), and role-based menu access control. An admin can only manage users of their own tenant. Email cannot be changed.
 
 ---
 
-## ৯. অ্যালেমবিকマイগ্রেশন ক্রম
+## 9. Alembic Migration Order
 
 1. `tenants`
 2. `users`
-3. `menus` (সিস্টেম লেভেল, কোন টেন্যান্ট_id নেই)
+3. `menus` (system level, no tenant_id)
 4. `role_default_menus`
 5. `user_menus`
 6. `password_reset_otps`

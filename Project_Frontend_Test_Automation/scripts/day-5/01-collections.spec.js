@@ -1,4 +1,4 @@
-// Day 5 — বাকি আদায়: যে ইনভয়েসগুলোর due বাকি, সেগুলোর পুরো payment
+// Day 5 — due collection: full payment for the invoices that still have due
 const { test, expect } = require("../lib/fixture");
 const app = require("../lib/app");
 const { feature } = require("../lib/data");
@@ -12,8 +12,8 @@ function customerOf(key) {
   return inv ? inv.customer : key;
 }
 
-// NOTE: lib humanSelect শুধু { value } পাঠায় — { label } দিলে ভাঙে,
-// তাই native <select>-এ label দিয়ে বেছে নেওয়ার জন্য এই local helper।
+// NOTE: lib humanSelect only sends { value } — { label } breaks it,
+// so this local helper is used to pick by label on a native <select>.
 async function selectByLabel(locator, label) {
   await app.humanClick(locator);
   await app.humanPause(200, 600);
@@ -27,22 +27,22 @@ async function collect(page, c) {
   const row = page.locator("tr", { hasText: customer }).first();
   await app.humanClick(row.getByRole("link").first());
   await expect(page).toHaveURL(/\/invoices\/\d+/, { timeout: 20_000 });
-  // Summary card লোড হওয়া পর্যন্ত অপেক্ষা — এর আগে count() stale snapshot নিতে পারে
+  // Wait for the Summary card to load — before that count() can take a stale snapshot
   await expect(page.getByText("Grand total", { exact: true }).first()).toBeVisible({ timeout: 20_000 });
 
   const collectButton = page.getByRole("button", { name: "Collect payment" });
-  // Due শেষ হলে বাটনটাই render হয় না — আগের রানে collect হয়ে গেলে skip (rerun-idempotent)
+  // When the due is settled the button doesn't render at all — skip if already collected in an earlier run (rerun-idempotent)
   if ((await collectButton.count()) === 0) return;
   await app.humanClick(collectButton);
   const dialog = page.getByRole("dialog", { name: "Record payment" });
   await expect(dialog).toBeVisible({ timeout: 20_000 });
-  // amount = full → default due amount-ই থাকে
+  // amount = full → the default due amount stays
   await selectByLabel(dialog.locator("#pay-method"), c.method);
   if (c.note) await app.fillField(page, dialog.locator("#pay-note"), c.note);
   await app.lookAround(page);
   await app.humanClick(dialog.getByRole("button", { name: "Record payment" }));
   await expect(dialog).toBeHidden({ timeout: 20_000 });
-  // পুরো টাকা এলে due=0 → "Collect payment" বোতাম আর থাকে না
+  // Once the full amount comes in due=0 → the "Collect payment" button no longer exists
   await expect(page.getByRole("button", { name: "Collect payment" })).toHaveCount(0, { timeout: 20_000 });
 }
 

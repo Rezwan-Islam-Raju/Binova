@@ -15,7 +15,7 @@ export interface paths {
         put?: never;
         /**
          * Register
-         * @description নতুন বিজনেস ও তার Admin। সাথে বিজনেস সেটিংস, Walk-in Customer ও ডিফল্ট মেনু তৈরি হয়।
+         * @description New business and its Admin. Also creates the business settings, Walk-in Customer, and default menu.
          */
         post: operations["register_api_v1_auth_register_post"];
         delete?: never;
@@ -35,7 +35,7 @@ export interface paths {
         put?: never;
         /**
          * Login
-         * @description Email ও Password; সফল হলে JWT (`Authorization: Bearer …`)। ভুল হলে 401, Inactive হলে 403।
+         * @description Email and Password; on success returns a JWT (`Authorization: Bearer …`). Returns 401 for wrong credentials and 403 if Inactive.
          */
         post: operations["login_api_v1_auth_login_post"];
         delete?: never;
@@ -55,7 +55,7 @@ export interface paths {
         put?: never;
         /**
          * Logout
-         * @description এই টোকেন ব্ল্যাকলিস্টে যায়; এরপর এটা দিয়ে কোনো API চলে না।
+         * @description This token is blacklisted; it can no longer be used for any API.
          */
         post: operations["logout_api_v1_auth_logout_post"];
         delete?: never;
@@ -73,7 +73,7 @@ export interface paths {
         };
         /**
          * Me
-         * @description লগইন করা ইউজার ও তার মেনু (ফ্রন্টএন্ডের সাইডবার)।
+         * @description Logged-in user and their menus (frontend sidebar).
          */
         get: operations["me_api_v1_auth_me_get"];
         put?: never;
@@ -95,7 +95,7 @@ export interface paths {
         put?: never;
         /**
          * Forgot Password
-         * @description Email-এ ৪ ডিজিটের OTP (background-এ)। Email না থাকলেও একই উত্তর।
+         * @description Sends a 4-digit OTP to the email (in the background). The response is the same even if the email does not exist.
          */
         post: operations["forgot_password_api_v1_auth_forgot_password_post"];
         delete?: never;
@@ -115,7 +115,7 @@ export interface paths {
         put?: never;
         /**
          * Verify Otp
-         * @description OTP যাচাই; সফল হলে ১০ মিনিটের reset টোকেন। ৫ বার ভুল হলে 429।
+         * @description Verifies the OTP; on success returns a 10-minute reset token. Returns 429 after 5 wrong attempts.
          */
         post: operations["verify_otp_api_v1_auth_verify_otp_post"];
         delete?: never;
@@ -135,7 +135,7 @@ export interface paths {
         put?: never;
         /**
          * Reset Password
-         * @description reset টোকেন + নতুন পাসওয়ার্ড। টোকেন একবারই চলে।
+         * @description Reset token + new password. The token works only once.
          */
         post: operations["reset_password_api_v1_auth_reset_password_post"];
         delete?: never;
@@ -153,7 +153,7 @@ export interface paths {
         };
         /**
          * My Profile
-         * @description লগইন করা ইউজারের প্রোফাইল।
+         * @description Profile of the logged-in user.
          */
         get: operations["my_profile_api_v1_users_me_get"];
         put?: never;
@@ -163,7 +163,7 @@ export interface paths {
         head?: never;
         /**
          * Update My Profile
-         * @description নাম বদলানো যায়; Email বদলানো যায় না।
+         * @description Name can be changed; email cannot.
          */
         patch: operations["update_my_profile_api_v1_users_me_patch"];
         trace?: never;
@@ -179,7 +179,7 @@ export interface paths {
         put?: never;
         /**
          * Change My Password
-         * @description বর্তমান পাসওয়ার্ড দিয়ে নতুন পাসওয়ার্ড সেট।
+         * @description Set a new password using the current password.
          */
         post: operations["change_my_password_api_v1_users_me_change_password_post"];
         delete?: never;
@@ -197,13 +197,13 @@ export interface paths {
         };
         /**
          * List Users
-         * @description নিজের টেন্যান্টের ইউজার (শুধু Admin); ফিল্টার: role, status, search।
+         * @description Users in your own tenant (Admin only); filters: role, status, search.
          */
         get: operations["list_users_api_v1_users_get"];
         put?: never;
         /**
          * Create User
-         * @description নতুন ইউজার; রোলের ডিফল্ট মেনু নিজে থেকে যোগ হয়।
+         * @description New user; the role's default menus are added automatically.
          */
         post: operations["create_user_api_v1_users_post"];
         delete?: never;
@@ -221,21 +221,21 @@ export interface paths {
         };
         /**
          * Get User
-         * @description একজন ইউজার (শুধু Admin, নিজের টেন্যান্ট)।
+         * @description A single user (Admin only, own tenant).
          */
         get: operations["get_user_api_v1_users__user_id__get"];
         put?: never;
         post?: never;
         /**
          * Delete User
-         * @description ইউজার ডিলিট (শুধু Admin)। নিজেকে নয় (409); রেকর্ড থাকলে 409, তখন Inactive করুন।
+         * @description Delete a user (Admin only). Not yourself (409); if records exist, returns 409, so deactivate instead.
          */
         delete: operations["delete_user_api_v1_users__user_id__delete"];
         options?: never;
         head?: never;
         /**
          * Update User
-         * @description নাম ও রোল। রোল বদলালে মেনু নতুন রোলের ডিফল্টে ফেরে।
+         * @description Name and role. Changing the role resets menus to the new role's defaults.
          */
         patch: operations["update_user_api_v1_users__user_id__patch"];
         trace?: never;
@@ -255,7 +255,7 @@ export interface paths {
         head?: never;
         /**
          * Set User Status
-         * @description Inactive হলে ইউজার আর লগইন করতে পারে না, পুরনো টোকেনও চলে না।
+         * @description If Inactive, the user can no longer log in and old tokens stop working.
          */
         patch: operations["set_user_status_api_v1_users__user_id__status_patch"];
         trace?: never;
@@ -269,7 +269,7 @@ export interface paths {
         };
         /**
          * List Roles
-         * @description তিনটা রোল ও তাদের বিবরণ।
+         * @description The three roles and their descriptions.
          */
         get: operations["list_roles_api_v1_roles_get"];
         put?: never;
@@ -289,7 +289,7 @@ export interface paths {
         };
         /**
          * List Menus
-         * @description সিস্টেমের সব মেনু, ট্রি আকারে।
+         * @description All system menus in tree form.
          */
         get: operations["list_menus_api_v1_menus_get"];
         put?: never;
@@ -309,12 +309,12 @@ export interface paths {
         };
         /**
          * Get User Menus
-         * @description একজন ইউজারের মেনু অ্যাক্সেস (শুধু Admin)।
+         * @description A user's menu access (Admin only).
          */
         get: operations["get_user_menus_api_v1_users__user_id__menus_get"];
         /**
          * Replace User Menus
-         * @description ইউজারের মেনু তালিকা পুরোপুরি বদলে সেভ। সাব-মেনু দিলে প্যারেন্ট নিজে থেকে যোগ হয়।
+         * @description Replace and save the user's entire menu list. Providing a sub-menu automatically adds its parent.
          */
         put: operations["replace_user_menus_api_v1_users__user_id__menus_put"];
         post?: never;
@@ -333,7 +333,7 @@ export interface paths {
         };
         /**
          * Get Role Default Menus
-         * @description একটা রোলের ডিফল্ট মেনু; নতুন ইউজার তৈরিতে এগুলো কপি হয়।
+         * @description Default menus for a role; copied when creating new users.
          */
         get: operations["get_role_default_menus_api_v1_role_default_menus__role__get"];
         put?: never;
@@ -353,12 +353,12 @@ export interface paths {
         };
         /**
          * Get Settings
-         * @description VAT %, Lowest Quantity, Currency, Invoice Type: ইনভয়েস ও স্টকে সবাই এগুলো ব্যবহার করে।
+         * @description VAT %, Lowest Quantity, Currency, Invoice Type: invoices and stock all use these.
          */
         get: operations["get_settings_api_v1_business_settings_get"];
         /**
          * Update Settings
-         * @description পুরো সেটিংস একবারে (শুধু Admin)। VAT ০–১০০, Currency ৩ অক্ষর।
+         * @description Full settings in one request (Admin only). VAT 0–100, Currency 3 characters.
          */
         put: operations["update_settings_api_v1_business_settings_put"];
         post?: never;
@@ -379,12 +379,12 @@ export interface paths {
         put?: never;
         /**
          * Upload Logo
-         * @description PNG, JPG বা WEBP; পুরনো লোগো মুছে যায়।
+         * @description PNG, JPG, or WEBP; the old logo is deleted.
          */
         post: operations["upload_logo_api_v1_business_settings_logo_post"];
         /**
          * Delete Logo
-         * @description লোগো মুছে ফেলা (শুধু Admin)।
+         * @description Delete the logo (Admin only).
          */
         delete: operations["delete_logo_api_v1_business_settings_logo_delete"];
         options?: never;
@@ -401,13 +401,13 @@ export interface paths {
         };
         /**
          * List Attributes
-         * @description নাম অনুযায়ী সাজানো পুরো তালিকা (ড্রপডাউনের জন্য, পেজিনেশন নেই)।
+         * @description Full list sorted by name (for dropdowns, no pagination).
          */
         get: operations["list_attributes_api_v1_attributes__attr_type__get"];
         put?: never;
         /**
          * Create Attribute
-         * @description নাম কেস-ইনসেনসিটিভ ইউনিক: "Red" থাকলে "red" দেওয়া যাবে না (409)।
+         * @description Name is case-insensitively unique: if "Red" exists, "red" cannot be used (409).
          */
         post: operations["create_attribute_api_v1_attributes__attr_type__post"];
         delete?: never;
@@ -428,14 +428,14 @@ export interface paths {
         post?: never;
         /**
          * Delete Attribute
-         * @description প্রোডাক্টে ব্যবহৃত হলে ডিলিট নয় (409)।
+         * @description Cannot delete if used by products (409).
          */
         delete: operations["delete_attribute_api_v1_attributes__attr_type___item_id__delete"];
         options?: never;
         head?: never;
         /**
          * Update Attribute
-         * @description নাম বদল; কেস-ইনসেনসিটিভ ইউনিক (409)।
+         * @description Rename; case-insensitively unique (409).
          */
         patch: operations["update_attribute_api_v1_attributes__attr_type___item_id__patch"];
         trace?: never;
@@ -449,13 +449,13 @@ export interface paths {
         };
         /**
          * List Categories
-         * @description `position` অনুযায়ী পুরো তালিকা (Drag & Drop-এর জন্য, পেজিনেশন নেই)।
+         * @description Full list by `position` (for Drag & Drop, no pagination).
          */
         get: operations["list_categories_api_v1_categories_get"];
         put?: never;
         /**
          * Create Category
-         * @description নতুন ক্যাটাগরি তালিকার শেষে যোগ হয়।
+         * @description New category is added to the end of the list.
          */
         post: operations["create_category_api_v1_categories_post"];
         delete?: never;
@@ -474,7 +474,7 @@ export interface paths {
         get?: never;
         /**
          * Reorder Categories
-         * @description Drag & Drop-এর পর পুরো ক্রম: সব ক্যাটাগরির id, প্রথমটা সবার আগে।
+         * @description Full order after Drag & Drop: ids of all categories, with the first listed first.
          */
         put: operations["reorder_categories_api_v1_categories_reorder_put"];
         post?: never;
@@ -493,21 +493,21 @@ export interface paths {
         };
         /**
          * Get Category
-         * @description একটা ক্যাটাগরি।
+         * @description A single category.
          */
         get: operations["get_category_api_v1_categories__category_id__get"];
         put?: never;
         post?: never;
         /**
          * Delete Category
-         * @description প্রোডাক্ট থাকলে ডিলিট নয় (409)।
+         * @description Cannot delete if products exist (409).
          */
         delete: operations["delete_category_api_v1_categories__category_id__delete"];
         options?: never;
         head?: never;
         /**
          * Update Category
-         * @description নাম বদল; কেস-ইনসেনসিটিভ ইউনিক (409)।
+         * @description Rename; case-insensitively unique (409).
          */
         patch: operations["update_category_api_v1_categories__category_id__patch"];
         trace?: never;
@@ -523,12 +523,12 @@ export interface paths {
         put?: never;
         /**
          * Upload Category Image
-         * @description PNG, JPG বা WEBP (অপশনাল); পুরনো ইমেজ মুছে যায়।
+         * @description PNG, JPG, or WEBP (optional); the old image is deleted.
          */
         post: operations["upload_category_image_api_v1_categories__category_id__image_post"];
         /**
          * Delete Category Image
-         * @description ক্যাটাগরির ইমেজ মুছে ফেলা।
+         * @description Delete the category image.
          */
         delete: operations["delete_category_image_api_v1_categories__category_id__image_delete"];
         options?: never;
@@ -545,14 +545,14 @@ export interface paths {
         };
         /**
          * List Products
-         * @description `position` অনুযায়ী; search = নাম বা কোড। প্রতিটা প্রোডাক্টের বর্তমান স্টকসহ।
-         *     Products **বা** Sales invoices মেনু থাকলেই (ইনভয়েসে প্রোডাক্ট খোঁজার জন্য); বাকি প্রোডাক্ট API-তে Products লাগে।
+         * @description By `position`; search = name or code. Includes each product's current stock.
+         *     Requires the Products **or** Sales invoices menu (for finding products in invoices); other product APIs require Products.
          */
         get: operations["list_products_api_v1_products_get"];
         put?: never;
         /**
          * Create Product
-         * @description কোড (PRD-0001…) ব্যাকএন্ড তৈরি করে; নতুন প্রোডাক্ট তালিকার শেষে।
+         * @description The backend generates the code (PRD-0001…); new products are added to the end of the list.
          */
         post: operations["create_product_api_v1_products_post"];
         delete?: never;
@@ -571,7 +571,7 @@ export interface paths {
         get?: never;
         /**
          * Reorder Products
-         * @description Drag & Drop: সাজানো প্রোডাক্টগুলো নিজেদের আগের জায়গার মধ্যেই নতুন ক্রমে বসে।
+         * @description Drag & Drop: sorted products are placed in the new order within their previous slots.
          */
         put: operations["reorder_products_api_v1_products_reorder_put"];
         post?: never;
@@ -590,21 +590,21 @@ export interface paths {
         };
         /**
          * Get Product
-         * @description একটা প্রোডাক্ট, বর্তমান স্টক ও লো স্টকসহ।
+         * @description A single product, including current stock and low-stock status.
          */
         get: operations["get_product_api_v1_products__product_id__get"];
         put?: never;
         post?: never;
         /**
          * Delete Product
-         * @description স্টক বা সেলস হিস্ট্রি থাকলে ডিলিট নয় (409); তখন Inactive করুন।
+         * @description Cannot delete if stock or sales history exists (409); deactivate instead.
          */
         delete: operations["delete_product_api_v1_products__product_id__delete"];
         options?: never;
         head?: never;
         /**
          * Update Product
-         * @description শুধু পাঠানো ফিল্ড বদলায়। কোড বদলানো যায় না।
+         * @description Only the sent fields are updated. Code cannot be changed.
          */
         patch: operations["update_product_api_v1_products__product_id__patch"];
         trace?: never;
@@ -624,7 +624,7 @@ export interface paths {
         head?: never;
         /**
          * Set Product Status
-         * @description Active / Inactive। Inactive প্রোডাক্ট বিক্রি করা যায় না।
+         * @description Active / Inactive. Inactive products cannot be sold.
          */
         patch: operations["set_product_status_api_v1_products__product_id__status_patch"];
         trace?: never;
@@ -640,12 +640,12 @@ export interface paths {
         put?: never;
         /**
          * Upload Product Image
-         * @description PNG, JPG বা WEBP (সর্বোচ্চ ২ MB); পুরনো ইমেজ মুছে যায়।
+         * @description PNG, JPG, or WEBP (max 2 MB); the old image is deleted.
          */
         post: operations["upload_product_image_api_v1_products__product_id__image_post"];
         /**
          * Delete Product Image
-         * @description প্রোডাক্টের ইমেজ মুছে ফেলা।
+         * @description Delete the product image.
          */
         delete: operations["delete_product_image_api_v1_products__product_id__image_delete"];
         options?: never;
@@ -662,7 +662,7 @@ export interface paths {
         };
         /**
          * Stock List
-         * @description প্রোডাক্ট অনুযায়ী বর্তমান স্টক (সব লেয়ারের remaining যোগফল)।
+         * @description Current stock by product (sum of `remaining` across all layers).
          */
         get: operations["stock_list_api_v1_stock_get"];
         put?: never;
@@ -682,7 +682,7 @@ export interface paths {
         };
         /**
          * Low Stock
-         * @description স্টক বিজনেস সেটিংসের Lowest Quantity-র সমান বা কম।
+         * @description Stock is equal to or below the business setting's Lowest Quantity.
          */
         get: operations["low_stock_api_v1_stock_low_get"];
         put?: never;
@@ -702,13 +702,13 @@ export interface paths {
         };
         /**
          * List Layers
-         * @description স্টক হিস্ট্রি (Stock In), নতুন তারিখ আগে।
+         * @description Stock history (Stock In), newest date first.
          */
         get: operations["list_layers_api_v1_stock_layers_get"];
         put?: never;
         /**
          * Add Stock
-         * @description নতুন FIFO লেয়ার; remaining_quantity = quantity।
+         * @description New FIFO layer; remaining_quantity = quantity.
          */
         post: operations["add_stock_api_v1_stock_layers_post"];
         delete?: never;
@@ -726,21 +726,21 @@ export interface paths {
         };
         /**
          * Get Layer
-         * @description একটা স্টক লেয়ার; `is_locked` = বিক্রি শুরু হয়েছে।
+         * @description A stock layer; `is_locked` = sales have started.
          */
         get: operations["get_layer_api_v1_stock_layers__layer_id__get"];
         put?: never;
         post?: never;
         /**
          * Delete Layer
-         * @description শুধু অবিক্রিত লেয়ার; বিক্রি শুরু হলে 409 `layer_locked`।
+         * @description Only unsold layers; returns 409 `layer_locked` once sales start.
          */
         delete: operations["delete_layer_api_v1_stock_layers__layer_id__delete"];
         options?: never;
         head?: never;
         /**
          * Update Layer
-         * @description শুধু অবিক্রিত লেয়ার; বিক্রি শুরু হলে 409 `layer_locked`।
+         * @description Only unsold layers; returns 409 `layer_locked` once sales start.
          */
         patch: operations["update_layer_api_v1_stock_layers__layer_id__patch"];
         trace?: never;
@@ -754,13 +754,13 @@ export interface paths {
         };
         /**
          * List Customers
-         * @description search = নাম বা ফোন। Walk-in সবার আগে, তারপর নাম অনুযায়ী।
+         * @description search = name or phone. Walk-in first, then by name.
          */
         get: operations["list_customers_api_v1_customers_get"];
         put?: never;
         /**
          * Create Customer
-         * @description নতুন কাস্টমার; ফোন টেন্যান্টে ইউনিক (409)।
+         * @description New customer; phone is unique within the tenant (409).
          */
         post: operations["create_customer_api_v1_customers_post"];
         delete?: never;
@@ -778,7 +778,7 @@ export interface paths {
         };
         /**
          * Due Customers
-         * @description যাদের Due আছে, বেশি থেকে কম।
+         * @description Customers with Due, highest to lowest.
          */
         get: operations["due_customers_api_v1_customers_due_get"];
         put?: never;
@@ -798,21 +798,21 @@ export interface paths {
         };
         /**
          * Get Customer
-         * @description একজন কাস্টমার, Total Sale / Paid / Due সহ।
+         * @description A single customer, including Total Sale / Paid / Due.
          */
         get: operations["get_customer_api_v1_customers__customer_id__get"];
         put?: never;
         post?: never;
         /**
          * Delete Customer
-         * @description Walk-in বা ইনভয়েস থাকা কাস্টমার ডিলিট নয় (409)।
+         * @description Cannot delete Walk-in or customers with invoices (409).
          */
         delete: operations["delete_customer_api_v1_customers__customer_id__delete"];
         options?: never;
         head?: never;
         /**
          * Update Customer
-         * @description নাম ও ফোন। Total Sale / Paid / Due সিস্টেম নিজে হিসাব করে, এখান থেকে বদলায় না।
+         * @description Name and phone. Total Sale / Paid / Due are calculated by the system and cannot be changed here.
          */
         patch: operations["update_customer_api_v1_customers__customer_id__patch"];
         trace?: never;
@@ -826,7 +826,7 @@ export interface paths {
         };
         /**
          * Customer Invoices
-         * @description কাস্টমারের সব ইনভয়েস, নতুন আগে।
+         * @description All invoices for a customer, newest first.
          */
         get: operations["customer_invoices_api_v1_customers__customer_id__invoices_get"];
         put?: never;
@@ -846,7 +846,7 @@ export interface paths {
         };
         /**
          * Customer Payments
-         * @description কাস্টমার পেমেন্ট হিস্ট্রি, নতুন আগে।
+         * @description Customer payment history, newest first.
          */
         get: operations["customer_payments_api_v1_customers__customer_id__payments_get"];
         put?: never;
@@ -866,13 +866,13 @@ export interface paths {
         };
         /**
          * List Payment Methods
-         * @description পেমেন্ট নেওয়ার সময় সবার লাগে; `?status=active` দিলে শুধু চালু মেথড।
+         * @description Needed whenever taking payment; `?status=active` returns only active methods.
          */
         get: operations["list_payment_methods_api_v1_payment_methods_get"];
         put?: never;
         /**
          * Create Payment Method
-         * @description নতুন পেমেন্ট মেথড (শুধু Admin); নাম কেস-ইনসেনসিটিভ ইউনিক।
+         * @description New payment method (Admin only); name is case-insensitively unique.
          */
         post: operations["create_payment_method_api_v1_payment_methods_post"];
         delete?: never;
@@ -893,14 +893,14 @@ export interface paths {
         post?: never;
         /**
          * Delete Payment Method
-         * @description পেমেন্ট বা রিফান্ডে ব্যবহৃত হলে ডিলিট নয় (409)।
+         * @description Cannot delete if used in payments or refunds (409).
          */
         delete: operations["delete_payment_method_api_v1_payment_methods__method_id__delete"];
         options?: never;
         head?: never;
         /**
          * Update Payment Method
-         * @description নাম বা Active / Inactive। Inactive মেথডে নতুন পেমেন্ট নেওয়া যায় না।
+         * @description Name or Active / Inactive. Payments cannot be taken with an Inactive method.
          */
         patch: operations["update_payment_method_api_v1_payment_methods__method_id__patch"];
         trace?: never;
@@ -914,13 +914,13 @@ export interface paths {
         };
         /**
          * List Invoices
-         * @description search = ইনভয়েস নম্বর বা কাস্টমারের নাম; নতুন তারিখ আগে।
+         * @description search = invoice number or customer name; newest date first.
          */
         get: operations["list_invoices_api_v1_invoices_get"];
         put?: never;
         /**
          * Create Invoice
-         * @description নতুন Draft ইনভয়েস; নম্বর (INV-0001…) ও সব হিসাব ব্যাকএন্ডে। স্টক এখনও কাটে না।
+         * @description New Draft invoice; the number (INV-0001…) and all calculations are handled by the backend. Stock is not deducted yet.
          */
         post: operations["create_invoice_api_v1_invoices_post"];
         delete?: never;
@@ -940,7 +940,7 @@ export interface paths {
         put?: never;
         /**
          * Preview Invoice
-         * @description কিছু সেভ না করে Sub Total → Taxable → VAT → Grand Total হিসাব।
+         * @description Calculates Sub Total → Taxable → VAT → Grand Total without saving anything.
          */
         post: operations["preview_invoice_api_v1_invoices_preview_post"];
         delete?: never;
@@ -958,21 +958,21 @@ export interface paths {
         };
         /**
          * Get Invoice
-         * @description পুরো ইনভয়েস: লাইন, প্রতিটা লাইনের COGS (Completed হলে), পেমেন্ট।
+         * @description Full invoice: lines, COGS for each line (when Completed), and payments.
          */
         get: operations["get_invoice_api_v1_invoices__invoice_id__get"];
         put?: never;
         post?: never;
         /**
          * Delete Invoice
-         * @description শুধু Draft; Completed হলে 409।
+         * @description Draft only; returns 409 if Completed.
          */
         delete: operations["delete_invoice_api_v1_invoices__invoice_id__delete"];
         options?: never;
         head?: never;
         /**
          * Update Invoice
-         * @description Draft ইনভয়েস পুরোপুরি বদলে সেভ (লাইনসহ); Completed হলে 409।
+         * @description Replace and save the entire Draft invoice (including lines); returns 409 if Completed.
          */
         patch: operations["update_invoice_api_v1_invoices__invoice_id__patch"];
         trace?: never;
@@ -988,8 +988,8 @@ export interface paths {
         put?: never;
         /**
          * Complete Invoice
-         * @description Draft → Completed: FIFO-তে স্টক কাটে, COGS রেকর্ড হয়, কাস্টমারের হিসাব আপডেট।
-         *     স্টক কম হলে 409 `insufficient_stock` এবং কিছুই বদলায় না।
+         * @description Draft → Completed: deducts stock via FIFO, records COGS, and updates the customer's totals.
+         *     If stock is insufficient, returns 409 `insufficient_stock` and changes nothing.
          */
         post: operations["complete_invoice_api_v1_invoices__invoice_id__complete_post"];
         delete?: never;
@@ -1007,7 +1007,7 @@ export interface paths {
         };
         /**
          * Invoice Pdf
-         * @description ইনভয়েস PDF; `layout` না দিলে বিজনেস সেটিংসের Invoice Type (standard = A4, thermal = ৮০ মিমি)।
+         * @description Invoice PDF; if `layout` is omitted, uses the business setting's Invoice Type (standard = A4, thermal = 80 mm).
          */
         get: operations["invoice_pdf_api_v1_invoices__invoice_id__pdf_get"];
         put?: never;
@@ -1027,14 +1027,14 @@ export interface paths {
         };
         /**
          * List Payments
-         * @description নতুন তারিখ আগে।
+         * @description Newest date first.
          */
         get: operations["list_payments_api_v1_payments_get"];
         put?: never;
         /**
          * Create Payment
-         * @description ইনভয়েসের বিপরীতে পেমেন্ট। শুধু Completed / Returned ইনভয়েসে, Due-এর বেশি নয়।
-         *     রেসপন্সে ইনভয়েসের নতুন Paid, Due ও পেমেন্ট স্ট্যাটাস।
+         * @description Payment against an invoice. Only for Completed / Returned invoices, not more than Due.
+         *     The response includes the invoice's new Paid, Due, and payment status.
          */
         post: operations["create_payment_api_v1_payments_post"];
         delete?: never;
@@ -1052,21 +1052,21 @@ export interface paths {
         };
         /**
          * Get Payment
-         * @description একটা পেমেন্ট, ইনভয়েসের বর্তমান অবস্থাসহ।
+         * @description A single payment, including the invoice's current state.
          */
         get: operations["get_payment_api_v1_payments__payment_id__get"];
         put?: never;
         post?: never;
         /**
          * Delete Payment
-         * @description পেমেন্ট মুছে ইনভয়েস ও কাস্টমারের হিসাব আবার হয়।
+         * @description Delete a payment and recalculate the invoice and customer totals.
          */
         delete: operations["delete_payment_api_v1_payments__payment_id__delete"];
         options?: never;
         head?: never;
         /**
          * Update Payment
-         * @description অঙ্ক, মেথড, তারিখ বা নোট; ইনভয়েস ও কাস্টমারের হিসাব আবার হয়।
+         * @description Amount, method, date, or note; recalculates invoice and customer totals.
          */
         patch: operations["update_payment_api_v1_payments__payment_id__patch"];
         trace?: never;
@@ -1080,7 +1080,7 @@ export interface paths {
         };
         /**
          * Returnable Items
-         * @description ইনভয়েসের কোন লাইন থেকে আর কত ফেরত নেওয়া যাবে, এক ইউনিটে কত টাকা ফেরত।
+         * @description Which invoice lines can still be returned and how much, and how much money is returned per unit.
          */
         get: operations["returnable_items_api_v1_invoices__invoice_id__returnable_items_get"];
         put?: never;
@@ -1102,7 +1102,7 @@ export interface paths {
         put?: never;
         /**
          * Preview Return
-         * @description কিছু সেভ না করে: কত টাকা Due থেকে কাটবে আর কত Refund (রিটার্নের সারাংশ স্ক্রিন)।
+         * @description Without saving anything: how much will be deducted from Due and how much will be refunded (return summary screen).
          */
         post: operations["preview_return_api_v1_returns_preview_post"];
         delete?: never;
@@ -1120,13 +1120,13 @@ export interface paths {
         };
         /**
          * List Returns
-         * @description রিটার্নের লিস্ট, নতুন আগে; ফিল্টার: customer, invoice, তারিখ।
+         * @description List of returns, newest first; filters: customer, invoice, date.
          */
         get: operations["list_returns_api_v1_returns_get"];
         put?: never;
         /**
          * Create Return
-         * @description আইটেম ও পরিমাণ, প্রতিটা Restock বা Wastage। টাকা আগে Due থেকে, বাড়তি হলে Refund।
+         * @description Items and quantities, each Restock or Wastage. Money first comes from Due; any excess becomes a Refund.
          */
         post: operations["create_return_api_v1_returns_post"];
         delete?: never;
@@ -1144,7 +1144,7 @@ export interface paths {
         };
         /**
          * Get Return
-         * @description একটা রিটার্ন, আইটেম, লস ও ইনভয়েসের বর্তমান অবস্থাসহ।
+         * @description A single return, including items, loss, and the invoice's current state.
          */
         get: operations["get_return_api_v1_returns__return_id__get"];
         put?: never;
@@ -1164,7 +1164,7 @@ export interface paths {
         };
         /**
          * Wastage
-         * @description নষ্ট পণ্য ও লস (আসল ক্রয়মূল্য), সাথে ফিল্টারের মোট লস।
+         * @description Damaged goods and loss (at actual purchase cost), plus the filtered total loss.
          */
         get: operations["wastage_api_v1_wastage_get"];
         put?: never;
@@ -1184,13 +1184,13 @@ export interface paths {
         };
         /**
          * List Categories
-         * @description `position` অনুযায়ী পুরো তালিকা; `?status=active` দিলে শুধু চালু ক্যাটাগরি (খরচ যোগের ড্রপডাউন)।
+         * @description Full list by `position`; `?status=active` returns only active categories (expense add dropdown).
          */
         get: operations["list_categories_api_v1_expense_categories_get"];
         put?: never;
         /**
          * Create Category
-         * @description নতুন এক্সপেন্স ক্যাটাগরি (তালিকার শেষে); নাম কেস-ইনসেনসিটিভ ইউনিক।
+         * @description New expense category (at end of list); name is case-insensitively unique.
          */
         post: operations["create_category_api_v1_expense_categories_post"];
         delete?: never;
@@ -1209,7 +1209,7 @@ export interface paths {
         get?: never;
         /**
          * Reorder Categories
-         * @description সব ক্যাটাগরির id নতুন ক্রমে।
+         * @description New order for all category ids.
          */
         put: operations["reorder_categories_api_v1_expense_categories_reorder_put"];
         post?: never;
@@ -1231,14 +1231,14 @@ export interface paths {
         post?: never;
         /**
          * Delete Category
-         * @description খরচ থাকলে ডিলিট নয় (409); তখন Inactive করুন।
+         * @description Cannot delete if expenses exist (409); deactivate instead.
          */
         delete: operations["delete_category_api_v1_expense_categories__category_id__delete"];
         options?: never;
         head?: never;
         /**
          * Update Category
-         * @description নাম বা Active / Inactive।
+         * @description Name or Active / Inactive.
          */
         patch: operations["update_category_api_v1_expense_categories__category_id__patch"];
         trace?: never;
@@ -1252,13 +1252,13 @@ export interface paths {
         };
         /**
          * List Expenses
-         * @description নতুন তারিখ আগে; search = শিরোনাম। সাথে ফিল্টারের মোট খরচ।
+         * @description Newest date first; search = title. Includes the filtered total expense.
          */
         get: operations["list_expenses_api_v1_expenses_get"];
         put?: never;
         /**
          * Create Expense
-         * @description Inactive ক্যাটাগরিতে নয় (422)। তারিখ না দিলে আজ।
+         * @description Not allowed for Inactive categories (422). Defaults to today if no date is given.
          */
         post: operations["create_expense_api_v1_expenses_post"];
         delete?: never;
@@ -1276,21 +1276,21 @@ export interface paths {
         };
         /**
          * Get Expense
-         * @description একটা খরচ।
+         * @description A single expense.
          */
         get: operations["get_expense_api_v1_expenses__expense_id__get"];
         put?: never;
         post?: never;
         /**
          * Delete Expense
-         * @description খরচ মুছে ফেলা।
+         * @description Delete an expense.
          */
         delete: operations["delete_expense_api_v1_expenses__expense_id__delete"];
         options?: never;
         head?: never;
         /**
          * Update Expense
-         * @description শুধু পাঠানো ফিল্ড বদলায়; Inactive ক্যাটাগরিতে সরানো যায় না (422)।
+         * @description Only sent fields are updated; cannot move to an Inactive category (422).
          */
         patch: operations["update_expense_api_v1_expenses__expense_id__patch"];
         trace?: never;
@@ -1304,8 +1304,8 @@ export interface paths {
         };
         /**
          * Summary
-         * @description Sales, Profit, VAT, Return, Wastage, Expense — পিরিয়ড অনুযায়ী (week = সোমবার থেকে আজ)।
-         *     customer_due, draft_invoices, customers এই মুহূর্তের অবস্থা।
+         * @description Sales, Profit, VAT, Return, Wastage, Expense — by period (week = Monday through today).
+         *     customer_due, draft_invoices, customers are current state.
          */
         get: operations["summary_api_v1_dashboard_summary_get"];
         put?: never;
@@ -1325,7 +1325,7 @@ export interface paths {
         };
         /**
          * Low Stock
-         * @description সবচেয়ে কম স্টক আগে, সর্বোচ্চ ১০টা (Active প্রোডাক্ট)।
+         * @description Lowest stock first, max 10 (Active products).
          */
         get: operations["low_stock_api_v1_dashboard_low_stock_get"];
         put?: never;
@@ -1345,7 +1345,7 @@ export interface paths {
         };
         /**
          * Recent Invoices
-         * @description সর্বশেষ ১০টা ইনভয়েস (Draft সহ)।
+         * @description Latest 10 invoices (including Draft).
          */
         get: operations["recent_invoices_api_v1_dashboard_recent_invoices_get"];
         put?: never;
@@ -1365,7 +1365,7 @@ export interface paths {
         };
         /**
          * Due Customers
-         * @description বাকি বেশি থেকে কম, সর্বোচ্চ ১০ জন।
+         * @description Customers with the highest due first, max 10.
          */
         get: operations["due_customers_api_v1_dashboard_due_customers_get"];
         put?: never;
@@ -1385,7 +1385,7 @@ export interface paths {
         };
         /**
          * Recent Expenses
-         * @description সর্বশেষ ১০টা খরচ।
+         * @description Latest 10 expenses.
          */
         get: operations["recent_expenses_api_v1_dashboard_recent_expenses_get"];
         put?: never;
@@ -1405,7 +1405,7 @@ export interface paths {
         };
         /**
          * Sales report (day by day)
-         * @description Sales report (day by day)। `period` = last_7_days (ডিফল্ট) / last_30_days / this_month, অথবা `from` + `to` (YYYY-MM-DD)। `format=excel` দিলে .xlsx ফাইল (বিজনেসের নাম ও পিরিয়ডসহ)।
+         * @description Sales report (day by day). `period` = last_7_days (default) / last_30_days / this_month, or `from` + `to` (YYYY-MM-DD). If `format=excel`, returns an .xlsx file (with business name and period).
          */
         get: operations["report_sales_api_v1_reports_sales_get"];
         put?: never;
@@ -1425,7 +1425,7 @@ export interface paths {
         };
         /**
          * Profit & loss (FIFO COGS, expenses, wastage)
-         * @description Profit & loss (FIFO COGS, expenses, wastage)। `period` = last_7_days (ডিফল্ট) / last_30_days / this_month, অথবা `from` + `to` (YYYY-MM-DD)। `format=excel` দিলে .xlsx ফাইল (বিজনেসের নাম ও পিরিয়ডসহ)।
+         * @description Profit & loss (FIFO COGS, expenses, wastage). `period` = last_7_days (default) / last_30_days / this_month, or `from` + `to` (YYYY-MM-DD). If `format=excel`, returns an .xlsx file (with business name and period).
          */
         get: operations["report_profit_loss_api_v1_reports_profit_loss_get"];
         put?: never;
@@ -1445,7 +1445,7 @@ export interface paths {
         };
         /**
          * Due report (invoices with money still due)
-         * @description Due report (invoices with money still due)। `period` = last_7_days (ডিফল্ট) / last_30_days / this_month, অথবা `from` + `to` (YYYY-MM-DD)। `format=excel` দিলে .xlsx ফাইল (বিজনেসের নাম ও পিরিয়ডসহ)।
+         * @description Due report (invoices with money still due). `period` = last_7_days (default) / last_30_days / this_month, or `from` + `to` (YYYY-MM-DD). If `format=excel`, returns an .xlsx file (with business name and period).
          */
         get: operations["report_due_api_v1_reports_due_get"];
         put?: never;
@@ -1465,7 +1465,7 @@ export interface paths {
         };
         /**
          * Stock report (stock in, sold, current stock and FIFO value)
-         * @description Stock report (stock in, sold, current stock and FIFO value)। `period` = last_7_days (ডিফল্ট) / last_30_days / this_month, অথবা `from` + `to` (YYYY-MM-DD)। `format=excel` দিলে .xlsx ফাইল (বিজনেসের নাম ও পিরিয়ডসহ)।
+         * @description Stock report (stock in, sold, current stock and FIFO value). `period` = last_7_days (default) / last_30_days / this_month, or `from` + `to` (YYYY-MM-DD). If `format=excel`, returns an .xlsx file (with business name and period).
          */
         get: operations["report_stock_api_v1_reports_stock_get"];
         put?: never;
@@ -1485,7 +1485,7 @@ export interface paths {
         };
         /**
          * Expense report (by category)
-         * @description Expense report (by category)। `period` = last_7_days (ডিফল্ট) / last_30_days / this_month, অথবা `from` + `to` (YYYY-MM-DD)। `format=excel` দিলে .xlsx ফাইল (বিজনেসের নাম ও পিরিয়ডসহ)।
+         * @description Expense report (by category). `period` = last_7_days (default) / last_30_days / this_month, or `from` + `to` (YYYY-MM-DD). If `format=excel`, returns an .xlsx file (with business name and period).
          */
         get: operations["report_expenses_api_v1_reports_expenses_get"];
         put?: never;
@@ -1505,7 +1505,7 @@ export interface paths {
         };
         /**
          * Health
-         * @description সার্ভার ও ডেটাবেস চালু আছে কি না (Docker healthcheck)।
+         * @description Whether the server and database are running (Docker healthcheck).
          */
         get: operations["health_health_get"];
         put?: never;
@@ -1594,7 +1594,7 @@ export interface components {
         };
         /**
          * BusinessSettingsUpdate
-         * @description পুরো সেটিংস একবারে (PUT)। লোগো আলাদা API দিয়ে।
+         * @description Full settings in one request (PUT). The logo is handled by a separate API.
          */
         BusinessSettingsUpdate: {
             /** Business Name */
@@ -1732,19 +1732,19 @@ export interface components {
             period: components["schemas"]["PeriodOut"];
             /**
              * Sales
-             * @description বিল হওয়া মোট (VAT সহ)
+             * @description Total billed (including VAT)
              */
             sales: string;
             /** Vat Collected */
             vat_collected: string;
             /**
              * Revenue
-             * @description নিট আয়: VAT, ডিসকাউন্ট ও ফেরত বাদ
+             * @description Net revenue: VAT, discounts, and returns excluded
              */
             revenue: string;
             /**
              * Cost Of Goods
-             * @description FIFO ক্রয়মূল্য
+             * @description FIFO purchase cost
              */
             cost_of_goods: string;
             /**
@@ -1767,17 +1767,17 @@ export interface components {
             completed_invoices: number;
             /**
              * Customer Due
-             * @description এই মুহূর্তে সব কাস্টমারের মোট বাকি (পিরিয়ড নয়)
+             * @description Total outstanding across all customers right now (not period-based)
              */
             customer_due: string;
             /**
              * Draft Invoices
-             * @description এই মুহূর্তের Draft ইনভয়েস (পিরিয়ড নয়)
+             * @description Current Draft invoices (not period-based)
              */
             draft_invoices: number;
             /**
              * Customers
-             * @description মোট কাস্টমার, Walk-in বাদে (পিরিয়ড নয়)
+             * @description Total customers, excluding Walk-in (not period-based)
              */
             customers: number;
         };
@@ -1803,7 +1803,7 @@ export interface components {
         };
         /**
          * ErrorResponse
-         * @description সব এরর এই আকারে আসে (core/errors.py)।
+         * @description All errors come in this shape (core/errors.py).
          */
         ErrorResponse: {
             error: components["schemas"]["ErrorBody"];
@@ -1854,7 +1854,7 @@ export interface components {
             amount: number | string;
             /**
              * Expense Date
-             * @description না দিলে আজ
+             * @description Defaults to today if omitted
              */
             expense_date?: string | null;
             /** Note */
@@ -1866,7 +1866,7 @@ export interface components {
             items: components["schemas"]["ExpenseResponse"][];
             /**
              * Total Amount
-             * @description ফিল্টারের সব খরচের যোগফল (শুধু এই পেজের নয়)
+             * @description Sum of all filtered expenses (not just this page)
              */
             total_amount: string;
             /** Meta */
@@ -1962,12 +1962,12 @@ export interface components {
             invoice_discount_amount: number | string;
             /**
              * Customer Id
-             * @description না দিলে Walk-in Customer
+             * @description Defaults to Walk-in Customer if omitted
              */
             customer_id?: number | null;
             /**
              * Invoice Date
-             * @description না দিলে আজ
+             * @description Defaults to today if omitted
              */
             invoice_date?: string | null;
             /** Note */
@@ -2041,7 +2041,7 @@ export interface components {
             quantity: number | string;
             /**
              * Unit Price
-             * @description না দিলে প্রোডাক্টের Sales Price
+             * @description Defaults to the product's Sales Price if omitted
              */
             unit_price?: number | string | null;
             /**
@@ -2074,7 +2074,7 @@ export interface components {
             returned_quantity: string;
             /**
              * Cost Of Goods
-             * @description FIFO অনুযায়ী আসল ক্রয়মূল্য; Completed হওয়ার পরে
+             * @description Actual purchase cost by FIFO; available after completion
              */
             cost_of_goods: string | null;
         };
@@ -2150,7 +2150,7 @@ export interface components {
         };
         /**
          * InvoiceUpdate
-         * @description Draft ইনভয়েস পুরোপুরি বদলে সেভ (লাইনসহ)।
+         * @description Replace and save the entire Draft invoice (including lines).
          */
         InvoiceUpdate: {
             /** Lines */
@@ -2162,12 +2162,12 @@ export interface components {
             invoice_discount_amount: number | string;
             /**
              * Customer Id
-             * @description না দিলে Walk-in Customer
+             * @description Defaults to Walk-in Customer if omitted
              */
             customer_id?: number | null;
             /**
              * Invoice Date
-             * @description না দিলে আজ
+             * @description Defaults to today if omitted
              */
             invoice_date?: string | null;
             /** Note */
@@ -2232,7 +2232,7 @@ export interface components {
         };
         /**
          * MenuNode
-         * @description মেনু ট্রি: প্যারেন্ট ও তার সাব-মেনু।
+         * @description Menu tree: a parent and its sub-menus.
          */
         MenuNode: {
             /** Id */
@@ -2333,12 +2333,12 @@ export interface components {
             amount: number | string;
             /**
              * Payment Date
-             * @description না দিলে আজ (বিজনেসের টাইমজোনে)
+             * @description Defaults to today (in the business timezone) if omitted
              */
             payment_date?: string | null;
             /**
              * Customer Id
-             * @description দিলে ইনভয়েসের কাস্টমারের সাথে মিলতে হবে
+             * @description If provided, must match the invoice's customer
              */
             customer_id?: number | null;
             /** Note */
@@ -2346,7 +2346,7 @@ export interface components {
         };
         /**
          * PaymentInvoiceState
-         * @description পেমেন্টের পর ইনভয়েসের অবস্থা।
+         * @description Invoice state after payment.
          */
         PaymentInvoiceState: {
             /** Id */
@@ -2450,7 +2450,7 @@ export interface components {
         };
         /**
          * ProductCreate
-         * @description কোড পাঠাতে হয় না; ব্যাকএন্ড নিজে তৈরি করে।
+         * @description Do not send a code; the backend generates it.
          */
         ProductCreate: {
             /** Name */
@@ -2483,8 +2483,8 @@ export interface components {
         };
         /**
          * ProductReorder
-         * @description Drag & Drop: যে প্রোডাক্টগুলো সাজানো হলো, নতুন ক্রমে।
-         *     এগুলো নিজেদের আগের জায়গাগুলোর মধ্যেই অদলবদল হয় (পেজ বা ক্যাটাগরি ধরে সাজানো যায়)।
+         * @description Drag & Drop: the products that were arranged, in the new order.
+         *     They are swapped only within their previous positions (can be arranged by page or category).
          */
         ProductReorder: {
             /** Ids */
@@ -2515,12 +2515,12 @@ export interface components {
             position: number;
             /**
              * Stock
-             * @description সব FIFO লেয়ারের remaining_quantity যোগফল
+             * @description Sum of remaining_quantity across all FIFO layers
              */
             stock: string;
             /**
              * Is Low Stock
-             * @description স্টক বিজনেস সেটিংসের Lowest Quantity-র সমান বা কম
+             * @description Stock is equal to or below the business setting's Lowest Quantity
              */
             is_low_stock: boolean;
             /**
@@ -2544,7 +2544,7 @@ export interface components {
         };
         /**
          * ProductUpdate
-         * @description যে ফিল্ড পাঠানো হবে শুধু সেটাই বদলাবে। অ্যাট্রিবিউট সরাতে null পাঠান।
+         * @description Only the sent field will be updated. Send null to remove an attribute.
          */
         ProductUpdate: {
             /** Name */
@@ -2562,7 +2562,7 @@ export interface components {
         };
         /**
          * ProfileUpdate
-         * @description Email বদলানো যায় না, তাই এখানে নেই।
+         * @description Email cannot be changed, so it is not included here.
          */
         ProfileUpdate: {
             /** Name */
@@ -2627,7 +2627,7 @@ export interface components {
         };
         /**
          * ReorderRequest
-         * @description Drag & Drop-এর পর নতুন ক্রম: প্রথম id = position 1।
+         * @description New order after Drag & Drop: first id = position 1.
          */
         ReorderRequest: {
             /** Ids */
@@ -2671,12 +2671,12 @@ export interface components {
             items: components["schemas"]["ReturnItemIn"][];
             /**
              * Return Date
-             * @description না দিলে আজ
+             * @description Defaults to today if omitted
              */
             return_date?: string | null;
             /**
              * Refund Method Id
-             * @description রিটার্নের টাকা Due-এর বেশি হলে বাধ্যতামূলক
+             * @description Required if the return amount exceeds the invoice's Due
              */
             refund_method_id?: number | null;
             /** Note */
@@ -2722,7 +2722,7 @@ export interface components {
             quantity: number | string;
             /**
              * Return Type
-             * @description restock = আবার স্টকে, wastage = নষ্ট (ক্রয়মূল্যের সমান লস)
+             * @description restock = back into stock, wastage = damaged (loss equal to purchase cost)
              * @enum {string}
              */
             return_type: "restock" | "wastage";
@@ -2759,12 +2759,12 @@ export interface components {
             return_value: string;
             /**
              * Due Adjusted Amount
-             * @description ইনভয়েসের Due থেকে কত কাটবে
+             * @description How much will be deducted from the invoice's Due
              */
             due_adjusted_amount: string;
             /**
              * Refund Amount
-             * @description কাস্টমারকে কত ফেরত দিতে হবে (থাকলে refund_method লাগবে)
+             * @description How much must be refunded to the customer (refund_method is required if any)
              */
             refund_amount: string;
             /** Invoice Fully Returned */
@@ -2823,7 +2823,7 @@ export interface components {
             returnable_quantity: string;
             /**
              * Unit Return Value
-             * @description এক ইউনিট ফেরতে কাস্টমার কত পাবে (ডিসকাউন্ট ও VAT সহ)
+             * @description How much the customer gets back per returned unit (including discounts and VAT)
              */
             unit_return_value: string;
         };
@@ -2864,7 +2864,7 @@ export interface components {
         };
         /**
          * StockItem
-         * @description প্রোডাক্ট অনুযায়ী বর্তমান স্টক।
+         * @description Current stock by product.
          */
         StockItem: {
             /** Product Id */
@@ -2920,7 +2920,7 @@ export interface components {
             stock_date: string;
             /**
              * Is Locked
-             * @description এই লেয়ার থেকে বিক্রি হয়েছে, তাই আর Edit / Delete করা যায় না
+             * @description Sales have been made from this layer, so it can no longer be edited or deleted
              */
             is_locked: boolean;
             /** Created By */
@@ -2933,7 +2933,7 @@ export interface components {
         };
         /**
          * StockLayerUpdate
-         * @description শুধু অবিক্রিত লেয়ার বদলানো যায়। প্রোডাক্ট বদলানো যায় না।
+         * @description Only unsold layers can be updated. Product cannot be changed.
          */
         StockLayerUpdate: {
             /** Purchase Unit Cost */
@@ -3046,7 +3046,7 @@ export interface components {
         };
         /**
          * UserUpdate
-         * @description নাম ও রোল। Email বদলানো যায় না।
+         * @description Name and role. Email cannot be changed.
          */
         UserUpdate: {
             /** Name */
@@ -3063,7 +3063,7 @@ export interface components {
             email: string;
             /**
              * Otp
-             * @description ৪ ডিজিটের কোড
+             * @description 4-digit code
              */
             otp: string;
         };
@@ -3106,7 +3106,7 @@ export interface components {
             items: components["schemas"]["WastageItem"][];
             /**
              * Total Loss
-             * @description ফিল্টারের সব ওয়েস্টেজের মোট লস (শুধু এই পেজের নয়)
+             * @description Total loss across all filtered wastage (not just this page)
              */
             total_loss: string;
             /** Meta */
@@ -5944,7 +5944,7 @@ export interface operations {
             query?: {
                 category_id?: number | null;
                 status?: ("active" | "inactive") | null;
-                /** @description true = শুধু লো স্টক, false = লো স্টক বাদে */
+                /** @description true = only low stock, false = exclude low stock */
                 low_stock?: boolean | null;
                 page?: number;
                 per_page?: number;
@@ -8517,7 +8517,7 @@ export interface operations {
     invoice_pdf_api_v1_invoices__invoice_id__pdf_get: {
         parameters: {
             query?: {
-                /** @description না দিলে বিজনেস সেটিংসের Invoice Type */
+                /** @description Defaults to the business setting's Invoice Type if omitted */
                 layout?: ("standard" | "thermal") | null;
             };
             header?: never;

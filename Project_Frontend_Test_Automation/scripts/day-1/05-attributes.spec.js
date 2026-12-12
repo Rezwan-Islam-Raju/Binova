@@ -1,4 +1,4 @@
-// Day 1 — গাইডলাইন ৩: অ্যাট্রিবিউট — Unit, Color, Size, Weight (মোট ১০+)
+// Day 1 — Guideline 3: attributes — Unit, Color, Size, Weight (10+ total)
 const { test, expect } = require("../lib/fixture");
 const app = require("../lib/app");
 const { feature } = require("../lib/data");
@@ -43,8 +43,8 @@ test.describe("Day 1 · Attributes", () => {
     await openTab(page, type);
     const row = page.locator("li", { hasText: from }).first();
     await app.humanClick(row.getByRole("button", { name: "Rename" }));
-    // Edit mode-এ row-র text input value-এ চলে যায় — hasText:from আর match করে না,
-    // তাই ভেতরে input[type=text] থাকা li দিয়ে ধরতে হবে
+    // In Edit mode the row's text moves into the input value — hasText:from no longer matches,
+    // so target the li that contains an input[type=text]
     const editRow = page.locator("li", { has: page.locator("input[type='text']") }).first();
     await app.fillField(page, editRow.locator("input[type='text']"), to, { replace: true });
     await app.humanClick(editRow.getByRole("button", { name: "Save", exact: true }));
@@ -60,8 +60,8 @@ test.describe("Day 1 · Attributes", () => {
     await app.humanClick(row.getByRole("button", { name: "Delete" }));
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
-    // প্রতিটা row-তে "Delete" বাটন আছে — confirm-টা dialog-এর ভেতরেরটাই,
-    // page-level press("Delete") first row-র DeleteButton-এ আটকে যেত
+    // Every row has a "Delete" button — the confirm one is inside the dialog;
+    // a page-level press("Delete") would get stuck on the first row's DeleteButton
     await app.press(dialog, "Delete");
     await expect(dialog).toBeHidden({ timeout: 20_000 });
     await expect(page.getByText(name, { exact: true })).toHaveCount(0, { timeout: 15_000 });

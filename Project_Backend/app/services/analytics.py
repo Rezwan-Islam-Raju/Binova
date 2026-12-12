@@ -1,16 +1,16 @@
-"""ড্যাশবোর্ড ও রিপোর্টের কমন হিসাব (একমাত্র জায়গা)।
+"""Shared calculations for the dashboard and reports (single place).
 
-সংজ্ঞা (ইনভয়েসের তারিখ ধরে; শুধু Completed / Returned ইনভয়েস):
-    sales         = Σ grand_total                  কাস্টমারকে যত বিল হয়েছে (VAT সহ)
+Definitions (keyed by invoice date; only Completed / Returned invoices):
+    sales         = Σ grand_total                  total billed to customers (incl. VAT)
     vat_collected = Σ vat_amount
-    revenue       = Σ লাইনের নিট আয়: line_total × (বিক্রি − ফেরত) ÷ বিক্রি × taxable ÷ sub_total
-                    (VAT বাদ, ডিসকাউন্ট বাদ, ফেরত বাদ)
-    cogs          = Σ বরাদ্দ × (quantity − returned_quantity) × unit_cost   যা আসলে বিক্রি থেকে গেছে, তার FIFO ক্রয়মূল্য
+    revenue       = Σ net line revenue: line_total × (sold − returned) ÷ sold × taxable ÷ sub_total
+                    (excl. VAT, discounts and returns)
+    cogs          = Σ allocation × (quantity − returned_quantity) × unit_cost   FIFO purchase cost of what actually sold
     gross_profit  = revenue − cogs
-রিটার্নের তারিখ ধরে:
+Keyed by return date:
     returns       = Σ return_value
-    wastage_loss  = Σ ওয়েস্টেজের loss_amount         নষ্ট পণ্যের ক্রয়মূল্য
-খরচের তারিখ ধরে:
+    wastage_loss  = Σ wastage loss_amount          purchase cost of wasted goods
+Keyed by expense date:
     expenses      = Σ amount
     net_profit    = gross_profit − expenses − wastage_loss
 """
@@ -46,7 +46,7 @@ def counted_invoices(tenant_id: int, period: Period) -> Any:
 
 
 def net_line_revenue() -> Any:
-    """একটা লাইনের নিট আয় (VAT, ডিসকাউন্ট ও ফেরত বাদ)।"""
+    """Net revenue of one line (excluding VAT, discounts and returns)."""
     net_share = (SalesInvoiceItem.quantity - SalesInvoiceItem.returned_quantity) / SalesInvoiceItem.quantity
     vat_free_share = case((SalesInvoice.sub_total > 0, SalesInvoice.taxable_amount / SalesInvoice.sub_total), else_=0)
     return SalesInvoiceItem.line_total * net_share * vat_free_share

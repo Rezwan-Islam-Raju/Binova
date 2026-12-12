@@ -1,4 +1,4 @@
-"""মডিউল ৮: স্টক (FIFO)। শুধু রিকোয়েস্ট ও রেসপন্স; লজিক services/stock_service.py-তে।"""
+"""Module 8: stock (FIFO). Requests and responses only; logic lives in services/stock_service.py."""
 
 from datetime import date
 from decimal import Decimal
@@ -56,14 +56,14 @@ def _stock_page(items: list[ProductView], meta: dict[str, int], lowest: Decimal)
     return Page[StockItem](items=[_stock_out(v, lowest) for v in items], meta=PageMeta(**meta))
 
 
-# ---------- বর্তমান স্টক ----------
+# ---------- Current stock ----------
 
 
 @router.get("", response_model=Page[StockItem], responses=_errors)
 def stock_list(
     user: MenuUser, db: DbSession, paging: Paging, category_id: Annotated[int | None, Query()] = None
 ) -> Page[StockItem]:
-    """প্রোডাক্ট অনুযায়ী বর্তমান স্টক (সব লেয়ারের remaining যোগফল)।"""
+    """Current stock per product (sum of remaining across all layers)."""
     items, meta, lowest = service.current_stock(
         db, user.tenant_id, page=paging.page, per_page=paging.per_page, search=paging.search, category_id=category_id, low_only=False
     )
@@ -74,14 +74,14 @@ def stock_list(
 def low_stock(
     user: MenuUser, db: DbSession, paging: Paging, category_id: Annotated[int | None, Query()] = None
 ) -> Page[StockItem]:
-    """স্টক বিজনেস সেটিংসের Lowest Quantity-র সমান বা কম।"""
+    """Stock at or below the Lowest Quantity in business settings."""
     items, meta, lowest = service.current_stock(
         db, user.tenant_id, page=paging.page, per_page=paging.per_page, search=paging.search, category_id=category_id, low_only=True
     )
     return _stock_page(items, meta, lowest)
 
 
-# ---------- লেয়ার (স্টক ইন) ----------
+# ---------- Layers (stock in) ----------
 
 
 @router.get("/layers", response_model=Page[StockLayerResponse], responses=_errors)
@@ -93,7 +93,7 @@ def list_layers(
     date_from: Annotated[date | None, Query(alias="from")] = None,
     date_to: Annotated[date | None, Query(alias="to")] = None,
 ) -> Page[StockLayerResponse]:
-    """স্টক হিস্ট্রি (Stock In), নতুন তারিখ আগে।"""
+    """Stock history (Stock In), newest date first."""
     views, meta = service.list_layers(
         db, user.tenant_id, page=paging.page, per_page=paging.per_page, product_id=product_id, date_from=date_from, date_to=date_to
     )
@@ -102,23 +102,23 @@ def list_layers(
 
 @router.post("/layers", response_model=StockLayerResponse, status_code=status.HTTP_201_CREATED, responses=_errors)
 def add_stock(body: StockLayerCreate, user: MenuUser, db: DbSession) -> StockLayerResponse:
-    """নতুন FIFO লেয়ার; remaining_quantity = quantity।"""
+    """New FIFO layer; remaining_quantity = quantity."""
     return _layer_out(service.add_stock(db, user.id, user.tenant_id, **body.model_dump()))
 
 
 @router.get("/layers/{layer_id}", response_model=StockLayerResponse, responses=_errors)
 def get_layer(layer_id: int, user: MenuUser, db: DbSession) -> StockLayerResponse:
-    """একটা স্টক লেয়ার; `is_locked` = বিক্রি শুরু হয়েছে।"""
+    """A single stock layer; `is_locked` = sales have started."""
     return _layer_out(service.get_layer(db, user.tenant_id, layer_id))
 
 
 @router.patch("/layers/{layer_id}", response_model=StockLayerResponse, responses=_errors)
 def update_layer(layer_id: int, body: StockLayerUpdate, user: MenuUser, db: DbSession) -> StockLayerResponse:
-    """শুধু অবিক্রিত লেয়ার; বিক্রি শুরু হলে 409 `layer_locked`।"""
+    """Only unsold layers; 409 `layer_locked` once sales start."""
     return _layer_out(service.update_layer(db, user.tenant_id, layer_id, body.model_dump(exclude_unset=True)))
 
 
 @router.delete("/layers/{layer_id}", status_code=status.HTTP_204_NO_CONTENT, responses=_errors)
 def delete_layer(layer_id: int, user: MenuUser, db: DbSession) -> None:
-    """শুধু অবিক্রিত লেয়ার; বিক্রি শুরু হলে 409 `layer_locked`।"""
+    """Only unsold layers; 409 `layer_locked` once sales start."""
     service.delete_layer(db, user.tenant_id, layer_id)

@@ -10,7 +10,7 @@ import { ThemeToggle } from './ThemeToggle';
 
 const DEMO_USER = { name: 'Rakib Hasan', email: 'admin@binova.app', business: 'Rahman Traders' };
 
-/* ---------- হেডারের অ্যাকাউন্ট মেনু ---------- */
+/* ---------- Header account menu ---------- */
 function AccountMenu() {
     const [open, setOpen] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
@@ -62,9 +62,9 @@ function AccountMenu() {
     );
 }
 
-/* ---------- অ্যাপ শেল ----------
-   বাঁয়ে ২৪০px সাইডবার (কলাপস করলে ৭২px, শুধু আইকন), উপরে ৬৪px হেডার।
-   মোবাইলে সাইডবার বাঁ দিক থেকে স্লাইড করে আসে, পেছনে গাঢ় ওভারলে। */
+/* ---------- App shell ----------
+   240px sidebar on the left (collapses to 72px, icons only), 64px header on top.
+   On mobile the sidebar slides in from the left over a dark overlay. */
 export function AppShell({ title, subtitle, actions, children }: { title: string; subtitle?: string; actions?: ReactNode; children: ReactNode }) {
     const [collapsed, setCollapsed] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);

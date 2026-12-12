@@ -2,7 +2,7 @@ import { ctx } from "../data/context.js";
 import { shiftDhakaDate } from "../src/dates.js";
 
 export async function run(t) {
-  await t.step("13.01", "INV-2-এর ফেরতযোগ্য পণ্য পড়া", async (s) => {
+  await t.step("13.01", "Read INV-2's returnable items", async (s) => {
     const response = await s.get(`/api/v1/invoices/${ctx.invoices.two?.id}/returnable-items`, {
       token: ctx.admin, expect: 200,
     });
@@ -12,7 +12,7 @@ export async function run(t) {
     s.money("Juice unit return value", juice?.unit_return_value, 31.5);
   });
 
-  await t.step("13.02", "Refund method ছাড়া ফেরত প্রত্যাখ্যান", async (s) => {
+  await t.step("13.02", "Return without refund method rejected", async (s) => {
     const item = ctx.returnableTwo?.find((row) => row.product_name === "Mango Juice 250ml");
     await s.post("/api/v1/returns", {
       token: ctx.admin,
@@ -26,7 +26,7 @@ export async function run(t) {
     });
   });
 
-  await t.step("13.02a", "Return preview-এর হিসাব", async (s) => {
+  await t.step("13.02a", "Return preview math", async (s) => {
     const item = ctx.returnableTwo?.find((row) => row.product_name === "Mango Juice 250ml");
     const response = await s.post("/api/v1/returns/preview", {
       token: ctx.admin,
@@ -38,7 +38,7 @@ export async function run(t) {
     s.money("preview refund", response.body?.refund_amount, 126);
   });
 
-  await t.step("13.03", "INV-2-এ চারটি Juice ফেরত ও Cash refund", async (s) => {
+  await t.step("13.03", "Return four Juices on INV-2 & Cash refund", async (s) => {
     const item = ctx.returnableTwo?.find((row) => row.product_name === "Mango Juice 250ml");
     const response = await s.post("/api/v1/returns", {
       token: ctx.admin,
@@ -56,7 +56,7 @@ export async function run(t) {
     s.eq("invoice payment status after refund", response.body?.invoice?.payment_status, "settled");
   });
 
-  await t.step("13.04", "INV-4 Lentil wastage ও Due সমন্বয়", async (s) => {
+  await t.step("13.04", "INV-4 Lentil wastage & Due adjustment", async (s) => {
     const lentil = ctx.invoices.four?.lines?.find((item) => item.product_name === "Red Lentil 1kg");
     const response = await s.post("/api/v1/returns", {
       token: ctx.admin,
@@ -73,7 +73,7 @@ export async function run(t) {
     s.money("loss amount", response.body?.items?.[0]?.loss_amount, 120);
   });
 
-  await t.step("13.05", "ফেরতযোগ্য সীমার বেশি quantity প্রত্যাখ্যান", async (s) => {
+  await t.step("13.05", "Quantity above returnable limit rejected", async (s) => {
     const lentil = ctx.invoices.four?.lines?.find((item) => item.product_name === "Red Lentil 1kg");
     await s.post("/api/v1/returns", {
       token: ctx.admin,
@@ -86,7 +86,7 @@ export async function run(t) {
     });
   });
 
-  await t.step("13.06", "Draft invoice-এ return নিষিদ্ধ", async (s) => {
+  await t.step("13.06", "Returns forbidden on Draft invoice", async (s) => {
     await s.post("/api/v1/returns", {
       token: ctx.admin,
       json: {
@@ -98,17 +98,17 @@ export async function run(t) {
     });
   });
 
-  await t.step("13.07", "Invoice অনুসারে return তালিকা", async (s) => {
+  await t.step("13.07", "Return list by invoice", async (s) => {
     const response = await s.get(`/api/v1/returns?invoice_id=${ctx.invoices.two?.id}`, { token: ctx.admin, expect: 200 });
     s.eq("INV-2 return count", response.body?.items?.length, 1);
   });
 
-  await t.step("13.08", "Return বিস্তারিত ও loss পড়া", async (s) => {
+  await t.step("13.08", "Read return details & loss", async (s) => {
     const response = await s.get(`/api/v1/returns/${ctx.returns.wastage?.id}`, { token: ctx.admin, expect: 200 });
     s.money("return loss in detail", response.body?.items?.[0]?.loss_amount, 120);
   });
 
-  await t.step("13.09", "Wastage তালিকা ও মোট ক্ষতি", async (s) => {
+  await t.step("13.09", "Wastage list & total loss", async (s) => {
     const response = await s.get("/api/v1/wastage", { token: ctx.admin, expect: 200 });
     s.money("total wastage loss", response.body?.total_loss, 120);
     s.eq("wastage entry count", response.body?.items?.length, 1);

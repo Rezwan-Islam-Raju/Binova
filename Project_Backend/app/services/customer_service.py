@@ -1,10 +1,10 @@
-"""কাস্টমারের বিজনেস লজিক (মডিউল ৯)।
+"""Business logic for customers (Module 9).
 
-নিয়ম:
-- ফোন নম্বর টেন্যান্টে ইউনিক (খালি রাখা যায়)
-- Walk-in Customer বা ইনভয়েস থাকা কাস্টমার ডিলিট নয়
-- Total Sale / Paid / Due সিস্টেম নিজে হিসাব করে: recalculate_totals() একমাত্র জায়গা।
-  ইনভয়েস Complete, পেমেন্ট আর রিটার্ন — সবাই এটাই ডাকে।
+Rules:
+- Phone number is unique per tenant (can be left empty)
+- Can't delete the Walk-in Customer or a customer that has invoices
+- Total Sale / Paid / Due are calculated by the system itself: recalculate_totals() is the only place.
+  Invoice completion, payments and returns all call this.
 """
 
 from decimal import Decimal
@@ -17,7 +17,7 @@ from app.core.errors import AppError
 from app.models import Customer, CustomerPayment, PaymentMethod, SalesInvoice
 from app.services.common import get_or_404, paginate
 
-# Draft ইনভয়েস হিসাবে ধরা হয় না
+# Draft invoices are not counted
 COUNTED_STATUSES = ("completed", "returned")
 
 
@@ -43,16 +43,16 @@ def _commit(db: Session, phone: str | None) -> None:
         raise AppError(409, "phone_taken", f"A customer with phone {phone} already exists.") from exc
 
 
-# ---------- হিসাব ----------
+# ---------- Calculations ----------
 
 
 def recalculate_totals(db: Session, customer_id: int) -> Customer:
-    """ইনভয়েস থেকে আবার হিসাব (commit করে না; যে ডাকে সে commit করে)।
+    """Recalculate from invoices (does not commit; the caller commits).
 
     total_sale = Σ (grand_total − return_amount)
     total_paid = Σ (paid_amount − refund_amount)
     total_due  = Σ due_amount              (= total_sale − total_paid)
-    শুধু Completed ও Returned ইনভয়েস।
+    Only Completed and Returned invoices.
     """
     customer = db.scalar(select(Customer).where(Customer.id == customer_id).with_for_update())
     if customer is None:
@@ -70,7 +70,7 @@ def recalculate_totals(db: Session, customer_id: int) -> Customer:
     return customer
 
 
-# ---------- লিস্ট ও দেখা ----------
+# ---------- List and view ----------
 
 
 def list_customers(db: Session, tenant_id: int, *, page: int, per_page: int, search: str | None) -> tuple[list[Customer], dict[str, int]]:
@@ -78,7 +78,7 @@ def list_customers(db: Session, tenant_id: int, *, page: int, per_page: int, sea
     if search:
         pattern = f"%{search.lower()}%"
         stmt = stmt.where(or_(func.lower(Customer.name).like(pattern), Customer.phone.like(f"%{search}%")))
-    # Walk-in সবার আগে, তারপর নাম অনুযায়ী
+    # Walk-in first, then by name
     return paginate(db, stmt.order_by(Customer.is_walk_in.desc(), func.lower(Customer.name), Customer.id), page=page, per_page=per_page)
 
 
@@ -98,7 +98,7 @@ def get_walk_in(db: Session, tenant_id: int) -> Customer:
     return customer
 
 
-# ---------- তৈরি, বদল, ডিলিট ----------
+# ---------- Create, update, delete ----------
 
 
 def create_customer(db: Session, tenant_id: int, *, name: str, phone: str | None) -> Customer:
@@ -133,7 +133,7 @@ def delete_customer(db: Session, tenant_id: int, customer_id: int) -> None:
     db.commit()
 
 
-# ---------- কাস্টমারের ইনভয়েস ও পেমেন্ট ----------
+# ---------- Customer invoices and payments ----------
 
 
 def customer_invoices(db: Session, tenant_id: int, customer_id: int, *, page: int, per_page: int) -> tuple[list[SalesInvoice], dict[str, int]]:
@@ -143,7 +143,7 @@ def customer_invoices(db: Session, tenant_id: int, customer_id: int, *, page: in
 
 
 def customer_payments(db: Session, tenant_id: int, customer_id: int, *, page: int, per_page: int) -> tuple[list[dict], dict[str, int]]:
-    """কাস্টমার পেমেন্ট হিস্ট্রি, নতুন আগে।"""
+    """Customer payment history, newest first."""
     customer = _get(db, tenant_id, customer_id)
     base = (
         select(CustomerPayment, SalesInvoice.invoice_no, PaymentMethod.name)

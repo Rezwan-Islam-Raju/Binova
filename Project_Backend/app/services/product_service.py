@@ -1,9 +1,9 @@
-"""প্রোডাক্টের বিজনেস লজিক (মডিউল ৭)।
+"""Business logic for products (Module 7).
 
-নিয়ম:
-- কোড অটো-জেনারেটেড (PRD-0001, PRD-0002 …), টেন্যান্টে ইউনিক; একসাথে দুটো তৈরি হলেও একই কোড নয়
-- ক্যাটাগরি বাধ্যতামূলক; ক্যাটাগরি ও অ্যাট্রিবিউট একই টেন্যান্টের হতে হবে
-- স্টক লেয়ার বা সেলস হিস্ট্রি থাকলে ডিলিট নয়
+Rules:
+- Code is auto-generated (PRD-0001, PRD-0002 …), unique per tenant; two created at once never get the same code
+- Category is required; category and attributes must belong to the same tenant
+- Can't be deleted if there are stock layers or sales history
 """
 
 from dataclasses import dataclass
@@ -24,18 +24,18 @@ CODE_PREFIX = "PRD-"
 
 @dataclass(frozen=True)
 class ProductView:
-    """প্রোডাক্ট + বর্তমান স্টক + লো স্টক কি না।"""
+    """Product + current stock + whether it's low stock."""
 
     product: Product
     stock: Decimal
     is_low_stock: bool
 
 
-# ---------- স্টক ও লো স্টক ----------
+# ---------- Stock and low stock ----------
 
 
 def stock_subquery() -> Any:
-    """প্রোডাক্ট অনুযায়ী বর্তমান স্টক: সব লেয়ারের remaining_quantity যোগফল।"""
+    """Current stock per product: sum of remaining_quantity over all layers."""
     return (
         select(StockLayer.product_id, func.sum(StockLayer.remaining_quantity).label("stock"))
         .group_by(StockLayer.product_id)
@@ -64,7 +64,7 @@ def _view(db: Session, product: Product) -> ProductView:
     return ProductView(product, stock, stock <= lowest_quantity(db, product.tenant_id))
 
 
-# ---------- যাচাই ----------
+# ---------- Validation ----------
 
 
 def _get(db: Session, tenant_id: int, product_id: int) -> Product:
@@ -72,7 +72,7 @@ def _get(db: Session, tenant_id: int, product_id: int) -> Product:
 
 
 def _check_refs(db: Session, tenant_id: int, values: dict[str, Any]) -> None:
-    """ক্যাটাগরি ও অ্যাট্রিবিউট আছে এবং নিজের টেন্যান্টের কি না।"""
+    """Whether the category and attributes exist and belong to your own tenant."""
     refs = {"category_id": (Category, "Category"), "unit_id": (Unit, "Unit"), "color_id": (Color, "Color"), "size_id": (Size, "Size")}
     for field, (model, label) in refs.items():
         ref_id = values.get(field)
@@ -83,14 +83,14 @@ def _check_refs(db: Session, tenant_id: int, values: dict[str, Any]) -> None:
             raise AppError(422, "invalid_reference", f"{label} not found.", {"field": field})
 
 
-# ---------- কোড ----------
+# ---------- Code ----------
 
 
 def _next_code(db: Session, tenant_id: int) -> str:
     return next_code(db, tenant_id, Product.code, CODE_PREFIX)
 
 
-# ---------- লিস্ট ও দেখা ----------
+# ---------- List and view ----------
 
 
 def list_products(
@@ -131,7 +131,7 @@ def get_product(db: Session, tenant_id: int, product_id: int) -> ProductView:
     return _view(db, _get(db, tenant_id, product_id))
 
 
-# ---------- তৈরি ও বদল ----------
+# ---------- Create and update ----------
 
 
 def create_product(db: Session, tenant_id: int, data: dict[str, Any]) -> ProductView:
@@ -176,7 +176,7 @@ def delete_product(db: Session, tenant_id: int, product_id: int) -> None:
     delete_upload(image_url)
 
 
-# ---------- ইমেজ ----------
+# ---------- Image ----------
 
 
 def set_image(db: Session, tenant_id: int, product_id: int, upload: UploadFile) -> ProductView:
@@ -205,14 +205,14 @@ def remove_image(db: Session, tenant_id: int, product_id: int) -> ProductView:
     return _view(db, product)
 
 
-# ---------- ক্রম ----------
+# ---------- Order ----------
 
 
 def reorder(db: Session, tenant_id: int, ids: list[int]) -> None:
-    """দেওয়া প্রোডাক্টগুলো নিজেদের আগের position-গুলোর মধ্যেই নতুন ক্রমে বসে।
+    """The given products keep their existing position slots, just in a new order.
 
-    উদাহরণ: position 4, 5, 6-এর তিনটা প্রোডাক্ট [C, A, B] ক্রমে পাঠালে C=4, A=5, B=6।
-    এতে একটা পেজ বা একটা ক্যাটাগরি ধরে সাজানো যায়, বাকি প্রোডাক্টের ক্রম বদলায় না।
+    Example: sending products with positions 4, 5, 6 in order [C, A, B] gives C=4, A=5, B=6.
+    This allows sorting within one page or one category without changing other products' order.
     """
     if len(ids) != len(set(ids)):
         raise AppError(422, "invalid_order", "Each product id can appear only once.")

@@ -1,6 +1,6 @@
-"""সিকিউরিটি ফাংশন: পাসওয়ার্ড hash, JWT, OTP।
+"""Security helpers: password hashing, JWT, OTP.
 
-এখানে ডেটাবেসের কোনো কাজ নেই; শুধু বিশুদ্ধ (pure) ফাংশন।
+Pure functions only; no database access here.
 """
 
 import hashlib
@@ -24,7 +24,7 @@ OTP_LENGTH = 4
 
 
 class TokenError(Exception):
-    """টোকেন ভুল, মেয়াদোত্তীর্ণ বা ভুল ধরনের।"""
+    """Invalid, expired, or wrong-type token."""
 
 
 @dataclass(frozen=True)
@@ -32,10 +32,10 @@ class IssuedToken:
     token: str
     jti: str
     expires_at: datetime
-    expires_in: int  # সেকেন্ড
+    expires_in: int  # seconds
 
 
-# ---------- পাসওয়ার্ড ----------
+# ---------- Password ----------
 
 
 def hash_password(password: str) -> str:
@@ -66,17 +66,17 @@ def _issue(claims: dict[str, Any], token_type: TokenType, minutes: int) -> Issue
 
 
 def create_access_token(user_id: int, tenant_id: int, role: str) -> IssuedToken:
-    """লগইনের JWT: কে, কোন টেন্যান্ট, কোন রোল।"""
+    """Login JWT: who, which tenant, which role."""
     return _issue({"sub": str(user_id), "tid": tenant_id, "role": role}, "access", settings.ACCESS_TOKEN_EXPIRE_MINUTES)
 
 
 def create_reset_token(user_id: int, otp_id: int) -> IssuedToken:
-    """OTP যাচাইয়ের পর পাসওয়ার্ড বদলানোর স্বল্পমেয়াদি টোকেন।"""
+    """Short-lived token for changing the password after OTP verification."""
     return _issue({"sub": str(user_id), "otp": otp_id}, "reset", RESET_TOKEN_MINUTES)
 
 
 def decode_token(token: str, expected_type: TokenType) -> dict[str, Any]:
-    """টোকেন পড়া; ভুল সই, মেয়াদ শেষ বা ভুল ধরন হলে TokenError।"""
+    """Decode a token; raises TokenError on a bad signature, expiry, or wrong type."""
     try:
         payload = jwt.decode(token, settings.JWT_SECRET_KEY, algorithms=[settings.JWT_ALGORITHM])
     except JWTError as exc:
@@ -90,12 +90,12 @@ def decode_token(token: str, expected_type: TokenType) -> dict[str, Any]:
 
 
 def generate_otp() -> str:
-    """৪ ডিজিটের OTP, যেমন "0427"।"""
+    """4-digit OTP, e.g. "0427"."""
     return f"{secrets.randbelow(10**OTP_LENGTH):0{OTP_LENGTH}d}"
 
 
 def hash_otp(otp: str) -> str:
-    """OTP সরাসরি সেভ হয় না; secret দিয়ে HMAC-SHA256।"""
+    """OTPs are never stored directly; HMAC-SHA256 with a secret."""
     return hmac.new(settings.JWT_SECRET_KEY.encode(), otp.encode(), hashlib.sha256).hexdigest()
 
 

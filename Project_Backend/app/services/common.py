@@ -1,4 +1,4 @@
-"""সব সার্ভিসের কমন হেল্পার।"""
+"""Shared helpers for all services."""
 
 import math
 from typing import Any, TypeVar
@@ -12,7 +12,7 @@ T = TypeVar("T")
 
 
 def paginate(db: Session, stmt: Select[Any], *, page: int, per_page: int) -> tuple[list[Any], dict[str, int]]:
-    """যেকোনো select-কে পেজ করে: (items, meta)।"""
+    """Paginate any select: (items, meta)."""
     total = db.scalar(select(func.count()).select_from(stmt.order_by(None).subquery())) or 0
     items = list(db.scalars(stmt.limit(per_page).offset((page - 1) * per_page)))
     meta = {"page": page, "per_page": per_page, "total": total, "last_page": max(1, math.ceil(total / per_page))}
@@ -20,12 +20,12 @@ def paginate(db: Session, stmt: Select[Any], *, page: int, per_page: int) -> tup
 
 
 def next_code(db: Session, tenant_id: int, column: Any, prefix: str) -> str:
-    """টেন্যান্টের পরের ক্রমিক কোড: PRD-0001, INV-0001 …
+    """Next sequential code for the tenant: PRD-0001, INV-0001 …
 
-    টেন্যান্টের রো `FOR UPDATE` দিয়ে লক হয়, তাই একই টেন্যান্টে একসাথে দুটো তৈরি হলেও একই কোড নয়।
-    লক ট্রানজেকশন শেষ (commit / rollback) পর্যন্ত থাকে।
+    The tenant's row is locked with `FOR UPDATE`, so two creations at the same time never get the same code.
+    The lock is held until the transaction ends (commit / rollback).
     """
-    from app.models import Tenant  # circular import এড়াতে
+    from app.models import Tenant  # avoid circular import
 
     db.execute(select(Tenant.id).where(Tenant.id == tenant_id).with_for_update())
     table = column.class_
@@ -35,7 +35,7 @@ def next_code(db: Session, tenant_id: int, column: Any, prefix: str) -> str:
 
 
 def get_or_404(db: Session, model: type[T], obj_id: int, tenant_id: int, label: str) -> T:
-    """নিজের টেন্যান্টের রেকর্ড; অন্য টেন্যান্টের হলে "পাওয়া যায়নি" (অস্তিত্বও প্রকাশ নয়)।"""
+    """A record within your own tenant; if it belongs to another tenant, "not found" (doesn't reveal its existence either)."""
     obj = db.get(model, obj_id)
     if obj is None or getattr(obj, "tenant_id", None) != tenant_id:
         raise AppError(404, "not_found", f"{label} not found.")

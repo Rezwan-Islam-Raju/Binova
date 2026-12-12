@@ -1,4 +1,4 @@
-"""বিজনেস সেটিংস (মডিউল ৪)।"""
+"""Business settings (module 4)."""
 
 from datetime import datetime
 from decimal import Decimal
@@ -28,7 +28,7 @@ class BusinessSettingsResponse(BaseModel):
 
 
 class BusinessSettingsUpdate(BaseModel):
-    """পুরো সেটিংস একবারে (PUT)। লোগো আলাদা API দিয়ে।"""
+    """All settings at once (PUT). Logo goes through a separate API."""
 
     business_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=150)]
     email: Email | None = None

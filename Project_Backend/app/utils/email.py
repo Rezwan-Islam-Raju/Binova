@@ -1,6 +1,7 @@
-"""ইমেইল পাঠানো। API থেকে FastAPI-র background job হিসেবে চালানো হয়।
+"""Sending email. Invoked from the API as a FastAPI background job.
 
-SMTP সেট করা না থাকলে (local) ইমেইল না পাঠিয়ে লগে লেখে, যাতে ডেভেলপমেন্টে OTP দেখা যায়।
+If SMTP is not configured (local dev), the email is not sent and is written to the log instead,
+so the OTP is visible during development.
 """
 
 import logging
@@ -35,7 +36,7 @@ def send_email(to: str, subject: str, body: str) -> None:
                 smtp.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
             smtp.send_message(message)
     except (OSError, smtplib.SMTPException):
-        # background job: এরর রিকোয়েস্টে ফেরে না, তাই লগে রাখা
+        # background job: errors do not propagate to the request, so keep them in the log
         logger.exception("Could not send email to %s", to)
 
 

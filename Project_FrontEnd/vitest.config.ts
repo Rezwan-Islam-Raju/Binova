@@ -5,7 +5,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),
-      // server-only নিজে ছুড়ে দেয় (React-এর সার্ভার পরিবেশের বাইরে); ইউনিট টেস্টে খালি মডিউল
+      // server-only throws by itself (outside React's server environment); an empty module in unit tests
       "server-only": path.resolve(__dirname, "tests/unit/server-only-stub.ts"),
     },
   },

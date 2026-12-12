@@ -7,7 +7,7 @@ import { initials, statusLabel, statusTone } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { alertErrorClass, inlineLinkClass, primaryButtonClass } from './styles';
 
-/* ---------- স্ট্যাটাস পিল ---------- */
+/* ---------- Status pill ---------- */
 const PILL_TONES = {
     success: 'border-sb-success-border bg-sb-success-bg text-sb-success',
     danger: 'border-sb-danger-border bg-sb-danger-bg text-sb-danger',
@@ -29,7 +29,7 @@ export function StatusPill({ status, label }: { status: string; label?: string }
     );
 }
 
-/* ---------- অ্যাভাটার (একমাত্র গোল জিনিস) ---------- */
+/* ---------- Avatar (the only round element) ---------- */
 export function Avatar({ name, src, className = 'h-8 w-8 text-[11px]' }: { name: string; src?: string | null; className?: string }) {
     // eslint-disable-next-line @next/next/no-img-element
     if (src) return <img src={src} alt={name} title={name} className={cn('shrink-0 rounded-full object-cover', className)} />;
@@ -40,7 +40,7 @@ export function Avatar({ name, src, className = 'h-8 w-8 text-[11px]' }: { name:
     );
 }
 
-/* ---------- স্কেলেটন লোডিং: ধীরে জ্বলা-নেভা ব্লক ---------- */
+/* ---------- Skeleton loading: gently pulsing blocks ---------- */
 export function Skeleton({ className, tone = 'dark' }: { className?: string; tone?: 'dark' | 'light' }) {
     return <div aria-hidden className={cn('animate-pulse rounded-none', tone === 'light' ? 'bg-sb-border' : 'bg-sb-border-soft', className)} />;
 }
@@ -49,7 +49,7 @@ export function SkeletonText({ className = 'h-3.5 w-28' }: { className?: string 
     return <Skeleton className={className} />;
 }
 
-/** টেবিল লোড হওয়ার সময় */
+/** While the table is loading */
 export function TableSkeleton({ rows = 5, cols = 5 }: { rows?: number; cols?: number }) {
     return (
         <div aria-busy="true" className="border border-sb-border bg-sb-card">
@@ -75,7 +75,7 @@ export function TableSkeleton({ rows = 5, cols = 5 }: { rows?: number; cols?: nu
     );
 }
 
-/** ড্যাশবোর্ড লোড হওয়ার সময় */
+/** While the dashboard is loading */
 export function DashboardSkeleton() {
     return (
         <div aria-busy="true" className="space-y-6">
@@ -97,7 +97,7 @@ export function DashboardSkeleton() {
     );
 }
 
-/* ---------- খালি অবস্থা ও এরর ---------- */
+/* ---------- Empty state and error ---------- */
 export function EmptyState({
     title,
     description,
@@ -143,7 +143,7 @@ export function FormError({ message }: { message: string | null }) {
     ) : null;
 }
 
-/* ---------- টোস্ট: ডেস্কটপে নিচে, মোবাইলে উপরে ---------- */
+/* ---------- Toast: bottom on desktop, top on mobile ---------- */
 export function ToastHost() {
     const [isMobile, setIsMobile] = useState(false);
 
@@ -182,7 +182,7 @@ export function toastError(message: string) {
     sonnerToast.error(message, { id: `error:${message}` });
 }
 
-/* ---------- পেজ বদলানোর লোডিং বার: একদম উপরে ২px কমলা দাগ ---------- */
+/* ---------- Page-change loading bar: a 2px orange strip at the very top ---------- */
 export function RouteProgress() {
     const pathname = usePathname();
     const [visible, setVisible] = useState(false);
@@ -200,7 +200,7 @@ export function RouteProgress() {
     );
 }
 
-/** কনটেন্ট আসার সময় নিচ থেকে হালকা উঠে আসা */
+/** Content gently rises from the bottom when it appears */
 export function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
     return (
         <div className={cn('animate-rise-in motion-reduce:animate-none', className)} style={{ animationDelay: `${delay}ms` }}>

@@ -1,4 +1,4 @@
-"""মেনু পারমিশনের রিকোয়েস্ট ও রেসপন্স (মডিউল ৩)।"""
+"""Menu permission requests and responses (module 3)."""
 
 from typing import Annotated
 
@@ -9,7 +9,7 @@ from app.schemas.user import Role
 
 
 class MenuNode(BaseModel):
-    """মেনু ট্রি: প্যারেন্ট ও তার সাব-মেনু।"""
+    """Menu tree: a parent and its submenus."""
 
     model_config = ConfigDict(from_attributes=True)
 

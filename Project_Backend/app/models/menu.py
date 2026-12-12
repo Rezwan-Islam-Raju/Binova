@@ -5,7 +5,7 @@ from app.models.base import Base, IdMixin, TimestampMixin, fk, tenant_fk
 
 
 class Menu(IdMixin, TimestampMixin, Base):
-    """পুরো সিস্টেমের মেনু (tenant_id নেই)।"""
+    """Menus of the entire system (no tenant_id)."""
 
     __tablename__ = "menus"
 
@@ -18,7 +18,7 @@ class Menu(IdMixin, TimestampMixin, Base):
 
 
 class UserMenu(IdMixin, TimestampMixin, Base):
-    """কোন ইউজার কোন মেনু দেখতে পারবে (users ↔ menus, many-to-many)।"""
+    """Which user can see which menus (users ↔ menus, many-to-many)."""
 
     __tablename__ = "user_menus"
     __table_args__ = (UniqueConstraint("user_id", "menu_id", name="uq_user_menus_user_menu"),)
@@ -32,7 +32,7 @@ class UserMenu(IdMixin, TimestampMixin, Base):
 
 
 class RoleDefaultMenu(IdMixin, TimestampMixin, Base):
-    """প্রতিটা রোলের ডিফল্ট মেনু (পুরো সিস্টেমের জন্য একটাই তালিকা)।"""
+    """Default menus for each role (a single list for the whole system)."""
 
     __tablename__ = "role_default_menus"
     __table_args__ = (

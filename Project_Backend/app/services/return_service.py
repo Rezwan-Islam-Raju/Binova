@@ -1,17 +1,17 @@
-"""সেল রিটার্ন ও ওয়েস্টেজের বিজনেস লজিক (মডিউল ১২)।
+"""Business logic for sales returns and wastage (Module 12).
 
-নিয়ম:
-- শুধু Completed / Returned ইনভয়েসে; একটা লাইনের মোট ফেরত বিক্রির পরিমাণের বেশি নয়
-- রিটার্ন ভ্যালু = কাস্টমার ওই পরিমাণের জন্য আসলে যা দিয়েছে:
-      line_total × (ফেরত ÷ বিক্রি) × (grand_total ÷ sub_total)
-  অর্থাৎ লাইন ডিসকাউন্ট, ইনভয়েস ডিসকাউন্ট আর VAT আনুপাতিক হারে।
-  পুরো ইনভয়েস ফেরত হলে মোট রিটার্ন ঠিক Grand Total-এর সমান (রাউন্ডিংয়ের পয়সা শেষ লাইনে মেলানো)
-- প্রতিটা আইটেম Restock অথবা Wastage:
-    Restock → বিক্রির সময় যে FIFO লেয়ার থেকে গিয়েছিল, সেখানেই ফেরত
-    Wastage → স্টকে ফেরত নয়; লস = বরাদ্দের unit_cost × পরিমাণ (আসল ক্রয়মূল্য)
-- টাকা: আগে Due থেকে বাদ, বাড়তি থাকলে Refund (তখন refund_method লাগবে)
-- সব লাইন পুরো ফেরত হলে ইনভয়েস "returned"
-- এক ট্রানজেকশনে: কিছু ব্যর্থ হলে কিছুই বদলায় না
+Rules:
+- Only on Completed / Returned invoices; the total returned per line can't exceed the sold quantity
+- Return value = what the customer actually paid for that quantity:
+      line_total × (returned ÷ sold) × (grand_total ÷ sub_total)
+  i.e. line discount, invoice discount and VAT proportionally.
+  A full-invoice return makes the total return exactly equal to Grand Total (rounding pennies reconciled on the last line)
+- Each item is either Restock or Wastage:
+    Restock → returned to the same FIFO layer it was sold from
+    Wastage → not back to stock; loss = allocation unit_cost × quantity (actual purchase cost)
+- Money: deducted from Due first; any excess becomes a Refund (then refund_method is required)
+- When all lines are fully returned, the invoice becomes "returned"
+- Single transaction: if anything fails, nothing changes
 """
 
 from dataclasses import dataclass
@@ -43,11 +43,11 @@ RETURN_PREFIX = "RET-"
 RETURNABLE_STATUSES = ("completed", "returned")
 
 
-# ---------- হিসাব ----------
+# ---------- Calculations ----------
 
 
 def _unit_value(invoice: SalesInvoice, item: SalesInvoiceItem) -> Decimal:
-    """এক ইউনিটের ফেরত মূল্য (রাউন্ড ছাড়া)।"""
+    """Return value per unit (unrounded)."""
     if invoice.sub_total <= 0 or item.quantity <= 0:
         return Decimal("0")
     return (item.line_total / item.quantity) * (invoice.grand_total / invoice.sub_total)
@@ -72,7 +72,7 @@ def _items(db: Session, invoice_id: int, *, lock: bool = False) -> list[SalesInv
     return list(db.scalars(stmt))
 
 
-# ---------- ফেরতযোগ্য আইটেম ----------
+# ---------- Returnable items ----------
 
 
 def returnable_items(db: Session, tenant_id: int, invoice_id: int) -> tuple[SalesInvoice, list[tuple[SalesInvoiceItem, Product, Decimal]]]:
@@ -83,7 +83,7 @@ def returnable_items(db: Session, tenant_id: int, invoice_id: int) -> tuple[Sale
     return invoice, rows
 
 
-# ---------- রিটার্ন তৈরি ----------
+# ---------- Creating a return ----------
 
 
 def _check_lines(items: dict[int, SalesInvoiceItem], lines: list[Any]) -> None:
@@ -103,7 +103,7 @@ def _check_lines(items: dict[int, SalesInvoiceItem], lines: list[Any]) -> None:
 
 @dataclass(frozen=True)
 class MoneySplit:
-    values: list[Decimal]  # প্রতিটা লাইনের ফেরত মূল্য, lines-এর ক্রমে
+    values: list[Decimal]  # return value per line, in the order of lines
     total: Decimal
     due_adjusted: Decimal
     refund: Decimal
@@ -111,12 +111,12 @@ class MoneySplit:
 
 
 def _split(invoice: SalesInvoice, items: dict[int, SalesInvoiceItem], lines: list[Any]) -> MoneySplit:
-    """রিটার্নের টাকা: লাইনভিত্তিক মূল্য, Due থেকে কত, Refund কত। preview ও create একই হিসাব ব্যবহার করে।"""
+    """Return money: per-line values, how much off Due, how much Refund. preview and create use the same calculation."""
     values = [money(_unit_value(invoice, items[line.invoice_item_id]) * line.quantity) for line in lines]
     taking = {line.invoice_item_id: line.quantity for line in lines}
     fully_returned = all(i.returned_quantity + taking.get(i.id, ZERO) >= i.quantity for i in items.values())
     if fully_returned and values:
-        # রাউন্ডিংয়ের পয়সা মেলানো: পুরো ফেরতে মোট রিটার্ন = Grand Total
+        # Reconcile rounding pennies: for a full return, total return = Grand Total
         values[-1] += invoice.grand_total - (invoice.return_amount + sum(values, ZERO))
     total = sum(values, ZERO)
     due_adjusted = min(total, max(invoice.due_amount, ZERO))
@@ -124,7 +124,7 @@ def _split(invoice: SalesInvoice, items: dict[int, SalesInvoiceItem], lines: lis
 
 
 def preview(db: Session, tenant_id: int, data: Any) -> MoneySplit:
-    """কিছু না বদলে রিটার্নের টাকার হিসাব (রিটার্নের সারাংশ স্ক্রিনের জন্য)।"""
+    """Return calculation without changing anything (for the return summary screen)."""
     invoice = _lock_invoice(db, tenant_id, data.invoice_id, lock=False)
     items = {item.id: item for item in _items(db, invoice.id)}
     _check_lines(items, data.items)
@@ -132,7 +132,7 @@ def preview(db: Session, tenant_id: int, data: Any) -> MoneySplit:
 
 
 def _take_allocations(db: Session, tenant_id: int, item: SalesInvoiceItem, quantity: Decimal, restock: bool) -> Decimal:
-    """বিক্রির বরাদ্দ থেকে ফেরতের পরিমাণ নেওয়া (সবশেষ বরাদ্দ আগে); ফেরত দেওয়া পরিমাণের আসল ক্রয়মূল্য ফেরত দেয়।"""
+    """Take returned quantity from the sale's allocations (latest allocation first); returns the actual purchase cost of the returned quantity."""
     allocations = list(
         db.scalars(
             select(InvoiceItemStockAllocation)
@@ -154,7 +154,7 @@ def _take_allocations(db: Session, tenant_id: int, item: SalesInvoiceItem, quant
         left -= take
         if restock:
             stock_service.restore_to_layer(db, tenant_id, allocation.stock_layer_id, take)
-    if left > 0:  # ডেটা ঠিক থাকলে কখনও হবে না
+    if left > 0:  # should never happen if data is correct
         raise AppError(409, "allocation_mismatch", "Stock records for this line don't match the sale.")
     return cost
 
@@ -227,7 +227,7 @@ def create_return(db: Session, user_id: int, tenant_id: int, data: Any) -> Sales
     return sales_return
 
 
-# ---------- পড়া ----------
+# ---------- Reads ----------
 
 
 @dataclass(frozen=True)

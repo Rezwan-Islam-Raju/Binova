@@ -1,16 +1,16 @@
-"""অথেন্টিকেশনের রিকোয়েস্ট ও রেসপন্স।"""
+"""Authentication requests and responses."""
 
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
-# bcrypt সর্বোচ্চ ৭২ বাইট পড়ে
+# bcrypt reads at most 72 bytes
 Password = Annotated[str, Field(min_length=8, max_length=72)]
 Email = Annotated[EmailStr, Field(max_length=150)]
 
 
-# ---------- রিকোয়েস্ট ----------
+# ---------- Requests ----------
 
 
 class RegisterRequest(BaseModel):
@@ -30,7 +30,7 @@ class ForgotPasswordRequest(BaseModel):
 
 class VerifyOtpRequest(BaseModel):
     email: Email
-    otp: Annotated[str, Field(pattern=r"^\d{4}$", description="৪ ডিজিটের কোড")]
+    otp: Annotated[str, Field(pattern=r"^\d{4}$", description="4-digit code")]
 
 
 class ResetPasswordRequest(BaseModel):
@@ -38,7 +38,7 @@ class ResetPasswordRequest(BaseModel):
     new_password: Password
 
 
-# ---------- রেসপন্স ----------
+# ---------- Responses ----------
 
 
 class UserBrief(BaseModel):

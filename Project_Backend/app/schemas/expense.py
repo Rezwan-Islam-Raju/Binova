@@ -1,4 +1,4 @@
-"""এক্সপেন্স ক্যাটাগরি ও খরচ (মডিউল ১৩)।"""
+"""Expense categories and expenses (module 13)."""
 
 from datetime import date, datetime
 from decimal import Decimal
@@ -12,7 +12,7 @@ Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, ma
 Note = Annotated[str | None, StringConstraints(strip_whitespace=True, max_length=2000)]
 
 
-# ---------- ক্যাটাগরি ----------
+# ---------- Categories ----------
 
 
 class ExpenseCategoryCreate(BaseModel):
@@ -38,14 +38,14 @@ class ExpenseCategoryReorder(BaseModel):
     ids: Annotated[list[int], Field(min_length=1, max_length=1000)]
 
 
-# ---------- খরচ ----------
+# ---------- Expenses ----------
 
 
 class ExpenseCreate(BaseModel):
     expense_category_id: int
     title: Title
     amount: Amount
-    expense_date: date | None = Field(default=None, description="না দিলে আজ")
+    expense_date: date | None = Field(default=None, description="Defaults to today")
     note: Note = None
 
 
@@ -75,5 +75,5 @@ class ExpenseResponse(BaseModel):
 
 class ExpensePage(BaseModel):
     items: list[ExpenseResponse]
-    total_amount: Decimal = Field(description="ফিল্টারের সব খরচের যোগফল (শুধু এই পেজের নয়)")
+    total_amount: Decimal = Field(description="Sum of all filtered expenses (not just this page)")
     meta: dict[str, int]

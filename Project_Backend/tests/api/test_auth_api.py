@@ -1,4 +1,4 @@
-"""মডিউল ১ — অথেন্টিকেশন: রেজিস্ট্রেশন, লগইন, me, logout, পাসওয়ার্ড রিসেট (OTP)।"""
+"""Module 1 — Authentication: registration, login, me, logout, password reset (OTP)."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from tests.helpers import (
 )
 
 
-# ---------- রেজিস্ট্রেশন ----------
+# ---------- Registration ----------
 
 
 def test_register_creates_business_admin_and_default_menus(client, db) -> None:
@@ -28,7 +28,7 @@ def test_register_creates_business_admin_and_default_menus(client, db) -> None:
     assert body["expires_in"] > 0
     assert body["access_token"]
 
-    # Admin-এর ডিফল্ট মেনু (১৫টা) কপি হয়েছে
+    # The admin's default menus (15) have been copied
     me = client.get("/api/v1/auth/me", headers=auth_headers(body["access_token"]))
     assert me.status_code == 200
     assert len(me.json()["menus"]) == 15
@@ -57,7 +57,7 @@ def test_register_validates_input(client) -> None:
     assert {"name", "email", "password"} <= fields
 
 
-# ---------- লগইন ----------
+# ---------- Login ----------
 
 
 def test_login_with_correct_and_wrong_password(client) -> None:
@@ -80,7 +80,7 @@ def test_inactive_user_cannot_login(client, db) -> None:
     email = unique_email()
     register(client, email=email)
 
-    # Admin নিজেকে inactive করুন (users API-ই এই কাজটা করে, এখানে সরাসরি)
+    # Make the admin inactive (the users API normally does this; here we do it directly)
     from sqlalchemy import text
 
     db.execute(text("UPDATE users SET status = 'inactive' WHERE email = :email"), {"email": email})
@@ -91,7 +91,7 @@ def test_inactive_user_cannot_login(client, db) -> None:
     assert error_code(response) == "user_inactive"
 
 
-# ---------- me / লগইন ছাড়া অ্যাক্সেস ----------
+# ---------- me / access without login ----------
 
 
 def test_me_requires_token(client) -> None:
@@ -111,7 +111,7 @@ def test_me_returns_user_and_menu_tree(client, db) -> None:
     assert payload["user"]["tenant_id"] == body["user"]["tenant_id"]
 
 
-# ---------- লগআউট (token blacklist) ----------
+# ---------- Logout (token blacklist) ----------
 
 
 def test_logout_blacklists_only_current_token(client) -> None:
@@ -126,16 +126,16 @@ def test_logout_blacklists_only_current_token(client) -> None:
     assert reuse.status_code == 401
     assert error_code(reuse) == "token_revoked"
 
-    # লগআউটের পরে নতুন লগইন ঠিকঠাক কাজ করে
+    # A fresh login works fine after logout
     fresh = login(client, email)
     assert client.get("/api/v1/auth/me", headers=auth_headers(fresh["access_token"])).status_code == 200
 
 
-# ---------- পাসওয়ার্ড রিসেট (OTP) ----------
+# ---------- Password reset (OTP) ----------
 
 
 def _read_latest_otp(caplog, email: str) -> str:
-    """dev-mode: SMTP নেই, তাই `send_otp_email` লগে OTP লিখে (app/utils/email.py)।"""
+    """Dev mode: no SMTP, so `send_otp_email` writes the OTP to the log (app/utils/email.py)."""
     records = [r.getMessage() for r in caplog.records if "verification code is" in r.getMessage()]
     for message in reversed(records):
         if email in message:
@@ -166,12 +166,12 @@ def test_full_password_reset_flow(client, caplog) -> None:
     reset = client.post("/api/v1/auth/reset-password", json={"reset_token": reset_token, "new_password": new_password})
     assert reset.status_code == 200
 
-    # নতুন পাসওয়ার্ডে লগইন হয়, পুরোটায় না
+    # Login works with the new password, not the old one
     assert login(client, email, new_password)["user"]["email"] == email
     old = client.post("/api/v1/auth/login", json={"email": email, "password": DEFAULT_PASSWORD})
     assert old.status_code == 401
 
-    # reset টোকেন একবারই চলে
+    # The reset token works only once
     second_use = client.post(
         "/api/v1/auth/reset-password",
         json={"reset_token": reset_token, "new_password": "AnotherPass!77"},
@@ -189,12 +189,12 @@ def test_forgot_password_does_not_reveal_accounts(client) -> None:
 
 
 def email_of_last_registration(client) -> str:
-    """helper: নতুন অ্যাকাউন্ট তৈরি করে তার ইমেইল ফেরত।"""
+    """Helper: create a new account and return its email."""
     email = unique_email()
     register(client, email=email)
     return email
 
-# ---------- OTP নিয়ম: ভুল চেষ্টার সীমা, মেয়াদ, পুরনো কোড বাতিল ----------
+# ---------- OTP rules: wrong-attempt limit, expiry, old code invalidated ----------
 
 
 def test_verify_otp_blocks_after_max_attempts(client, caplog) -> None:
@@ -208,7 +208,7 @@ def test_verify_otp_blocks_after_max_attempts(client, caplog) -> None:
         otp = _read_latest_otp(caplog, email)
     wrong_code = "0000" if otp != "0000" else "1111"
 
-    # ৫ বার ভুল (OTP_MAX_ATTEMPTS) → শেষ চেষ্টায় 429
+    # 5 wrong attempts (OTP_MAX_ATTEMPTS) → the last attempt returns 429
     statuses = [
         client.post("/api/v1/auth/verify-otp", json={"email": email, "otp": wrong_code}).status_code
         for _ in range(settings.OTP_MAX_ATTEMPTS)
@@ -216,7 +216,7 @@ def test_verify_otp_blocks_after_max_attempts(client, caplog) -> None:
     assert statuses[:-1] == [400] * (settings.OTP_MAX_ATTEMPTS - 1)
     assert statuses[-1] == 429
 
-    # সীমা ছাড়ানোর পরে সঠিক কোডও আর নেওয়া হয় না
+    # After the limit is exceeded, even the correct code is rejected
     blocked = client.post("/api/v1/auth/verify-otp", json={"email": email, "otp": otp})
     assert blocked.status_code == 429
     assert error_code(blocked) == "otp_too_many_attempts"

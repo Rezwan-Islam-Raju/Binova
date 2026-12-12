@@ -1,4 +1,4 @@
-"""রিপোর্ট (মডিউল ১৫): সব রিপোর্ট একই আকারে।"""
+"""Reports (module 15): all reports come in the same shape."""
 
 from typing import Any
 

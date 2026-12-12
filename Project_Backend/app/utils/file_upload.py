@@ -1,7 +1,7 @@
-"""ইমেজ আপলোড: সেভ, টাইপ ও সাইজ যাচাই, পুরনো ফাইল মুছে ফেলা।
+"""Image uploads: save, type & size validation, deleting old files.
 
-ফাইলের টাইপ যাচাই হয় ফাইলের প্রথম কয়েকটা বাইট দেখে (নাম বা Content-Type-এ ভরসা নয়)।
-সেভ হওয়া ফাইল `/uploads/...` URL-এ দেখা যায় (main.py-তে StaticFiles)।
+The file type is detected from the first few bytes of the file (not from the name or Content-Type).
+Saved files are served at `/uploads/...` URLs (StaticFiles in main.py).
 """
 
 import uuid
@@ -30,7 +30,7 @@ def _upload_root() -> Path:
 
 
 def save_image(upload: UploadFile, folder: str) -> str:
-    """ইমেজ সেভ করে public URL ফেরত দেয়, যেমন `/uploads/categories/12/ab12….png`।"""
+    """Save an image and return its public URL, e.g. `/uploads/categories/12/ab12….png`."""
     max_bytes = settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024
     data = upload.file.read(max_bytes + 1)
     if not data:
@@ -50,7 +50,7 @@ def save_image(upload: UploadFile, folder: str) -> str:
 
 
 def delete_upload(url: str | None) -> None:
-    """আগের ফাইল মুছে ফেলা; না থাকলে বা uploads-এর বাইরের পথ হলে কিছু করে না।"""
+    """Delete a previous file; does nothing if it is missing or outside uploads/."""
     if not url or not url.startswith(PUBLIC_PREFIX):
         return
     root = _upload_root()

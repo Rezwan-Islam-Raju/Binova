@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 
 type Options = { busy?: boolean; lockScroll?: boolean };
 
-/** মোডাল খোলা থাকলে: Esc চাপলে বন্ধ (কাজ চলাকালীন না), আর পেছনের পেজ স্ক্রল বন্ধ */
+/** While a modal is open: closes on Esc (unless busy) and locks background scroll */
 export function useModalA11y(open: boolean, onClose: () => void, { busy = false, lockScroll = true }: Options = {}) {
     useEffect(() => {
         if (!open) return;

@@ -4,7 +4,7 @@ import { useRef, useState, type InputHTMLAttributes, type KeyboardEvent, type Re
 import { cn } from '@/lib/utils';
 import { authFieldClass, fieldErrorClass, fieldHintClass, fieldLabelClass, inlineLinkClass } from './styles';
 
-/* ---------- লেবেল + ইনপুট + হিন্ট/এরর ---------- */
+/* ---------- Label + input + hint/error ---------- */
 export function FormField({
     id,
     label,
@@ -17,7 +17,7 @@ export function FormField({
     label: string;
     error?: string | null;
     hint?: ReactNode;
-    /** লেবেলের ডান পাশে ছোট লিংক, যেমন "Forgot password?" */
+    /** Small link on the right of the label, e.g. "Forgot password?" */
     action?: ReactNode;
     children: ReactNode;
 }) {
@@ -47,7 +47,7 @@ export function FormField({
     );
 }
 
-/* ---------- পাসওয়ার্ড: ডান পাশে Show / Hide ---------- */
+/* ---------- Password: Show / Hide on the right ---------- */
 export function PasswordInput({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
     const [show, setShow] = useState(false);
     return (
@@ -72,7 +72,7 @@ export function PasswordInput({ className, ...props }: InputHTMLAttributes<HTMLI
     );
 }
 
-/* ---------- চেকবক্স ---------- */
+/* ---------- Checkbox ---------- */
 export function CheckboxField({
     checked,
     onChange,
@@ -100,7 +100,7 @@ export function CheckboxField({
     );
 }
 
-/* ---------- রেডিও কার্ড (Role, Invoice Type ইত্যাদি) ---------- */
+/* ---------- Radio cards (Role, Invoice Type, etc.) ---------- */
 export function ChoiceGroup({
     legend,
     name,
@@ -134,7 +134,7 @@ export function ChoiceGroup({
     );
 }
 
-/* ---------- OTP: Binova-তে ৪ ডিজিট ---------- */
+/* ---------- OTP: 4 digits in Binova ---------- */
 export function OtpCodeInput({
     digits,
     onChange,

@@ -1,4 +1,4 @@
-"""সেল রিটার্ন ও ওয়েস্টেজ (মডিউল ১২)।"""
+"""Sales return and wastage (module 12)."""
 
 from datetime import date, datetime
 from decimal import Decimal
@@ -13,14 +13,14 @@ Qty = Annotated[Decimal, Field(gt=0, max_digits=12, decimal_places=3)]
 class ReturnItemIn(BaseModel):
     invoice_item_id: int
     quantity: Qty
-    return_type: ReturnType = Field(description="restock = আবার স্টকে, wastage = নষ্ট (ক্রয়মূল্যের সমান লস)")
+    return_type: ReturnType = Field(description="restock = back into stock, wastage = scrapped (loss equal to purchase cost)")
 
 
 class ReturnCreate(BaseModel):
     invoice_id: int
     items: Annotated[list[ReturnItemIn], Field(min_length=1, max_length=200)]
-    return_date: date | None = Field(default=None, description="না দিলে আজ")
-    refund_method_id: int | None = Field(default=None, description="রিটার্নের টাকা Due-এর বেশি হলে বাধ্যতামূলক")
+    return_date: date | None = Field(default=None, description="Defaults to today")
+    refund_method_id: int | None = Field(default=None, description="Required if the return refund exceeds the Due")
     note: Annotated[str | None, StringConstraints(strip_whitespace=True, max_length=1000)] = None
 
 
@@ -37,8 +37,8 @@ class ReturnPreviewLine(BaseModel):
 class ReturnPreview(BaseModel):
     lines: list[ReturnPreviewLine]
     return_value: Decimal
-    due_adjusted_amount: Decimal = Field(description="ইনভয়েসের Due থেকে কত কাটবে")
-    refund_amount: Decimal = Field(description="কাস্টমারকে কত ফেরত দিতে হবে (থাকলে refund_method লাগবে)")
+    due_adjusted_amount: Decimal = Field(description="Amount deducted from the invoice's Due")
+    refund_amount: Decimal = Field(description="Amount to refund the customer (refund_method required if non-zero)")
     invoice_fully_returned: bool
 
 
@@ -55,7 +55,7 @@ class ReturnableItem(BaseModel):
     sold_quantity: Decimal
     returned_quantity: Decimal
     returnable_quantity: Decimal
-    unit_return_value: Decimal = Field(description="এক ইউনিট ফেরতে কাস্টমার কত পাবে (ডিসকাউন্ট ও VAT সহ)")
+    unit_return_value: Decimal = Field(description="What the customer receives per returned unit (incl. discount and VAT)")
 
 
 class ReturnableItemsResponse(BaseModel):
@@ -123,5 +123,5 @@ class WastageItem(BaseModel):
 
 class WastagePage(BaseModel):
     items: list[WastageItem]
-    total_loss: Decimal = Field(description="ফিল্টারের সব ওয়েস্টেজের মোট লস (শুধু এই পেজের নয়)")
+    total_loss: Decimal = Field(description="Total loss across all filtered wastage (not just this page)")
     meta: dict[str, int]

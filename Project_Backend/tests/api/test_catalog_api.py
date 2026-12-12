@@ -1,4 +1,4 @@
-"""মডিউল ৫, ৬, ৭ — অ্যাট্রিবিউট, ক্যাটাগরি, প্রোডাক্ট।"""
+"""Modules 5, 6, 7 — Attributes, categories, products."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ def _shop(client, db) -> Shop:
     return Shop.new(client, seed=db)
 
 
-# ---------- অ্যাট্রিবিউট (colors / units / sizes / weights একই API) ----------
+# ---------- Attributes (colors / units / sizes / weights share the same API) ----------
 
 
 def test_attributes_crud_for_all_four_types(client, db) -> None:
@@ -45,7 +45,7 @@ def test_attribute_names_are_case_insensitively_unique(client, db) -> None:
     rename = shop.client.patch(f"/api/v1/attributes/colors/{blue['id']}", json={"name": "RED"}, headers=shop.headers)
     assert rename.status_code == 409
 
-    # একই নাম অন্য ধরনে হলে সমস্যা নেই
+    # The same name in a different type is fine
     assert shop.client.post("/api/v1/attributes/sizes", json={"name": "Red"}, headers=shop.headers).status_code == 201
 
 
@@ -67,7 +67,7 @@ def test_attribute_in_use_cannot_be_deleted_and_validates(client, db) -> None:
     assert blocked.status_code == 409
     assert error_code(blocked) == "attribute_in_use"
 
-    # প্রোডাক্ট থেকে সরিয়ে দিলে অ্যাট্রিবিউট ডিলিট হয়
+    # Once detached from the product, the attribute can be deleted
     detached = shop.client.patch(f"/api/v1/products/{product['id']}", json={"color_id": None}, headers=shop.headers)
     assert detached.status_code == 200
     assert detached.json()["color"] is None
@@ -87,7 +87,7 @@ def test_attribute_endpoints_validate_type_and_access(client, db) -> None:
     assert missing.status_code == 404
     assert error_code(missing) == "not_found"
 
-    # salesman: Attributes মেনু নেই
+    # salesman: no Attributes menu
     salesman = shop.new_user(role="salesman")
     headers = {"Authorization": f"Bearer {shop.token_for(salesman['email'])}"}
     denied = shop.client.get("/api/v1/attributes/colors", headers=headers)
@@ -95,7 +95,7 @@ def test_attribute_endpoints_validate_type_and_access(client, db) -> None:
     assert error_code(denied) == "menu_access_denied"
 
 
-# ---------- ক্যাটাগরি ----------
+# ---------- Categories ----------
 
 
 def test_categories_crud_and_unique_name(client, db) -> None:
@@ -128,7 +128,7 @@ def test_category_reorder_saves_full_order(client, db) -> None:
     assert [c["name"] for c in reordered.json()] == ["C", "A", "B"]
     assert [c["position"] for c in reordered.json()] == [1, 2, 3]
 
-    # সব id না দিলে বা দুইবার দিলে 422
+    # Missing an id or sending one twice → 422
     partial = shop.client.put("/api/v1/categories/reorder", json={"ids": [ids[0], ids[1]]}, headers=shop.headers)
     assert partial.status_code == 422
     assert error_code(partial) == "invalid_order"
@@ -174,7 +174,7 @@ def test_other_tenants_category_is_invisible(client, db) -> None:
     assert first.client.get("/api/v1/categories", headers=first.headers).json() == []
 
 
-# ---------- প্রোডাক্ট ----------
+# ---------- Products ----------
 
 
 def test_product_codes_are_generated_per_tenant(client, db) -> None:
@@ -187,7 +187,7 @@ def test_product_codes_are_generated_per_tenant(client, db) -> None:
     assert first["stock"] == "0"
     assert first["is_low_stock"] is True
 
-    # নতুন টেন্যান্ট আবার PRD-0001 থেকে শুরু করে
+    # A new tenant starts again from PRD-0001
     other = Shop.new(client)
     other_category = other.category()
     assert other.product(other_category["id"])["code"] == "PRD-0001"
@@ -297,13 +297,13 @@ def test_product_delete_rules_and_image(client, db) -> None:
     assert removed.json()["image_url"] is None
     assert shop.client.get(url).status_code == 404
 
-    # স্টক থাকলে ডিলিট নয়
+    # Cannot delete while there is stock
     shop.stock(product["id"], quantity="1")
     blocked = shop.client.delete(f"/api/v1/products/{product['id']}", headers=shop.headers)
     assert blocked.status_code == 409
     assert error_code(blocked) == "product_in_use"
 
-    # স্টক ছাড়া প্রোডাক্ট ডিলিট হয়
+    # A product without stock can be deleted
     empty = shop.product(category["id"], name="Empty")
     assert shop.client.delete(f"/api/v1/products/{empty['id']}", headers=shop.headers).status_code == 204
     assert shop.client.get(f"/api/v1/products/{empty['id']}", headers=shop.headers).status_code == 404
@@ -316,10 +316,10 @@ def test_list_products_is_open_to_sales_invoices_menu(client, db) -> None:
     salesman = shop.new_user(role="salesman")
     headers = {"Authorization": f"Bearer {shop.token_for(salesman['email'])}"}
 
-    # Sales invoices মেনু আছে, তাই ইনভয়েসে প্রোডাক্ট খোঁজা যায়
+    # The Sales invoices menu exists, so products can be looked up for an invoice
     assert shop.client.get("/api/v1/products", headers=headers).status_code == 200
     assert shop.client.get(f"/api/v1/categories", headers=headers).status_code == 403
-    # কিন্তু নতুন প্রোডাক্ট তৈরিতে Products মেনু লাগে
+    # But creating a new product requires the Products menu
     create = shop.client.post("/api/v1/products", json={"name": "X", "category_id": category["id"], "sales_price": "1"}, headers=headers)
     assert create.status_code == 403
     assert error_code(create) == "menu_access_denied"

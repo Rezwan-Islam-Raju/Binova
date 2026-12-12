@@ -14,7 +14,7 @@ class SalesReturn(IdMixin, TimestampMixin, Base):
     tenant_id: Mapped[int] = tenant_fk("sales_returns")
     return_no: Mapped[str] = mapped_column(String(30), nullable=False)
     invoice_id: Mapped[int] = fk("sales_invoices.id", "fk_sales_returns_invoice", ondelete="RESTRICT")
-    # ইনভয়েসের customer_id-এর সমান হবে (অ্যাপ লেভেল)
+    # Must equal the invoice's customer_id (app level)
     customer_id: Mapped[int] = fk("customers.id", "fk_sales_returns_customer")
     return_date: Mapped[date] = mapped_column(Date, nullable=False)
     return_value: Mapped[Decimal] = money()
@@ -46,7 +46,7 @@ class SalesReturnItem(IdMixin, TimestampMixin, Base):
     quantity: Mapped[Decimal] = mapped_column(QUANTITY, nullable=False)
     return_type: Mapped[str] = mapped_column(String(20), nullable=False)
     return_value: Mapped[Decimal] = money(default=False)
-    loss_amount: Mapped[Decimal] = money()  # Wastage হলে ক্রয়মূল্যের সমান; Restock হলে 0
+    loss_amount: Mapped[Decimal] = money()  # equals purchase cost for Wastage; 0 for Restock
 
     sales_return = relationship("SalesReturn", back_populates="items")
     invoice_item = relationship("SalesInvoiceItem")

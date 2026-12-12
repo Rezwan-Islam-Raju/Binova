@@ -1,4 +1,4 @@
-// Day 3 — গাইডলাইন ৩: সেলস ইনভয়েস (POS) — draft → edit → complete, walk-in_cash
+// Day 3 — Guideline 3: sales invoices (POS) — draft → edit → complete, walk-in_cash
 const { test, expect } = require("../lib/fixture");
 const app = require("../lib/app");
 const { feature } = require("../lib/data");
@@ -6,8 +6,8 @@ const { feature } = require("../lib/data");
 const admin = feature(1, "auth").shop;
 const invoicesData = feature(3, "invoices");
 
-// lib humanSelect শুধু option-এর value দিয়ে selectOption করে — {label}/{index}
-// দিলে কাজ করে না। তাই আগে option-এর valueAttr বের করে value হিসেবে দিই।
+// lib humanSelect only calls selectOption with the option's value — {label}/{index}
+// don't work. So first extract the option's value attribute and pass it as the value.
 async function selectOptionByText(select, text) {
   const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const option = select.locator("option", { hasText: new RegExp(`^${escaped}$`) }).first();
@@ -37,7 +37,7 @@ async function createInvoice(page, inv) {
   await app.go(page, "/invoices/new");
   await app.lookAround(page);
 
-  // Customer — Walk-in ডিফল্টে থাকে; নাম করা কাস্টমার বেছে নিই
+  // Customer — Walk-in stays by default; pick a named customer
   if (inv.customer !== "Walk-in") {
     const customerPicker = page.getByRole("combobox", { name: "Customer" });
     await pickOption(page, customerPicker, inv.customer);
@@ -46,7 +46,7 @@ async function createInvoice(page, inv) {
     await expect(page.getByText(/Selected: .*Walk/i)).toBeVisible({ timeout: 10_000 });
   }
 
-  // লাইনগুলো
+  // The lines
   for (const line of inv.lines) {
     await addProductLine(page, line.product, line.quantity);
   }
@@ -59,7 +59,7 @@ async function createInvoice(page, inv) {
     await app.fillField(page, page.getByRole("textbox", { name: "Note", exact: true }), inv.note);
   }
 
-  // Totals দেখা (guide ৬: জমা দেওয়ার আগে একবার দেখা)
+  // Look at the totals (guide 6: look once before submitting)
   await app.lookAround(page);
   await app.humanPause(800, 1500);
 }
@@ -71,7 +71,7 @@ async function saveDraft(page) {
 
 async function completeAndMaybePay(page, inv) {
   await app.press(page, "Save & complete");
-  // PaymentDialog খোলে — payFullAtSale থাকলে 기록, না হলে Close
+  // PaymentDialog opens — record if payFullAtSale, otherwise Close
   const payDialog = page.getByRole("dialog", { name: "Record payment" });
   await expect(payDialog).toBeVisible({ timeout: 30_000 });
   if (inv.payFullAtSale) {
@@ -93,30 +93,30 @@ test.describe("Day 3 · Sales invoices", () => {
   });
 
   for (const inv of invoicesData.invoices) {
-    if (inv.draft) continue; // draft flow নিচে আলাদা test-এ
+    if (inv.draft) continue; // draft flow is covered by a separate test below
     test(`ইনভয়েস: ${inv.customer} (${inv.key})`, async ({ page }) => {
       await app.ensureAdmin(page, admin);
-      // ওই কাস্টমারের invoice আগে থেকে থাকলে skip — day-5 activity-ও এই search pattern ব্যবহার করে
-      // (search = invoice_no বা customer name-এ ILIKE)
+      // Skip if this customer's invoice already exists — day-5 activity uses this same search pattern
+      // (search = ILIKE on invoice_no or customer name)
       await app.go(page, `/invoices?search=${encodeURIComponent(inv.customer)}`);
       await expect(
         page.locator("table").first().or(page.getByText("No invoices yet")),
       ).toBeVisible({ timeout: 15_000 });
       if (await page.locator("tbody tr").count()) {
-        // আগে তৈরি হয়ে গেছে — create না করে invoice detail-ে গিয়ে state verify করা
+        // Already created in an earlier run — go to the invoice detail and verify state instead of creating
         await app.humanClick(page.locator("tbody tr").first().getByRole("link").first());
         await expect(page).toHaveURL(/\/invoices\/\d+/, { timeout: 20_000 });
         await expect(page.getByText("Grand total", { exact: true }).first()).toBeVisible({ timeout: 20_000 });
-        // আংশিক রানে draft পড়ে গেলে শুধু "Mark complete" বাকি — button থাকলেই চাপি
+        // If a partial run left a draft, only "Mark complete" remains — press it if the button exists
         const markComplete = page.getByRole("button", { name: "Mark complete" });
         if (await markComplete.count()) {
           await app.humanClick(markComplete);
-          // mutation fail হলে button থেকে যায় — স্ব teşekkürে disclaimer না, 상태ই check
+          // If the mutation fails the button stays — check the state itself, not just a disclaimer
           await expect(markComplete).toHaveCount(0, { timeout: 20_000 });
         }
         await expect(page.getByText("Completed").first()).toBeVisible({ timeout: 20_000 });
-        // payFullAtSale invoice-এ আগের রানে payment record না হয়ে থাকলে due থেকে যায় —
-        // "Collect payment" button (due>0 হলেই render হয়) থাকলে dialog দিয়ে record করা
+        // For payFullAtSale invoices, if the payment wasn't recorded in an earlier run the due remains —
+        // if the "Collect payment" button exists (renders whenever due>0), record via the dialog
         if (inv.payFullAtSale) {
           const collectButton = page.getByRole("button", { name: "Collect payment" });
           if (await collectButton.count()) {
@@ -135,7 +135,7 @@ test.describe("Day 3 · Sales invoices", () => {
 
       await createInvoice(page, inv);
       await completeAndMaybePay(page, inv);
-      //.Completed স্ট্যাটাস pill দেখা যাচ্ছে
+      //.The Completed status pill is visible
       await expect(page.getByText("Completed").first()).toBeVisible({ timeout: 15_000 });
     });
   }
@@ -144,8 +144,8 @@ test.describe("Day 3 · Sales invoices", () => {
     await app.ensureAdmin(page, admin);
     const inv = invoicesData.invoices.find((i) => i.key === "inv-rina");
 
-    // আগের রানে invoice থেকে থাকলে সেটার detail-ে গিয়ে state অনুযায়ী বাকি কাজ
-    // (created নেই → full flow; draft আছে → edit+complete; completed → শুধু verify)
+    // If the invoice already exists from an earlier run, go to its detail and finish the remaining
+    // work according to state (not created → full flow; draft exists → edit+complete; completed → verify only)
     await app.go(page, `/invoices?search=${encodeURIComponent(inv.customer)}`);
     await expect(
       page.locator("table").first().or(page.getByText("No invoices yet")),
@@ -155,23 +155,23 @@ test.describe("Day 3 · Sales invoices", () => {
       await expect(page).toHaveURL(/\/invoices\/\d+/, { timeout: 20_000 });
       await expect(page.getByText("Grand total", { exact: true }).first()).toBeVisible({ timeout: 20_000 });
     } else {
-      // ১) draft হিসেবে save
+      // 1) Save as draft
       await createInvoice(page, inv);
       await app.press(page, "Save as draft");
       await expect(page).toHaveURL(/\/invoices\/\d+/, { timeout: 30_000 });
       await expect(page.getByText("Draft").first()).toBeVisible({ timeout: 15_000 });
     }
 
-    // ২) Edit draft → লাইন যোগ + নোট — invoice draft অবস্থায় থাকলেই "Edit draft" link render হয়
+    // 2) Edit draft → add a line + note — the "Edit draft" link only renders while the invoice is a draft
     const editLink = page.getByRole("link", { name: "Edit draft" });
     if (await editLink.count()) {
       await app.humanClick(editLink);
       await expect(page).toHaveURL(/\/edit/, { timeout: 20_000 });
-      // dev server-এ এই route cold compile হলে content অনেক দেরিতে আসে —
-      // Note field না দেখা পর্যন্ত অপেক্ষা না করলে humanType 20s-এ hang করে
+      // If this route cold-compiles on the dev server, content arrives much later —
+      // without waiting for the Note field, humanType hangs for 20s
       await expect(page.getByRole("textbox", { name: "Note", exact: true })).toBeVisible({ timeout: 60_000 });
       for (const line of inv.completeAfterEdit.addLines) {
-        // আংশিক রানে line আগে থেকেই add হয়ে থাকলে আবার add না করা (duplicate line এড়ানো)
+        // If the line was already added in a partial run, don't add it again (avoid duplicate lines)
         const alreadyAdded = await page
           .getByLabel(`Quantity for ${line.product}`, { exact: true })
           .count();
@@ -182,12 +182,12 @@ test.describe("Day 3 · Sales invoices", () => {
       await expect(page).toHaveURL(/\/invoices\/\d+$/, { timeout: 30_000 });
     }
 
-    // ৩) Mark complete → Completed (পেমেন্ট পরে — due থাকে) — draft থাকলেই button থাকে
+    // 3) Mark complete → Completed (payment later — due remains) — the button exists while it's a draft
     const markComplete = page.getByRole("button", { name: "Mark complete" });
     if (await markComplete.count()) {
       await app.humanClick(markComplete);
-      // mutation fail হলে button থেকে যায় — "Completed" text অন্য জায়গায়ও
-      // পাওয়া যেতে পারে, তাই আসল প্রমাণ: draft-only "Mark complete" button আর নেই
+      // If the mutation fails the button stays — "Completed" text can appear
+      // elsewhere too, so the real proof is: the draft-only "Mark complete" button is gone
       await expect(markComplete).toHaveCount(0, { timeout: 20_000 });
     }
     await expect(page.getByText("Completed").first()).toBeVisible({ timeout: 20_000 });

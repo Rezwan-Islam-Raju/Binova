@@ -1,10 +1,10 @@
-# ---------- রানটাইম ----------
+# ---------- Runtime ----------
 fastapi>=0.115,<1.0
 uvicorn[standard]>=0.34,<1.0
 SQLAlchemy[asyncio]>=2.0,<3.0
 alembic>=1.15,<2.0
 asyncpg>=0.30,<1.0
-# sync connection: Alembic / টেস্ট fixture / seed ডেটা
+# sync connection: Alembic / test fixtures / seed data
 psycopg[binary]>=3.2,<4.0
 pydantic-settings>=2.8,<3.0
 email-validator>=2.2,<3.0
@@ -15,7 +15,7 @@ openpyxl>=3.1,<4.0
 reportlab>=4.2,<5.0
 python-dotenv>=1.0,<2.0
 
-# ---------- টেস্ট অটোমেশন ----------
+# ---------- Test automation ----------
 pytest>=8.3,<9.0
 pytest-cov>=6.0,<7.0
 httpx>=0.28,<1.0

@@ -1,4 +1,4 @@
-// Day 1 — গাইডলাইন ৩: Admin থেকে ২ Manager + ২ Salesman, এডিট ও স্ট্যাটাস টগল
+// Day 1 — Guideline 3: 2 Managers + 2 Salesmen from Admin, edit & status toggle
 const { test, expect } = require("../lib/fixture");
 const app = require("../lib/app");
 const { feature } = require("../lib/data");
@@ -8,10 +8,10 @@ const users = feature(1, "users");
 const allStaff = [...users.managers, ...users.salesmen];
 
 async function addUser(page, u) {
-  // আগের রানে তৈরি হয়ে থাকলে skip (rerun-idempotent)
+  // Skip if already created in an earlier run (rerun-idempotent)
   if (await page.getByText(u.email).first().isVisible().catch(() => false)) return;
   const dialog = page.getByRole("dialog");
-  // humanClick মাঝে মাঝে registered হয় না — dialog না খুললে আরেকবার চesy
+  // humanClick sometimes doesn't register — retry if the dialog doesn't open
   for (let attempt = 0; attempt < 3; attempt++) {
     await app.press(page, "Add user");
     await dialog.waitFor({ state: "visible", timeout: 6_000 }).catch(() => {});
@@ -21,7 +21,7 @@ async function addUser(page, u) {
   await app.fillField(page, "#user-name", u.name, { replace: true });
   await app.fillField(page, "#user-email", u.email, { typos: false, replace: true });
   await app.fillField(page, "#user-password", u.password, { typos: false, replace: true });
-  // Role রেডিও
+  // Role radio
   await app.humanCheck(dialog.locator(`input[name="role"][value="${u.role}"]`));
   await app.press(page, "Create user");
   await expect(dialog).toBeHidden({ timeout: 20_000 });
@@ -42,7 +42,7 @@ test.describe("Day 1 · Users — টিম সদস্য যোগ", () => {
       await app.ensureAdmin(page, admin);
       await app.go(page, "/settings/users");
       await addUser(page, u);
-      // তালিকায় নামটা দেখা যাচ্ছে
+      // The name is visible in the list
       await expect(page.getByText(u.name).first()).toBeVisible({ timeout: 15_000 });
     });
   }
@@ -56,7 +56,7 @@ test.describe("Day 1 · Users — টিম সদস্য যোগ", () => {
     await app.humanClick(page.getByRole("menuitem", { name: "Edit user" }));
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
-    // নাম বদলে objectively same + save (role radio একই থাকে)
+    // Change the name back to the same value + save (role radio stays the same)
     await app.fillField(page, "#user-name", target.name, { replace: true });
     await app.press(page, "Save changes");
     await expect(dialog).toBeHidden({ timeout: 20_000 });
@@ -72,7 +72,7 @@ test.describe("Day 1 · Users — টিম সদস্য যোগ", () => {
     await app.humanClick(page.getByRole("menuitem", { name: "Set inactive" }));
     await app.humanPause(800, 1500);
     await expect(row.getByText("Inactive", { exact: true }).first()).toBeVisible({ timeout: 15_000 });
-    // আবার active
+    // Back to active
     await app.humanClick(row.getByRole("button", { name: /Actions for/ }));
     await app.humanClick(page.getByRole("menuitem", { name: "Set active" }));
     await app.humanPause(800, 1500);

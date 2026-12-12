@@ -1,4 +1,4 @@
-"""প্রোডাক্ট অ্যাট্রিবিউট (মডিউল ৫): colors, units, sizes, weights।"""
+"""Product attributes (module 5): colors, units, sizes, weights."""
 
 from datetime import datetime
 from typing import Annotated, Literal

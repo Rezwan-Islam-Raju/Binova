@@ -4,12 +4,12 @@ import { cn } from '@/lib/utils';
 import { SubmitButton } from './Button';
 import { cardClass, cardHeadingClass, cardSubClass, eyebrowClass, primaryButtonClass, secondaryButtonClass } from './styles';
 
-/* ---------- কার্ড ---------- */
+/* ---------- Card ---------- */
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
     return <section className={cn(cardClass, className)}>{children}</section>;
 }
 
-/** কার্ডের মাথা: শিরোনাম + ছোট বিবরণ, ডানে লিংক/বাটন; নিচে একটা দাগ */
+/** Card header: title + small description, link/button on the right; a rule underneath */
 export function SectionHeader({ title, sub, children }: { title: string; sub?: string; children?: ReactNode }) {
     return (
         <div className="flex flex-wrap items-center justify-between gap-x-4 border-b border-sb-border px-5 py-3">
@@ -22,7 +22,7 @@ export function SectionHeader({ title, sub, children }: { title: string; sub?: s
     );
 }
 
-/** সেটিংস পেজের অংশ */
+/** Section on a settings page */
 export function SettingsSection({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
     return (
         <section className="rounded-none border border-sb-border bg-sb-card p-4 sm:p-6">
@@ -33,7 +33,7 @@ export function SettingsSection({ title, subtitle, children }: { title: string; 
     );
 }
 
-/* ---------- KPI কার্ড: ছোট লেবেল, বড় সংখ্যা, নিচে হিন্ট ---------- */
+/* ---------- KPI card: small label, big number, hint below ---------- */
 export function KpiCard({
     label,
     value,
@@ -61,7 +61,7 @@ export function KpiCard({
     );
 }
 
-/* ---------- ট্যাব: নিচে ২px কমলা দাগ, পাশে সংখ্যা ---------- */
+/* ---------- Tabs: 2px orange line underneath, count beside ---------- */
 export function Tabs<T extends string>({
     tabs,
     value,
@@ -92,7 +92,7 @@ export function Tabs<T extends string>({
     );
 }
 
-/* ---------- সেগমেন্টেড কন্ট্রোল: Today / This week / This month ---------- */
+/* ---------- Segmented control: Today / This week / This month ---------- */
 export function SegmentedControl<T extends string>({
     options,
     value,
@@ -121,11 +121,11 @@ export function SegmentedControl<T extends string>({
     );
 }
 
-/* ---------- টেবিল ---------- */
+/* ---------- Table ---------- */
 export type Column<Row> = {
     key: string;
     header: string;
-    /** ডানে সারিবদ্ধ (টাকা, সংখ্যা) */
+    /** Right-aligned (money, numbers) */
     align?: 'left' | 'right';
     className?: string;
     render: (row: Row) => ReactNode;
@@ -188,7 +188,7 @@ export function DataTable<Row>({
     );
 }
 
-/* ---------- পেজিনেশন ---------- */
+/* ---------- Pagination ---------- */
 export function Pagination({
     page,
     perPage,
@@ -227,7 +227,7 @@ export function Pagination({
     );
 }
 
-/* ---------- লিস্ট রো (ছোট তালিকা: রিসেন্ট ইনভয়েস, ডিউ কাস্টমার) ---------- */
+/* ---------- List row (small lists: recent invoices, due customers) ---------- */
 export function ListRow({ title, meta, end }: { title: ReactNode; meta?: ReactNode; end?: ReactNode }) {
     return (
         <li className="flex items-center gap-3 px-5 py-3">
@@ -240,7 +240,7 @@ export function ListRow({ title, meta, end }: { title: ReactNode; meta?: ReactNo
     );
 }
 
-/* ---------- মিটার বার (স্টক লেভেল, অগ্রগতি) ---------- */
+/* ---------- Meter bar (stock level, progress) ---------- */
 export function MeterBar({ value, max, tone = 'brand' }: { value: number; max: number; tone?: 'brand' | 'danger' | 'success' }) {
     const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0;
     return (
@@ -253,7 +253,7 @@ export function MeterBar({ value, max, tone = 'brand' }: { value: number; max: n
     );
 }
 
-/* ---------- ছোট বার চার্ট: শেষ বারটা গাঢ় কমলা ---------- */
+/* ---------- Mini bar chart: the last bar is deep orange ---------- */
 export function MiniBarChart({ points }: { points: { label: string; value: number }[] }) {
     const max = Math.max(1, ...points.map((p) => p.value));
     return (
@@ -279,7 +279,7 @@ export function MiniBarChart({ points }: { points: { label: string; value: numbe
     );
 }
 
-/* ---------- সেভ বার: ফর্মের নিচে আটকে থাকে ---------- */
+/* ---------- Save bar: sticks to the bottom of the form ---------- */
 export function SaveBar({
     dirty,
     saving,

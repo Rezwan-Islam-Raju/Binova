@@ -15,7 +15,7 @@ class User(IdMixin, TimestampMixin, Base):
 
     tenant_id: Mapped[int] = tenant_fk("users")
     name: Mapped[str] = mapped_column(String(100), nullable=False)
-    email: Mapped[str] = mapped_column(String(150), nullable=False)  # পরিবর্তন করা যাবে না (অ্যাপ লেভেল)
+    email: Mapped[str] = mapped_column(String(150), nullable=False)  # can't be changed (app level)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     role: Mapped[str] = mapped_column(String(20), nullable=False, server_default="admin")
     status: Mapped[str] = status_column()
@@ -25,7 +25,7 @@ class User(IdMixin, TimestampMixin, Base):
     menu_links = relationship("UserMenu", back_populates="user", cascade="all, delete-orphan", passive_deletes=True)
 
 
-# কেস-ইনসেনসিটিভ ইউনিক ইমেইল (লগইন লুকআপ)
+# Case-insensitive unique email (login lookup)
 Index("uq_users_email", func.lower(User.email), unique=True)
 Index("ix_users_tenant", User.tenant_id)
 

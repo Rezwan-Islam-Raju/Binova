@@ -1,8 +1,8 @@
-"""মডিউল ১৩ — এক্সপেন্স ক্যাটাগরি ও খরচ।
+"""Module 13 — Expense categories and expenses.
 
-নিয়ম (স্প্রিন্ট ১২):
-- ক্যাটাগরি: নাম ইউনিক, Active / Inactive, reorder; খরচ থাকলে ডিলিট 409
-- খরচ: Inactive ক্যাটাগরিতে নতুন খরচ বাতিল, তারিখ ও ক্যাটাগরি ফিল্টার, যোগফল (total_amount) সঠিক
+Rules (sprint 12):
+- Categories: unique name, Active / Inactive, reorder; delete returns 409 when expenses exist
+- Expenses: new expense on an Inactive category is rejected, date & category filters, correct sum (total_amount)
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ def _shop(client, db) -> Shop:
     return Shop.new(client, seed=db)
 
 
-# ---------- ক্যাটাগরি ----------
+# ---------- Categories ----------
 
 
 def test_expense_category_crud_and_unique_name(client, db) -> None:
@@ -88,7 +88,7 @@ def test_category_with_expenses_cannot_be_deleted(client, db) -> None:
     assert error_code(blocked) == "category_has_expenses"
 
 
-# ---------- খরচ ----------
+# ---------- Expenses ----------
 
 
 def test_expense_create_read_update_delete(client, db) -> None:
@@ -191,7 +191,7 @@ def test_expense_defaults_to_today(client, db) -> None:
     shop = _shop(client, db)
     category = shop.expense_category("Rent")
     created = shop.expense(category["id"], amount="10.00")
-    assert created["expense_date"]  # আজ (Asia/Dhaka) থেকে বসানো
+    assert created["expense_date"]  # defaults to today (Asia/Dhaka)
 
 
 def test_other_tenants_expenses_are_invisible(client, db) -> None:

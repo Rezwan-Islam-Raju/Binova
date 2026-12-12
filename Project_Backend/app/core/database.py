@@ -1,4 +1,4 @@
-"""অ্যাসিঙ্ক SQLAlchemy engine ও session."""
+"""Async SQLAlchemy engine and session."""
 
 import os
 
@@ -8,12 +8,12 @@ from app.core.config import settings
 
 connect_args: dict = {}
 if os.getenv("TEST_SCHEMA"):
-    # টেস্ট: একই ডেটাবেসে আলাদা schema-তে (search_path)। asyncpg শুধু dict নেয়।
+    # Tests: use a separate schema in the same database (search_path). asyncpg only accepts a dict.
     connect_args["server_settings"] = {"search_path": os.environ["TEST_SCHEMA"]}
 
 engine = create_async_engine(
     settings.DATABASE_URL,
-    pool_pre_ping=True,  # বন্ধ হয়ে যাওয়া কানেকশন ব্যবহারের আগে ধরে ফেলে
+    pool_pre_ping=True,  # discard dead connections before reuse
     connect_args=connect_args,
 )
 

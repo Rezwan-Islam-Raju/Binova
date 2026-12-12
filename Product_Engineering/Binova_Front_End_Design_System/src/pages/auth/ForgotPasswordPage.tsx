@@ -30,7 +30,7 @@ const STEPS: { key: Step; label: string }[] = [
     { key: 'password', label: 'New password' },
 ];
 
-/** ধাপ দেখানোর ছোট সূচক: সক্রিয় ধাপের নিচে কমলা দাগ */
+/** Small progress indicator: orange bar under the active step */
 function StepIndicator({ step }: { step: Step }) {
     const current = STEPS.findIndex((s) => s.key === step);
     return (

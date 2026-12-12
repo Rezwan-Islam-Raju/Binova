@@ -6,9 +6,9 @@ import { ThemeToggle } from './ThemeToggle';
 export type AuthBrandCopy = { eyebrow: string; headline: string; lede: string };
 
 /**
- * লগইন / রেজিস্ট্রেশন / পাসওয়ার্ড রিসেটের শেল।
- * বড় স্ক্রিনে দুই কলাম: বাঁয়ে গাঢ় ব্র্যান্ড প্যানেল (কালো থেকে কমলার দিকে গ্রেডিয়েন্ট),
- * ডানে ফর্ম (উপরে হালকা কমলা আভা)। মোবাইলে শুধু ফর্ম, উপরে লোগো।
+ * Shell for login / registration / password reset.
+ * On large screens two columns: a dark brand panel on the left (gradient from black to orange),
+ * the form on the right (with a faint orange glow at the top). On mobile only the form, with the logo on top.
  */
 export function AuthShell({ brand, title, subtitle, children }: { brand: AuthBrandCopy; title: string; subtitle: ReactNode; children: ReactNode }) {
     return (

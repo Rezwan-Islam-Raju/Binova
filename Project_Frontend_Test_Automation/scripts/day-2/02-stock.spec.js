@@ -1,4 +1,4 @@
-// Day 2 — গাইডলাইন ৩: FIFO স্টক লেয়ার (Stock in) + layer edit/delete
+// Day 2 — Guideline 3: FIFO stock layers (Stock in) + layer edit/delete
 const { test, expect } = require("../lib/fixture");
 const app = require("../lib/app");
 const { feature } = require("../lib/data");
@@ -6,7 +6,7 @@ const { feature } = require("../lib/data");
 const admin = feature(1, "auth").shop;
 const data = feature(2, "stock");
 
-// SearchPicker (combobox)-এ 타이핑 후 옵션 클릭
+// Type into the SearchPicker (combobox), then click the option
 async function pickProduct(page, combobox, productName) {
   await app.humanClick(combobox);
   await app.humanType(combobox, productName, { typos: false });
@@ -26,30 +26,30 @@ async function addStockLayer(page, productName, entry) {
   await pickProduct(page, combo, productName);
   await app.fillField(page, "#stock-qty", entry.quantity, { typos: false });
   await app.fillField(page, "#stock-cost", entry.purchase_unit_cost, { typos: false });
-  // input[type=date]-এ keyboard.type নির্ভরযোগ্য নয় (segment-ভিত্তিক) —
-  // value সরাসরি set করতে হয়
+  // keyboard.type is unreliable on input[type=date] (segment-based) —
+  // the value must be set directly
   await page.locator("#stock-date").fill(app.resolveDate(entry.stock_date));
 
   await app.lookAround(page);
-  // submit-ও "Add stock" — page-level press হলে header বাটন catch করে;
-  // dialog-এর ভেতরেরটাই চাপতে হবে (submitDialog "already exists" alert-ও সহ্য করে)
+  // The submit is also "Add stock" — a page-level press would hit the header button;
+  // must press the one inside the dialog (submitDialog also tolerates the "already exists" alert)
   await app.submitDialog(page, dialog, "Add stock");
   await expect(dialog).toBeHidden({ timeout: 20_000 });
 }
 
-// /stock/layers-এ product ফিল্টার করে existing layer গোনা —
-// idempotency guard: rerun-এ duplicate layer তৈরি বন্ধ করতে।
-// layer না থাকলে EmptyState render হয় (table-ই থাকে না) → 0 ফেরত দেয়।
+// Count existing layers for a product by filtering on /stock/layers —
+// idempotency guard: prevents creating duplicate layers on rerun.
+// If there are no layers, EmptyState renders (no table at all) → returns 0.
 async function countProductLayers(page, productName) {
   await app.go(page, "/stock/layers");
   const filterCombo = page.getByRole("combobox", { name: "Filter by product" });
   await pickProduct(page, filterCombo, productName);
   await app.humanPause(1000, 1800);
-  // onSelect → useUrlState → router.push (async) — URL-এ product_id না আসা পর্যন্ত অপেক্ষা
+  // onSelect → useUrlState → router.push (async) — wait until product_id appears in the URL
   await page.waitForURL(/product_id=/, { timeout: 15_000 }).catch(() => {});
 
-  // ফিল্টার বাছাই URL-এ product_id লেখে — default per_page=20-এ
-  // pagination-এ strand না হয়, তাই per_page=100 দিয়ে সব layer এক পেজে আনা
+  // Picking a filter writes product_id into the URL — at the default per_page=20
+  // layers could strand across pages, so fetch all layers on one page with per_page=100
   const params = new URL(page.url()).searchParams;
   const productId = params.get("product_id");
   if (productId) {
@@ -59,7 +59,7 @@ async function countProductLayers(page, productName) {
     await app.go(page, `/stock/layers?${qs.toString()}`);
   }
 
-  // DataTable-এর caption "Stock layers" — সেটাই table-এর accessible name
+  // DataTable's caption "Stock layers" — that is the table's accessible name
   const table = page.getByRole("table", { name: "Stock layers" });
   const visible = await table
     .waitFor({ state: "visible", timeout: 15_000 })
@@ -77,12 +77,12 @@ test.describe("Day 2 · Stock — FIFO layers", () => {
   for (const group of data.layers) {
     test(`Stock in: ${group.product}`, async ({ page }) => {
       await app.ensureAdmin(page, admin);
-      // Idempotency: আগে থেকে থাকা layer গুলো entries-এর শুরুটা ধরে নিয়েছে
-      // (আগের run-এ #1, #2 chronologically add হয়েছিল) — শুধু missing গুলো add হয়।
-      // আগের buggy run-এ duplicate জমে existing >= entries.length হলে
-      // slice খালি → আর কিছু add হয় না (product থাকে, তাই verify-ও satisfied)।
-      // Note: Lux Soap-এর delete test প্রতি rে ১টা delete + ১টা replacement add
-      // করে → count সবসময় expected-এই থাকে, তাই এই test skip হলেও ঠিক আছে।
+      // Idempotency: existing layers already cover the start of entries
+      // (#1, #2 were added chronologically in earlier runs) — only missing ones get added.
+      // If duplicates piled up in an earlier buggy run and existing >= entries.length,
+      // the slice is empty → nothing more is added (the product still exists, so verify is satisfied too).
+      // Note: Lux Soap's delete test does 1 delete + 1 replacement add per run
+      // → the count always stays at expected, so this test skipping is fine.
       const existing = await countProductLayers(page, group.product);
       const missing = group.entries.slice(existing);
       for (const entry of missing) {
@@ -95,12 +95,12 @@ test.describe("Day 2 · Stock — FIFO layers", () => {
     await app.ensureAdmin(page, admin);
     const { product, entryIndex, quantity, purchase_unit_cost } = data.edits.layerEdit;
     await app.go(page, "/stock/layers");
-    // 제품 필터로 좁히기
+    // Narrow down by product filter
     const filterCombo = page.getByRole("combobox", { name: "Filter by product" });
     await pickProduct(page, filterCombo, product);
     await app.humanPause(1000, 1800);
 
-    // entryIndex번째 layer row (표는 stock_date 순)
+    // entryIndex-th layer row (table is ordered by stock_date)
     const editBtn = page.getByRole("button", { name: `Edit layer for ${product}` }).nth(entryIndex);
     await app.humanClick(editBtn);
     const dialog = page.getByRole("dialog");
@@ -123,13 +123,13 @@ test.describe("Day 2 · Stock — FIFO layers", () => {
     await app.humanClick(delBtn);
     const confirm = page.getByRole("dialog");
     await expect(confirm).toBeVisible();
-    // "Delete" substring "Delete layer for …" row বাটনকেও match করে —
-    // confirm-টা dialog-এর ভেতরেরটাই
+    // "Delete" as a substring also matches the row button "Delete layer for …" —
+    // the confirm is the one inside the dialog
     await app.press(confirm, "Delete");
     await expect(confirm).toBeHidden({ timeout: 20_000 });
     await app.humanPause(800, 1500);
 
-    // 같은 제품에 replacement 수량으로 다시 입고
+    // Restock the same product with the replacement quantity
     await addStockLayer(page, product, replacement);
   });
 });

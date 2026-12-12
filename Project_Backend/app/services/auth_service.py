@@ -1,4 +1,4 @@
-"""অথেন্টিকেশনের বিজনেস লজিক (মডিউল ১)।"""
+"""Business logic for authentication (Module 1)."""
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -45,7 +45,7 @@ def find_user_by_email(db: Session, email: str) -> User | None:
 
 
 def copy_role_default_menus(db: Session, user: User) -> None:
-    """রোলের ডিফল্ট মেনু ইউজারের মেনু হিসেবে কপি (রেজিস্ট্রেশন ও নতুন ইউজার তৈরিতে)।"""
+    """Copy the role's default menus as the user's menus (on registration and new user creation)."""
     menu_ids = db.scalars(select(RoleDefaultMenu.menu_id).where(RoleDefaultMenu.role == user.role)).all()
     db.add_all(UserMenu(tenant_id=user.tenant_id, user_id=user.id, menu_id=menu_id) for menu_id in menu_ids)
 
@@ -69,12 +69,12 @@ def _ensure_can_sign_in(db: Session, user: User) -> None:
         raise AppError(403, "tenant_inactive", "This business account is inactive.")
 
 
-# ---------- রেজিস্ট্রেশন ----------
+# ---------- Registration ----------
 
 
 def register(db: Session, *, name: str, email: str, password: str) -> tuple[User, IssuedToken]:
-    """নতুন বিজনেস, এক ট্রানজেকশনে: টেন্যান্ট → Admin → বিজনেস সেটিংস → Walk-in Customer
-    → ডিফল্ট পেমেন্ট মেথড (Cash, bKash, Card) → Admin-এর ডিফল্ট মেনু।"""
+    """New business in one transaction: tenant -> Admin -> business settings -> Walk-in Customer
+    -> default payment methods (Cash, bKash, Card) -> Admin's default menus."""
     if find_user_by_email(db, email):
         raise AppError(409, "email_taken", "An account with this email already exists.")
 
@@ -84,7 +84,7 @@ def register(db: Session, *, name: str, email: str, password: str) -> tuple[User
 
     user = User(tenant_id=tenant.id, name=name, email=email.strip(), password_hash=hash_password(password), role="admin")
     db.add(user)
-    # বিজনেসের নাম পরে বিজনেস সেটিংস থেকে বদলানো যাবে
+    # The business name can be changed later from business settings
     db.add(BusinessSettings(tenant_id=tenant.id, business_name=name))
     db.add(Customer(tenant_id=tenant.id, name=WALK_IN_CUSTOMER_NAME, is_walk_in=True))
     payment_service.create_default_methods(db, tenant.id)
@@ -97,7 +97,7 @@ def register(db: Session, *, name: str, email: str, password: str) -> tuple[User
     return user, create_access_token(user.id, user.tenant_id, user.role)
 
 
-# ---------- লগইন / লগআউট ----------
+# ---------- Login / Logout ----------
 
 
 def login(db: Session, *, email: str, password: str) -> tuple[User, IssuedToken]:
@@ -112,7 +112,7 @@ def login(db: Session, *, email: str, password: str) -> tuple[User, IssuedToken]
 
 
 def logout(db: Session, *, user_id: int, jti: str, expires_at: datetime) -> None:
-    """টোকেন ব্ল্যাকলিস্টে; মেয়াদ শেষের পর রেকর্ডটা মুছে ফেলা যাবে।"""
+    """Add the token to the blacklist; the record can be deleted after it expires."""
     if db.scalar(select(TokenBlacklist.id).where(TokenBlacklist.jti == jti)) is None:
         db.add(TokenBlacklist(jti=jti, user_id=user_id, expires_at=expires_at))
         db.commit()
@@ -122,25 +122,25 @@ def is_token_revoked(db: Session, jti: str) -> bool:
     return db.scalar(select(TokenBlacklist.id).where(TokenBlacklist.jti == jti)) is not None
 
 
-# ---------- পাসওয়ার্ড রিসেট (OTP) ----------
+# ---------- Password reset (OTP) ----------
 
 
 @dataclass(frozen=True)
 class OtpDispatch:
-    """API যে ইমেইল background-এ পাঠাবে।"""
+    """The API will send the email in the background."""
 
     email: str
     otp: str
 
 
 def request_password_reset(db: Session, *, email: str) -> OtpDispatch | None:
-    """৪ ডিজিটের OTP তৈরি। ইমেইল না মিললেও একই উত্তর যায় (কে আছে, কে নেই বোঝা যাবে না)।"""
+    """Generate a 4-digit OTP. The same response is returned whether or not the email exists (so existence can't be detected)."""
     user = find_user_by_email(db, email)
     if user is None or user.status != "active":
         return None
 
     now = _now()
-    # আগের অব্যবহৃত OTP বাতিল: সবসময় শুধু সর্বশেষটা চলবে
+    # Invalidate previous unused OTPs: only the latest one is ever valid
     for old in db.scalars(select(PasswordResetOtp).where(PasswordResetOtp.user_id == user.id, PasswordResetOtp.used_at.is_(None))):
         old.used_at = now
 

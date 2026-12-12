@@ -1,4 +1,4 @@
-// Day 1 — গাইডলাইন ৩: ১০টা এক্সপেন্স ক্যাটাগরি + status টগল
+// Day 1 — Guideline 3: 10 expense categories + status toggle
 const { test, expect } = require("../lib/fixture");
 const app = require("../lib/app");
 const { feature } = require("../lib/data");
@@ -20,7 +20,7 @@ test.describe("Day 1 · Expense categories", () => {
       const dialog = page.getByRole("dialog");
       await expect(dialog).toBeVisible();
       await app.fillField(page, "#expense-category-name", name);
-      // আগের রানে তৈরি থাকলে "already exists" alert — submitDialog সেটা handle করে
+      // If already created in an earlier run, an "already exists" alert appears — submitDialog handles it
       await app.submitDialog(page, dialog, "Create category");
       await expect(page.getByText(name, { exact: true }).first()).toBeVisible({ timeout: 15_000 });
     });
@@ -31,8 +31,8 @@ test.describe("Day 1 · Expense categories", () => {
     await app.go(page, "/expenses/categories");
     const name = data.statusToggle;
     const row = page.locator("li", { hasText: name }).first();
-    // row-এর meta-তে "Position #N · <status>" লেখা থাকে — refresh শেষ হওয়ার
-    // জন্য এটাই ধরা হয় (dialog-এ stale prop এড়াতে)
+    // The row's meta shows "Position #N · <status>" — this is used to confirm
+    // the refresh finished (to avoid the stale prop in the dialog)
 
     async function openEdit() {
       await app.humanClick(row.getByRole("button", { name: "Edit" }));
@@ -46,9 +46,9 @@ test.describe("Day 1 · Expense categories", () => {
       await app.humanPause(800, 1500);
     }
 
-    // #expense-category-status <select>-টা onChange-এই API-তে save করে
-    // (dialog-এর "Save category" শুধু name পাঠায়) — আর value-টা stale prop-এ
-    // আটকে থাকে, তাই verify করতে dialog বন্ধ করে আবার খুলতে হবে
+    // The #expense-category-status <select> saves to the API on change
+    // (the dialog's "Save category" only sends the name) — and its value gets
+    // stuck on a stale prop, so to verify we must close and reopen the dialog
     let dialog = await openEdit();
     const status = dialog.locator("#expense-category-status");
     await app.humanSelect(status, "inactive");
@@ -56,7 +56,7 @@ test.describe("Day 1 · Expense categories", () => {
     await closeDialog(dialog);
     await expect(row).toContainText(/·\s+inactive/, { timeout: 20_000 });
 
-    // আবার খুলে: inactive-টাই save হয়েছে কি না দেখা
+    // Reopen: check whether inactive was actually saved
     dialog = await openEdit();
     await expect(dialog.locator("#expense-category-status")).toHaveValue("inactive", { timeout: 15_000 });
     await app.humanSelect(dialog.locator("#expense-category-status"), "active");
@@ -64,7 +64,7 @@ test.describe("Day 1 · Expense categories", () => {
     await closeDialog(dialog);
     await expect(row).toContainText(/·\s+active/, { timeout: 20_000 });
 
-    // শেষবার খুলে active-টা confirm
+    // Open one last time to confirm active
     dialog = await openEdit();
     await expect(dialog.locator("#expense-category-status")).toHaveValue("active", { timeout: 15_000 });
     await closeDialog(dialog);

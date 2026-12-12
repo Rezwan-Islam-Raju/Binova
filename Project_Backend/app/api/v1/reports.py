@@ -1,7 +1,7 @@
-"""মডিউল ১৫: রিপোর্টস। লজিক services/report_service.py ও services/analytics.py-তে।
+"""Module 15: reports. Logic lives in services/report_service.py and services/analytics.py.
 
-সব রিপোর্টে: `period` = last_7_days (ডিফল্ট) / last_30_days / this_month, অথবা `from` + `to`।
-`format=excel` দিলে .xlsx ফাইল।
+All reports: `period` = last_7_days (default) / last_30_days / this_month, or `from` + `to`.
+`format=excel` returns a .xlsx file.
 """
 
 from datetime import date
@@ -66,8 +66,8 @@ def _make(slug: str, summary: str):  # type: ignore[no-untyped-def]
         response_model=ReportResponse,
         summary=summary,
         description=(
-            f"{summary}। `period` = last_7_days (ডিফল্ট) / last_30_days / this_month, অথবা `from` + `to` (YYYY-MM-DD)। "
-            "`format=excel` দিলে .xlsx ফাইল (বিজনেসের নাম ও পিরিয়ডসহ)।"
+            f"{summary}. `period` = last_7_days (default) / last_30_days / this_month, or `from` + `to` (YYYY-MM-DD). "
+            "`format=excel` returns an .xlsx file (with business name and period)."
         ),
         responses={200: {"content": {XLSX: {}}}, **_errors},
     )

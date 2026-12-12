@@ -1,6 +1,6 @@
-"""সেলস ইনভয়েসের বিজনেস লজিক (মডিউল ১০)।
+"""Business logic for sales invoices (Module 10).
 
-হিসাব (ফিচার প্ল্যানিং অনুযায়ী, একমাত্র জায়গা: calculate()):
+Calculations (per the feature plan, single place: calculate()):
     line_gross     = quantity × unit_price
     line_total     = line_gross − line_discount_amount
     sub_total      = Σ line_total
@@ -9,11 +9,11 @@
     grand_total    = taxable_amount + vat_amount
     due_amount     = grand_total − return_amount − (paid_amount − refund_amount)
 
-নিয়ম:
-- ইনভয়েস সবসময় Draft হিসেবে তৈরি; Edit / Delete শুধু Draft-এ
-- Complete: এক ট্রানজেকশনে FIFO বরাদ্দ → বরাদ্দের রেকর্ড → status completed → কাস্টমারের হিসাব।
-  কোনো লাইনে স্টক কম হলে পুরোটা বাতিল, কিছুই বদলায় না
-- vat_rate তৈরির সময় বিজনেস সেটিংস থেকে কপি হয়; পরে সেটিংস বদলালেও পুরনো ইনভয়েস বদলায় না
+Rules:
+- Invoices are always created as Draft; Edit / Delete only in Draft
+- Complete: in one transaction, FIFO allocation -> allocation records -> status completed -> customer totals.
+  If any line has insufficient stock, everything is rolled back; nothing changes
+- vat_rate is copied from business settings at creation time; later settings changes don't affect old invoices
 """
 
 from dataclasses import dataclass
@@ -43,7 +43,7 @@ from app.utils.money import ZERO, money
 INVOICE_PREFIX = "INV-"
 
 
-# ---------- হিসাব ----------
+# ---------- Calculations ----------
 
 
 @dataclass(frozen=True)
@@ -76,7 +76,7 @@ class Totals:
 
 
 def calculate(lines: list[LineInput], invoice_discount: Decimal, vat_rate: Decimal) -> Totals:
-    """ইনভয়েসের সব হিসাব। ডিসকাউন্ট কখনও নিজের অঙ্কের বেশি হতে পারে না।"""
+    """All invoice calculations. A discount can never exceed its own amount."""
     calculated = []
     for index, line in enumerate(lines):
         gross = money(line.quantity * line.unit_price)
@@ -99,7 +99,7 @@ def due_amount(invoice: SalesInvoice) -> Decimal:
 
 
 def payment_status_for(invoice: SalesInvoice) -> str:
-    """Unpaid → Partial → Paid; রিটার্ন / রিফান্ডের পর হিসাব মিটে গেলে Settled।"""
+    """Unpaid → Partial → Paid; Settled once the balance is cleared after returns / refunds."""
     if invoice.due_amount <= 0:
         return "settled" if (invoice.return_amount > 0 or invoice.refund_amount > 0) else "paid"
     if invoice.paid_amount - invoice.refund_amount > 0:
@@ -108,7 +108,7 @@ def payment_status_for(invoice: SalesInvoice) -> str:
 
 
 def refresh_amounts(invoice: SalesInvoice) -> None:
-    """Due ও পেমেন্ট স্ট্যাটাস আবার হিসাব (পেমেন্ট ও রিটার্ন এটা ডাকবে)।"""
+    """Recalculate Due and payment status (called by payments and returns)."""
     invoice.due_amount = due_amount(invoice)
     invoice.payment_status = payment_status_for(invoice)
 
@@ -119,7 +119,7 @@ def _vat_rate(db: Session, tenant_id: int) -> Decimal:
 
 
 def _resolve_lines(db: Session, tenant_id: int, lines: list[Any]) -> list[LineInput]:
-    """প্রোডাক্ট যাচাই (নিজের টেন্যান্ট, Active) ও দাম না দিলে প্রোডাক্টের Sales Price।"""
+    """Validate products (own tenant, Active) and use the product's Sales Price if no price is given."""
     resolved = []
     for index, line in enumerate(lines):
         product = db.get(Product, line.product_id)
@@ -133,11 +133,11 @@ def _resolve_lines(db: Session, tenant_id: int, lines: list[Any]) -> list[LineIn
 
 
 def preview(db: Session, tenant_id: int, lines: list[Any], invoice_discount: Decimal) -> Totals:
-    """কিছু সেভ না করে হিসাব (ফ্রন্টএন্ড নিজে হিসাব করবে না)।"""
+    """Calculate without saving anything (the frontend must not calculate on its own)."""
     return calculate(_resolve_lines(db, tenant_id, lines), invoice_discount, _vat_rate(db, tenant_id))
 
 
-# ---------- পড়া ----------
+# ---------- Reads ----------
 
 
 def _get(db: Session, tenant_id: int, invoice_id: int, *, lock: bool = False) -> SalesInvoice:
@@ -229,7 +229,7 @@ def list_invoices(
     return [(inv, cust) for inv, cust in rows], {"page": page, "per_page": per_page, "total": total, "last_page": max(1, -(-total // per_page))}
 
 
-# ---------- Draft তৈরি / বদল / ডিলিট ----------
+# ---------- Create / update / delete Draft ----------
 
 
 def _customer(db: Session, tenant_id: int, customer_id: int | None) -> Customer:
@@ -242,7 +242,7 @@ def _customer(db: Session, tenant_id: int, customer_id: int | None) -> Customer:
 
 
 def _apply(db: Session, invoice: SalesInvoice, tenant_id: int, data: Any) -> None:
-    """কাস্টমার, তারিখ, নোট, লাইন আর সব হিসাব ইনভয়েসে বসানো।"""
+    """Apply customer, date, note, lines and all calculations to the invoice."""
     customer = _customer(db, tenant_id, data.customer_id)
     totals = calculate(_resolve_lines(db, tenant_id, data.lines), data.invoice_discount_amount, invoice.vat_rate)
 
@@ -321,7 +321,7 @@ def delete_draft(db: Session, tenant_id: int, invoice_id: int) -> None:
 
 
 def complete(db: Session, tenant_id: int, invoice_id: int) -> InvoiceView:
-    """Draft → Completed, এক ট্রানজেকশনে। কোনো ধাপ ব্যর্থ হলে কিছুই বদলায় না।"""
+    """Draft → Completed in a single transaction. If any step fails, nothing changes."""
     try:
         invoice = _get(db, tenant_id, invoice_id, lock=True)
         _ensure_draft(invoice, "completed")

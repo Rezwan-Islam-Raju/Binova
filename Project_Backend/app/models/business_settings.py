@@ -7,7 +7,7 @@ from app.models.base import PERCENT, QUANTITY, Base, IdMixin, TimestampMixin, te
 
 
 class BusinessSettings(IdMixin, TimestampMixin, Base):
-    """প্রতি টেন্যান্টের একটাই সেটিংস (tenants 1 : 0..1)।"""
+    """One settings row per tenant (tenants 1 : 0..1)."""
 
     __tablename__ = "business_settings"
     __table_args__ = (

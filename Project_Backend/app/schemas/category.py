@@ -1,4 +1,4 @@
-"""প্রোডাক্ট ক্যাটাগরি (মডিউল ৬)।"""
+"""Product category (module 6)."""
 
 from datetime import datetime
 from typing import Annotated
@@ -23,6 +23,6 @@ class CategoryResponse(BaseModel):
 
 
 class ReorderRequest(BaseModel):
-    """Drag & Drop-এর পর নতুন ক্রম: প্রথম id = position 1।"""
+    """New order after Drag & Drop: first id = position 1."""
 
     ids: Annotated[list[int], Field(min_length=1, max_length=1000)]

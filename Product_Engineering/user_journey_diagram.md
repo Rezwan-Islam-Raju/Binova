@@ -1,60 +1,60 @@
-# মডিউল ২ — ইউজার জার্নি ফ্ল চার্ট (Mermaid)
+# Module 2 — User Journey Flowchart (Mermaid)
 
 ```mermaid
 flowchart TD
     %% Start
-    A[শুরু: অ্যাপ খোলা] --> B{নতুন দোকান খুলবেন?}
+    A[Start: App opened] --> B{Open a new shop?}
 
     %% Registration branch
-    B -- হ্যাঁ --> C[রেজিস্ট্রেশন: দোকানের নাম + ইমেইল + পাসওয়ার্ড]
-    C --> D[টেন্যান্ট তৈরি: status = active]
-    D --> E[প্রথম ইউজার তৈরি: role = admin, status = active]
-    E --> F[ওয়েলকাম ইমেইল পাঠানো (ব্যাকগ্রাউন্ড)]
-    F --> G[লগইন পেজে রিডাইরেক্ট]
+    B -- Yes --> C[Registration: shop name + email + password]
+    C --> D[Tenant created: status = active]
+    D --> E[First user created: role = admin, status = active]
+    E --> F[Welcome email sent (background)]
+    F --> G[Redirect to login page]
 
     %% Login branch
-    B -- না --> G[লগইন পেজ: ইমেইল + পাসওয়ার্ড]
+    B -- No --> G[Login page: email + password]
 
     %% Login flow
-    G --> H{ইউজার খুঁজে পাওয়া গেল?}
-    H -- না --> I[শব্দ: "ইমেইল বা পাসওয়ার� ভুল"]
+    G --> H{User found?}
+    H -- No --> I[Error: "Email or password is incorrect"]
     I --> G
-    H -- হ্যাঁ --> J{ইউজার স্ট্যাটাস?}
-    J -- inactive --> K[অ্যাক্সেস ব্লক: "আপনার অ্যাকাউন্ট নিষ্ক্রিয়"]
+    H -- Yes --> J{User status?}
+    J -- inactive --> K[Access blocked: "Your account is inactive"]
     K --> G
-    J -- active --> L{টেন্যান্ট স্ট্যাটাস?}
-    L -- inactive --> M[অ্যাক্সেস ব্লক: "আপনার দোকান নিষ্ক্রিয়"]
+    J -- active --> L{Tenant status?}
+    L -- inactive --> M[Access blocked: "Your shop is inactive"]
     M --> G
-    L -- active --> N[JWT টোকেন জেনারেট → ড্যাশবোর্ড]
+    L -- active --> N[Generate JWT token → Dashboard]
 
     %% Dashboard / Profile
-    N --> O[নিজের প্রোফাইল দেখুন]
-    O --> P[নাম / পাসওয়ার্ড আপডেট]
-    P --> Q[ইমেইল পরিবর্তনযোগ্য নয়]
+    N --> O[View own profile]
+    O --> P[Update name / password]
+    P --> Q[Email cannot be changed]
     Q --> N
 
     %% Forgot password
-    N --> R[পাসওয়ার্ড ভুলে গেছেন?]
-    R --> S[ইমেইল ইনপুট → OTP পাঠানো]
-    S --> T[OTP ভেরিফাই]
-    T --> U[নতুন পাসওয়ার্ড সেট]
-    U --> G[লগইন পেজে ফিরে আসা]
+    N --> R[Forgot password?]
+    R --> S[Enter email → OTP sent]
+    S --> T[Verify OTP]
+    T --> U[Set new password]
+    U --> G[Return to login page]
 
     %% Logout
-    N --> V[লগআউট]
-    V --> W[টোকেন ব্ল্যাকলিস্টে যোগ → লগইন পেজ]
+    N --> V[Logout]
+    V --> W[Token added to blacklist → Login page]
     W --> G
 
     %% Admin only section
-    subgraph শুধু অ্যাডমিন [শুধু অ্যাডমিন পারবেন]
-        N --> X[ইউজার লিস্ট দেখুন]
-        X --> Y{নতুন ইউজার?}
-        Y -- হ্যাঁ --> Z[ইউজার তৈরি: রোল + স্ট্যাটাস]
-        Y -- না --> AA[ইউজার নির্বাচন → সম্পাদনা / ডিলিট]
-        AA --> AB[নাম / রোল / স্ট্যাটাস আপডেট]
+    subgraph Admin Only [Only Admin]
+        N --> X[View user list]
+        X --> Y{New user?}
+        Y -- Yes --> Z[Create user: role + status]
+        Y -- No --> AA[Select user → Edit / Delete]
+        AA --> AB[Update name / role / status]
         AB --> X
         Z --> X
-        AA --> AC[ইউজার ডিলিট]
+        AA --> AC[Delete user]
         AC --> X
     end
 
@@ -71,23 +71,23 @@ flowchart TD
 
 ---
 
-## ইউজার জার্নি ধাপের সারসংক্ষেপ
+## Summary of User Journey Steps
 
-| ধাপ | স্ক্রিন | ব্যবহারকারী | ماذا করেন |
-|-----|--------|----------|------------|
-| ১ | রেজিস্ট্রেশন | নতুন দোকান মালিক | দোকান + প্রথম অ্যাডমিন ইউজার তৈরি |
-| ২ | লগইন | নিবন্ধিত ইউজার | ইমেইল + পাসওয়ার্ড দিয়ে লগইন |
-| ৩ | প্রোফাইল ভিউ | লগইন করা ইউজার | নিজের নাম, ইমেইল, রোল, স্ট্যাটাস দেখতে |
-| ৪ | প্রোফাইল আপডেট | লগইন করা ইউজার | নাম ও পাসওয়ার্ড আপডেট (ইমেইল বাদে) |
-| ৫ | পাসওয়ার্ড রিসেট | পাসওয়ার্ড ভুলে যাওয়া ইউজার | ইমেইলে OTP → নতুন পাসওয়ার্ড সেট |
-| ৬ | লগআউট | লগইন করা ইউজার | সেশন বন্ধ → লগইন পেজে ফিরে আসা |
-| ৭ | ইউজার লিস্ট | শুধু অ্যাডমিন | নিজের দোকানের সব ইউজার দেখতে |
-| ৮ | ইউজার তৈরি | শুধু অ্যাডমিন | নতুন ইউজার তৈরি (রোল + স্ট্যাটাস) |
-| ৯ | ইউজার আপডেট | শুধু অ্যাডমিন | নাম / রোল / স্ট্যাটাস পরিবর্তন |
-| ১০ | ইউজার ডিলিট | শুধু অ্যাডমিন | ইউজার অ্যাকাউন্ট মুছে ফেলা |
+| Step | Screen | User | What they do |
+|------|--------|------|--------------|
+| 1 | Registration | New shop owner | Create shop + first admin user |
+| 2 | Login | Registered user | Login with email + password |
+| 3 | Profile view | Logged-in user | View own name, email, role, status |
+| 4 | Profile update | Logged-in user | Update name & password (except email) |
+| 5 | Password reset | User who forgot password | OTP to email → set new password |
+| 6 | Logout | Logged-in user | End session → return to login page |
+| 7 | User list | Admin only | View all users of own shop |
+| 8 | Create user | Admin only | Create new user (role + status) |
+| 9 | Update user | Admin only | Change name / role / status |
+| 10 | Delete user | Admin only | Delete user account |
 
 ---
 
-## ফাইল সংরক্ষণ
+## File location
 
-এই ডায়াগ্রামটি আপনি `Product_Engineering/user_journey_module2.md` ফাইলে সেভ করে রেখেছেন। Mermaid സাপোর্ট করাビューয়ারে খুললে ফ্ল চার্ট দেখা যাবে।
+This diagram is saved in `Product_Engineering/user_journey_module2.md`. Open it in a viewer that supports Mermaid to see the flowchart.

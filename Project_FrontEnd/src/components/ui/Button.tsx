@@ -9,8 +9,8 @@ type SubmitButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children
 };
 
 /**
- * লোডিং অবস্থাসহ বাটন।
- * কাজ চলার সময়: বাঁয়ে ঘুরন্ত বৃত্ত, লেখা বদলে যায় ("Saving…"), নিচে ৩px চলমান দাগ।
+ * Button with a loading state.
+ * While work is in progress: spinning circle on the left, label changes ("Saving…"), a 3px progress bar at the bottom.
  */
 export function SubmitButton({
     processing,

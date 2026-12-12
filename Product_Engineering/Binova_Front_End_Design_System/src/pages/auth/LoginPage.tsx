@@ -23,7 +23,7 @@ export function LoginPage() {
         if (!email.includes('@')) return setError('Enter a valid email address.');
         if (password.length < 8) return setError('Your password has at least 8 characters.');
         setProcessing(true);
-        // ডেমো: আসল অ্যাপে এখানে /auth/login কল হবে, JWT ফেরত আসবে
+        // Demo: in the real app /auth/login would be called here and a JWT returned
         window.setTimeout(() => {
             setProcessing(false);
             navigate('/app/dashboard');

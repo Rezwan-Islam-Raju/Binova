@@ -50,7 +50,7 @@ def do_run_migrations(connection: Connection) -> None:
 async def run_async_migrations() -> None:
     connect_args: dict = {}
     if os.getenv("TEST_SCHEMA"):
-        # টেস্ট: একই ডেটাবেসের আলাদা schema-তে migration (asyncpg শুধু dict নেয়)
+        # Tests: run migrations in a separate schema of the same database (asyncpg only accepts a dict)
         connect_args["server_settings"] = {"search_path": os.environ["TEST_SCHEMA"]}
 
     connectable = async_engine_from_config(

@@ -1,4 +1,4 @@
-"""মডিউল ১০: সেলস ইনভয়েস। শুধু রিকোয়েস্ট ও রেসপন্স; লজিক services/invoice_service.py-তে।"""
+"""Module 10: sales invoices. Requests and responses only; logic lives in services/invoice_service.py."""
 
 from datetime import date
 from typing import Annotated, Literal
@@ -31,7 +31,7 @@ from app.utils.pdf import PdfInvoice, PdfLine, build_invoice_pdf
 router = APIRouter(route_class=AsyncSessionRoute)
 
 MenuUser = Annotated[User, Depends(require_menu("Sales invoices"))]
-# তালিকা Returns মেনুতেও: রিটার্নের প্রথম ধাপে ইনভয়েস বাছাই (ফ্রন্টএন্ড স্প্রিন্ট ১১)
+# List is also under the Returns menu: picking an invoice is step one of a return (frontend sprint 11)
 ListUser = Annotated[User, Depends(require_any_menu("Sales invoices", "Returns"))]
 _errors = {code: {"model": ErrorResponse} for code in (401, 403, 404, 409, 422)}
 
@@ -99,7 +99,7 @@ def list_invoices(
     date_from: Annotated[date | None, Query(alias="from")] = None,
     date_to: Annotated[date | None, Query(alias="to")] = None,
 ) -> Page[InvoiceSummary]:
-    """search = ইনভয়েস নম্বর বা কাস্টমারের নাম; নতুন তারিখ আগে।"""
+    """search = invoice number or customer name; newest date first."""
     rows, meta = service.list_invoices(
         db, user.tenant_id, page=paging.page, per_page=paging.per_page, search=paging.search, status=invoice_status,
         payment_status=payment_status, customer_id=customer_id, date_from=date_from, date_to=date_to,
@@ -109,7 +109,7 @@ def list_invoices(
 
 @router.post("/preview", response_model=InvoiceTotals, responses=_errors)
 def preview_invoice(body: InvoicePreviewRequest, user: MenuUser, db: DbSession) -> InvoiceTotals:
-    """কিছু সেভ না করে Sub Total → Taxable → VAT → Grand Total হিসাব।"""
+    """Computes Sub Total -> Taxable -> VAT -> Grand Total without saving anything."""
     totals = service.preview(db, user.tenant_id, body.lines, body.invoice_discount_amount)
     return InvoiceTotals(
         lines=[LineTotals(**line.__dict__) for line in totals.lines],
@@ -124,32 +124,32 @@ def preview_invoice(body: InvoicePreviewRequest, user: MenuUser, db: DbSession) 
 
 @router.post("", response_model=InvoiceDetail, status_code=status.HTTP_201_CREATED, responses=_errors)
 def create_invoice(body: InvoiceCreate, user: MenuUser, db: DbSession) -> InvoiceDetail:
-    """নতুন Draft ইনভয়েস; নম্বর (INV-0001…) ও সব হিসাব ব্যাকএন্ডে। স্টক এখনও কাটে না।"""
+    """New Draft invoice; number (INV-0001...) and all totals are computed in the backend. Stock is not deducted yet."""
     return _detail(service.create_draft(db, user.id, user.tenant_id, body))
 
 
 @router.get("/{invoice_id}", response_model=InvoiceDetail, responses=_errors)
 def get_invoice(invoice_id: int, user: MenuUser, db: DbSession) -> InvoiceDetail:
-    """পুরো ইনভয়েস: লাইন, প্রতিটা লাইনের COGS (Completed হলে), পেমেন্ট।"""
+    """Full invoice: lines, per-line COGS (once Completed), payments."""
     return _detail(service.get_invoice(db, user.tenant_id, invoice_id))
 
 
 @router.patch("/{invoice_id}", response_model=InvoiceDetail, responses=_errors)
 def update_invoice(invoice_id: int, body: InvoiceUpdate, user: MenuUser, db: DbSession) -> InvoiceDetail:
-    """Draft ইনভয়েস পুরোপুরি বদলে সেভ (লাইনসহ); Completed হলে 409।"""
+    """Saves a Draft invoice in full (including lines); 409 if Completed."""
     return _detail(service.update_draft(db, user.tenant_id, invoice_id, body))
 
 
 @router.delete("/{invoice_id}", status_code=status.HTTP_204_NO_CONTENT, responses=_errors)
 def delete_invoice(invoice_id: int, user: MenuUser, db: DbSession) -> None:
-    """শুধু Draft; Completed হলে 409।"""
+    """Draft only; 409 if Completed."""
     service.delete_draft(db, user.tenant_id, invoice_id)
 
 
 @router.post("/{invoice_id}/complete", response_model=InvoiceDetail, responses=_errors)
 def complete_invoice(invoice_id: int, user: MenuUser, db: DbSession) -> InvoiceDetail:
-    """Draft → Completed: FIFO-তে স্টক কাটে, COGS রেকর্ড হয়, কাস্টমারের হিসাব আপডেট।
-    স্টক কম হলে 409 `insufficient_stock` এবং কিছুই বদলায় না।"""
+    """Draft -> Completed: stock is deducted via FIFO, COGS is recorded, customer balance is updated.
+    409 `insufficient_stock` and nothing changes if stock is short."""
     return _detail(service.complete(db, user.tenant_id, invoice_id))
 
 
@@ -162,9 +162,9 @@ def invoice_pdf(
     invoice_id: int,
     user: MenuUser,
     db: DbSession,
-    layout: Annotated[Literal["standard", "thermal"] | None, Query(description="না দিলে বিজনেস সেটিংসের Invoice Type")] = None,
+    layout: Annotated[Literal["standard", "thermal"] | None, Query(description="Defaults to the Invoice Type in business settings")] = None,
 ) -> Response:
-    """ইনভয়েস PDF; `layout` না দিলে বিজনেস সেটিংসের Invoice Type (standard = A4, thermal = ৮০ মিমি)।"""
+    """Invoice PDF; if `layout` is omitted, the business settings' Invoice Type is used (standard = A4, thermal = 80 mm)."""
     view, settings = service.pdf_data(db, user.tenant_id, invoice_id)
     inv = view.invoice
     business_lines = [x for x in (settings.address, settings.phone, settings.email) if x]

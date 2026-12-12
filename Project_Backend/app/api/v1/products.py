@@ -1,4 +1,4 @@
-"""মডিউল ৭: প্রোডাক্ট। শুধু রিকোয়েস্ট ও রেসপন্স; লজিক services/product_service.py-তে।"""
+"""Module 7: products. Requests and responses only; logic lives in services/product_service.py."""
 
 from typing import Annotated
 
@@ -23,7 +23,7 @@ from app.services.product_service import ProductView
 router = APIRouter(route_class=AsyncSessionRoute)
 
 MenuUser = Annotated[User, Depends(require_menu("Products"))]
-# তালিকা শুধু পড়া: বিক্রেতা (Sales invoices) ইনভয়েসে প্রোডাক্ট খুঁজতে পারে, Products মেনু ছাড়াই
+# List is read-only: sellers (Sales invoices) can search products on invoices without the Products menu
 ListUser = Annotated[User, Depends(require_any_menu("Products", "Sales invoices"))]
 _errors = {code: {"model": ErrorResponse} for code in (401, 403, 404, 409, 413, 415, 422)}
 
@@ -57,10 +57,11 @@ def list_products(
     paging: Paging,
     category_id: Annotated[int | None, Query()] = None,
     product_status: Annotated[ProductStatus | None, Query(alias="status")] = None,
-    low_stock: Annotated[bool | None, Query(description="true = শুধু লো স্টক, false = লো স্টক বাদে")] = None,
+    low_stock: Annotated[bool | None, Query(description="true = low stock only, false = exclude low stock")] = None,
 ) -> Page[ProductResponse]:
-    """`position` অনুযায়ী; search = নাম বা কোড। প্রতিটা প্রোডাক্টের বর্তমান স্টকসহ।
-    Products **বা** Sales invoices মেনু থাকলেই (ইনভয়েসে প্রোডাক্ট খোঁজার জন্য); বাকি প্রোডাক্ট API-তে Products লাগে।"""
+    """Ordered by `position`; search = name or code. Each product includes current stock.
+    Allowed with **either** Products **or** Sales invoices menu (to search products on invoices);
+    other product APIs require Products."""
     items, meta = service.list_products(
         db,
         user.tenant_id,
@@ -76,49 +77,49 @@ def list_products(
 
 @router.post("", response_model=ProductResponse, status_code=status.HTTP_201_CREATED, responses=_errors)
 def create_product(body: ProductCreate, user: MenuUser, db: DbSession) -> ProductResponse:
-    """কোড (PRD-0001…) ব্যাকএন্ড তৈরি করে; নতুন প্রোডাক্ট তালিকার শেষে।"""
+    """The backend generates the code (PRD-0001...); new products go to the end of the list."""
     return _out(service.create_product(db, user.tenant_id, body.model_dump()))
 
 
-# /reorder আগে, /{product_id} পরে
+# /reorder before /{product_id}
 @router.put("/reorder", response_model=MessageResponse, responses=_errors)
 def reorder_products(body: ProductReorder, user: MenuUser, db: DbSession) -> MessageResponse:
-    """Drag & Drop: সাজানো প্রোডাক্টগুলো নিজেদের আগের জায়গার মধ্যেই নতুন ক্রমে বসে।"""
+    """Drag & Drop: reordered products stay within the positions of the ones being sorted."""
     service.reorder(db, user.tenant_id, body.ids)
     return MessageResponse(message="Order saved.")
 
 
 @router.get("/{product_id}", response_model=ProductResponse, responses=_errors)
 def get_product(product_id: int, user: MenuUser, db: DbSession) -> ProductResponse:
-    """একটা প্রোডাক্ট, বর্তমান স্টক ও লো স্টকসহ।"""
+    """A single product, with current stock and low-stock flag."""
     return _out(service.get_product(db, user.tenant_id, product_id))
 
 
 @router.patch("/{product_id}", response_model=ProductResponse, responses=_errors)
 def update_product(product_id: int, body: ProductUpdate, user: MenuUser, db: DbSession) -> ProductResponse:
-    """শুধু পাঠানো ফিল্ড বদলায়। কোড বদলানো যায় না।"""
+    """Only sent fields are changed. The code cannot be changed."""
     return _out(service.update_product(db, user.tenant_id, product_id, body.model_dump(exclude_unset=True)))
 
 
 @router.patch("/{product_id}/status", response_model=ProductResponse, responses=_errors)
 def set_product_status(product_id: int, body: ProductStatusUpdate, user: MenuUser, db: DbSession) -> ProductResponse:
-    """Active / Inactive। Inactive প্রোডাক্ট বিক্রি করা যায় না।"""
+    """Active / Inactive. Inactive products cannot be sold."""
     return _out(service.set_status(db, user.tenant_id, product_id, body.status))
 
 
 @router.delete("/{product_id}", status_code=status.HTTP_204_NO_CONTENT, responses=_errors)
 def delete_product(product_id: int, user: MenuUser, db: DbSession) -> None:
-    """স্টক বা সেলস হিস্ট্রি থাকলে ডিলিট নয় (409); তখন Inactive করুন।"""
+    """Not deleted if stock or sales history exists (409); set Inactive instead."""
     service.delete_product(db, user.tenant_id, product_id)
 
 
 @router.post("/{product_id}/image", response_model=ProductResponse, responses=_errors)
 def upload_product_image(product_id: int, file: UploadFile, user: MenuUser, db: DbSession) -> ProductResponse:
-    """PNG, JPG বা WEBP (সর্বোচ্চ ২ MB); পুরনো ইমেজ মুছে যায়।"""
+    """PNG, JPG or WEBP (max 2 MB); the old image is removed."""
     return _out(service.set_image(db, user.tenant_id, product_id, file))
 
 
 @router.delete("/{product_id}/image", response_model=ProductResponse, responses=_errors)
 def delete_product_image(product_id: int, user: MenuUser, db: DbSession) -> ProductResponse:
-    """প্রোডাক্টের ইমেজ মুছে ফেলা।"""
+    """Remove the product's image."""
     return _out(service.remove_image(db, user.tenant_id, product_id))

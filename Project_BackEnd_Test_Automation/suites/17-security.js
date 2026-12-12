@@ -1,7 +1,7 @@
 import { ctx } from "../data/context.js";
 
 export async function run(t) {
-  await t.step("17.01", "অন্য টেন্যান্টের রেকর্ড ID-তে 404", async (s) => {
+  await t.step("17.01", "404 on another tenant's record IDs", async (s) => {
     const requests = [
       ["/api/v1/invoices/" + ctx.invoices.one?.id, "invoice"],
       ["/api/v1/products/" + ctx.products["Miniket Rice 5kg"]?.id, "product"],
@@ -18,7 +18,7 @@ export async function run(t) {
     s.eq("tenant isolation requests exercised", requests.length, 8);
   });
 
-  await t.step("17.02", "দ্বিতীয় টেন্যান্টের তালিকা নিজস্ব ডেটায় সীমাবদ্ধ", async (s) => {
+  await t.step("17.02", "Second tenant's lists limited to own data", async (s) => {
     const invoices = await s.get("/api/v1/invoices", { token: ctx.secondBusiness?.token, expect: 200 });
     s.eq("second tenant invoice list empty", invoices.body?.meta?.total, 0);
     const products = await s.get("/api/v1/products", { token: ctx.secondBusiness?.token, expect: 200 });
@@ -27,7 +27,7 @@ export async function run(t) {
     s.eq("only Walk-in customer is present", customers.body?.meta?.total, 1);
   });
 
-  await t.step("17.03", "Invoice-এ অন্য টেন্যান্টের product ID প্রত্যাখ্যান", async (s) => {
+  await t.step("17.03", "Another tenant's product ID rejected in invoice", async (s) => {
     await s.post("/api/v1/invoices", {
       token: ctx.secondBusiness?.token,
       json: { lines: [{ product_id: ctx.products["Miniket Rice 5kg"]?.id, quantity: "1" }] },
@@ -36,7 +36,7 @@ export async function run(t) {
     });
   });
 
-  await t.step("17.04", "Salesman-কে admin-only business routes-এ அனுமதி இல்லை", async (s) => {
+  await t.step("17.04", "Salesman has no access to admin-only business routes", async (s) => {
     await s.get("/api/v1/expenses", { token: ctx.salesman?.token, expect: 403 });
     await s.get("/api/v1/reports/sales", { token: ctx.salesman?.token, expect: 403 });
     await s.get("/api/v1/stock", { token: ctx.salesman?.token, expect: 403 });
@@ -47,7 +47,7 @@ export async function run(t) {
     });
   });
 
-  await t.step("17.05", "একাধিক protected endpoint-এ token বাধ্যতামূলক", async (s) => {
+  await t.step("17.05", "Token required on multiple protected endpoints", async (s) => {
     await s.get("/api/v1/products", { expect: 401 });
     await s.get("/api/v1/business-settings", { expect: 401 });
     await s.get("/api/v1/invoices", { expect: 401 });

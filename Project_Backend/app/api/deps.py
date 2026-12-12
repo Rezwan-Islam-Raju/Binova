@@ -1,8 +1,8 @@
-"""রাউটে বারবার ব্যবহৃত ডিপেন্ডেন্সি।
+"""Dependencies reused across routes.
 
-স্প্রিন্ট 1: get_db
-স্প্রিন্ট 3: get_auth_context, get_current_user, require_admin
-স্প্রিন্ট 4: require_menu
+Sprint 1: get_db
+Sprint 3: get_auth_context, get_current_user, require_admin
+Sprint 4: require_menu
 """
 
 from collections.abc import AsyncIterator, Callable
@@ -23,14 +23,14 @@ from app.services import auth_service, menu_service
 
 
 async def get_db() -> AsyncIterator[AsyncSession]:
-    """প্রতিটা রিকোয়েস্টে একটা ডেটাবেস session, কাজ শেষে বন্ধ।"""
+    """Opens a database session per request and closes it when done."""
     async with SessionLocal() as db:
         yield db
 
 
 DbSession = Annotated[AsyncSession, Depends(get_db)]
 
-_bearer = HTTPBearer(auto_error=False, description="লগইনের JWT")
+_bearer = HTTPBearer(auto_error=False, description="Login JWT")
 
 
 @dataclass(frozen=True)
@@ -48,7 +48,7 @@ async def get_auth_context(
     db: DbSession,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
 ) -> AuthContext:
-    """JWT যাচাই → ব্ল্যাকলিস্ট চেক → ইউজার ও টেন্যান্ট Active কি না।"""
+    """Verify JWT -> blacklist check -> user and tenant must be active."""
     return await db.run_sync(lambda sync_db: _get_auth_context(sync_db, credentials))
 
 
@@ -94,10 +94,10 @@ AdminUser = Annotated[User, Depends(require_admin)]
 
 
 def require_menu(menu_name: str) -> Callable[..., User]:
-    """মেনু অ্যাক্সেস চেক: ইউজারের user_menus-এ এই মেনু না থাকলে 403।
+    """Menu access check: 403 if this menu is not in the user's user_menus.
 
-    Admin সবসময় পারে (নিজের মেনু বদলে নিজেকে আটকে ফেলার ঝুঁকি নেই)।
-    ব্যবহার: `user: Annotated[User, Depends(require_menu("Products"))]`
+    Admin can always pass (no risk of locking themselves out by editing their own menus).
+    Usage: `user: Annotated[User, Depends(require_menu("Products"))]`
     """
 
     async def dependency(db: DbSession, user: CurrentUser) -> User:
@@ -113,7 +113,7 @@ def require_menu(menu_name: str) -> Callable[..., User]:
 
 
 def require_any_menu(*menu_names: str) -> Callable[..., User]:
-    """কয়েকটা মেনুর যেকোনো একটা থাকলেই চলবে (যেমন প্রোডাক্টের তালিকা: Products বা Sales invoices)।"""
+    """Any one of several menus is enough (e.g. product list: Products or Sales invoices)."""
 
     async def dependency(db: DbSession, user: CurrentUser) -> User:
         has_menu = user.role == "admin" or await db.run_sync(
@@ -127,7 +127,7 @@ def require_any_menu(*menu_names: str) -> Callable[..., User]:
     return dependency
 
 
-# ---------- লিস্ট API-র কমন কোয়েরি প্যারামিটার ----------
+# ---------- Common query params for list APIs ----------
 
 
 @dataclass(frozen=True)

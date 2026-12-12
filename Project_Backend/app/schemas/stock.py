@@ -1,4 +1,4 @@
-"""স্টক (মডিউল ৮, FIFO)।"""
+"""Stock (module 8, FIFO)."""
 
 from datetime import date, datetime
 from decimal import Decimal
@@ -18,7 +18,7 @@ class StockLayerCreate(BaseModel):
 
 
 class StockLayerUpdate(BaseModel):
-    """শুধু অবিক্রিত লেয়ার বদলানো যায়। প্রোডাক্ট বদলানো যায় না।"""
+    """Only unsold layers can be changed. The product cannot be changed."""
 
     purchase_unit_cost: UnitCost | None = None
     quantity: Quantity | None = None
@@ -39,13 +39,13 @@ class StockLayerResponse(BaseModel):
     remaining_quantity: Decimal
     sold_quantity: Decimal
     stock_date: date
-    is_locked: bool = Field(description="এই লেয়ার থেকে বিক্রি হয়েছে, তাই আর Edit / Delete করা যায় না")
+    is_locked: bool = Field(description="Sales have been made from this layer, so it can no longer be edited or deleted")
     created_by: int | None
     created_at: datetime
 
 
 class StockItem(BaseModel):
-    """প্রোডাক্ট অনুযায়ী বর্তমান স্টক।"""
+    """Current stock per product."""
 
     product_id: int
     code: str

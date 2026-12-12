@@ -1,4 +1,4 @@
-"""মডিউল ৮ — স্টক (FIFO): লেয়ার তৈরি, বদল, ডিলিট, Stock In হিস্ট্রি, বর্তমান ও লো স্টক।"""
+"""Module 8 — Stock (FIFO): layer creation, edit, delete, Stock In history, current & low stock."""
 
 from __future__ import annotations
 
@@ -80,7 +80,7 @@ def test_stock_list_and_current_stock(client, db) -> None:
     assert item["category"] == "Electronics"
     assert item["is_low_stock"] is False
 
-    # তালিকা search ও category ফিল্টার
+    # List search and category filter
     assert shop.client.get("/api/v1/stock?search=laptop", headers=shop.headers).json()["items"][0]["name"] == "Laptop"
     assert shop.client.get("/api/v1/stock?search=phone", headers=shop.headers).json()["items"] == []
 

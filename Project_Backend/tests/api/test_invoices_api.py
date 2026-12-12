@@ -1,6 +1,6 @@
-"""মডিউল ১০ — সেলস ইনভয়েস: হিসাব, Draft → Completed, FIFO, PDF।
+"""Module 10 — Sales invoices: math, Draft → Completed, FIFO, PDF.
 
-হিসাব (ফিচার প্ল্যানিং):
+Math (feature planning):
     line_gross  = quantity × unit_price
     line_total  = line_gross − line_discount
     sub_total   = Σ line_total
@@ -39,7 +39,7 @@ def test_preview_calculates_without_saving(client, db) -> None:
     )
     assert response.status_code == 200, response.text
     totals = response.json()
-    assert totals["lines"][0]["unit_price"] == "100.00"  # না দিলে প্রোডাক্টের Sales Price
+    assert totals["lines"][0]["unit_price"] == "100.00"  # defaults to the product's Sales Price
     assert totals["lines"][0]["line_gross"] == "300.00"
     assert totals["lines"][0]["line_total"] == "280.00"
     assert totals["sub_total"] == "280.00"
@@ -48,7 +48,7 @@ def test_preview_calculates_without_saving(client, db) -> None:
     assert totals["vat_rate"] == "15.00"
     assert totals["vat_amount"] == "40.50"
     assert totals["grand_total"] == "310.50"
-    # কিছুই সেভ হয়নি
+    # Nothing was saved
     assert shop.client.get("/api/v1/invoices", headers=shop.headers).json()["meta"]["total"] == 0
 
 
@@ -104,7 +104,7 @@ def test_draft_invoice_create_update_delete(client, db) -> None:
     assert created["due_amount"] == "210.00"
     assert created["vat_rate"] == "5.00"
     assert created["customer"]["name"] == "Karim Ahmed"
-    assert created["lines"][0]["cost_of_goods"] is None  # Draft-এ COGS নেই
+    assert created["lines"][0]["cost_of_goods"] is None  # Drafts have no COGS
     assert created["completed_at"] is None
     assert created["payments"] == []
 
@@ -158,7 +158,7 @@ def test_complete_allocates_fifo_and_sets_cogs(client, db) -> None:
     category = shop.category()
     product = shop.product(category["id"], price="100.00")
     product_id = product["id"]
-    # পুরনো লেয়ার আগে: 6 → 600, 10 → 800
+    # Older layer first: 6 → 600, 10 → 800
     shop.stock(product_id, quantity="6", cost="600.00", stock_date="2026-01-01")
     shop.stock(product_id, quantity="10", cost="800.00", stock_date="2026-02-01")
 
@@ -171,7 +171,7 @@ def test_complete_allocates_fifo_and_sets_cogs(client, db) -> None:
     assert invoice["grand_total"] == "800.00"
     assert invoice["due_amount"] == "800.00"
 
-    # স্টক কমেছে; পুরনো লেয়ার পুরো বিক্রি হয়ে গেছে
+    # Stock decreased; the older layer was fully sold
     assert shop.client.get(f"/api/v1/products/{product_id}", headers=shop.headers).json()["stock"] == "8.000"
     layers = shop.client.get(f"/api/v1/stock/layers?product_id={product_id}", headers=shop.headers).json()["items"]
     by_date = {layer["stock_date"]: layer for layer in layers}
@@ -244,7 +244,7 @@ def test_invoice_list_filters_and_pagination(client, db) -> None:
 
     all_invoices = shop.client.get("/api/v1/invoices", headers=shop.headers).json()
     assert all_invoices["meta"]["total"] == 3
-    assert all_invoices["items"][0]["id"] == draft["id"]  # নতুন আগে
+    assert all_invoices["items"][0]["id"] == draft["id"]  # newest first
 
     drafts = shop.client.get("/api/v1/invoices?status=draft", headers=shop.headers).json()
     assert [row["id"] for row in drafts["items"]] == [draft["id"]]
@@ -253,7 +253,7 @@ def test_invoice_list_filters_and_pagination(client, db) -> None:
     assert {row["id"] for row in completed["items"]} == {first["id"], second["id"]}
 
     unpaid = shop.client.get("/api/v1/invoices?payment_status=unpaid", headers=shop.headers).json()
-    assert unpaid["meta"]["total"] == 2  # Draft-এর status "unpaid"-ই থাকে
+    assert unpaid["meta"]["total"] == 2  # a Draft's payment status stays "unpaid"
 
     by_customer = shop.client.get(f"/api/v1/invoices?customer_id={customer['id']}", headers=shop.headers).json()
     assert by_customer["meta"]["total"] == 2
@@ -294,7 +294,7 @@ def test_invoices_list_is_open_to_returns_menu(client, db) -> None:
     headers = {"Authorization": f"Bearer {shop.token_for(salesman['email'])}"}
 
     assert shop.client.get("/api/v1/invoices", headers=headers).status_code == 200
-    # কিন্তু রিপোর্ট দেখতে Reports মেনু লাগে
+    # But viewing reports requires the Reports menu
     denied = shop.client.get("/api/v1/reports/sales", headers=headers)
     assert denied.status_code == 403
 

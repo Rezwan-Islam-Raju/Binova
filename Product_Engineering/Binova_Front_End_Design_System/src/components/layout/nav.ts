@@ -19,7 +19,7 @@ import {
 
 export type NavItem = { label: string; to: string; Icon: LucideIcon; adminOnly?: boolean };
 
-/** ফিচার প্ল্যানিংয়ের মডিউল অনুযায়ী সাইডবার */
+/** Sidebar items, per the modules in feature planning */
 export const PRIMARY_NAV: NavItem[] = [
     { label: 'Dashboard', to: '/app/dashboard', Icon: LayoutGrid },
     { label: 'Sales invoices', to: '/app/invoices', Icon: ReceiptText },

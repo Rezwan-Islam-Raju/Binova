@@ -1,4 +1,4 @@
-"""বিজনেস সেটিংসের বিজনেস লজিক (মডিউল ৪)।"""
+"""Business logic for business settings (Module 4)."""
 
 from fastapi import UploadFile
 from sqlalchemy import select
@@ -11,7 +11,7 @@ from app.utils.file_upload import delete_upload, save_image
 
 
 def get_settings(db: Session, tenant_id: int) -> BusinessSettings:
-    """রেজিস্ট্রেশনের সময়ই তৈরি হয়, তাই সবসময় থাকার কথা।"""
+    """Created at registration, so it should always exist."""
     settings = db.scalar(select(BusinessSettings).where(BusinessSettings.tenant_id == tenant_id))
     if settings is None:
         raise AppError(404, "not_found", "Business settings not found.")

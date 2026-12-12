@@ -1,4 +1,4 @@
-"""প্রোডাক্ট অ্যাট্রিবিউট: colors, units, sizes, weights — চারটার একই গঠন।"""
+"""Product attributes: colors, units, sizes, weights — all four share the same structure."""
 
 from sqlalchemy import Index, String, func
 from sqlalchemy.orm import Mapped, mapped_column
@@ -25,7 +25,7 @@ class Size(IdMixin, TimestampMixin, Base):
 
 
 class Weight(IdMixin, TimestampMixin, Base):
-    """এখনও কোনো টেবিল FK দিয়ে ব্যবহার করে না (ফিচার প্ল্যানিংয়ে খোলা প্রশ্ন)।"""
+    """No table uses it via FK yet (open question in feature planning)."""
 
     __tablename__ = "weights"
     tenant_id: Mapped[int] = tenant_fk("weights")
@@ -34,6 +34,6 @@ class Weight(IdMixin, TimestampMixin, Base):
 
 ATTRIBUTE_MODELS = {"colors": Color, "units": Unit, "sizes": Size, "weights": Weight}
 
-# কেস-ইনসেনসিটিভ ইউনিক নাম: "Red" = "red"
+# Case-insensitive unique names: "Red" = "red"
 for _table, _model in ATTRIBUTE_MODELS.items():
     Index(f"uq_{_table}_tenant_name", _model.tenant_id, func.lower(_model.name), unique=True)

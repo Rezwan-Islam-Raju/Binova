@@ -1,10 +1,10 @@
-"""pytest সেটআপ: আলাদা টেস্ট schema, migration, টেস্ট ক্লায়েন্ট।
+"""pytest setup: dedicated test schema, migrations, test client.
 
-গুরুত্বপূর্ণ ক্রম: `app.*` ইমপোর্ট হওয়ার আগেই `DATABASE_URL` টেস্ট schema-র দিকে ঘুরিয়ে দিতে হবে,
-কারণ `app/core/config.py` ইমপোর্টের সময়ই `.env` পড়ে একবার settings বানায়।
+Important order: `DATABASE_URL` must be pointed at the test schema BEFORE any `app.*` import,
+because `app/core/config.py` reads `.env` and builds settings once at import time.
 
-টেস্ট schema: একই PostgreSQL ডেটাবেসে `test_binova` (search_path), তাই আসল ডেটা ছোঁয়া হয় না।
-প্রতিটা টেস্ট ফাংশনের আগে সব টেবিল খালি হয়।
+Test schema: `test_binova` in the same PostgreSQL database (search_path), so real data is never touched.
+All tables are emptied before each test function.
 """
 
 import os
@@ -19,24 +19,24 @@ from sqlalchemy.orm import Session
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
 TEST_SCHEMA = "test_binova"
 
-# ---------- এনভায়রনমেন্ট: app ইমপোর্টের আগে ----------
+# ---------- Environment: before app imports ----------
 os.environ.setdefault("TEST_DATABASE_URL", "postgresql+asyncpg://postgres:rezwan1122@localhost:5432/binova")
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-not-for-production")
 os.environ.setdefault("APP_ENV", "local")
-os.environ.setdefault("SMTP_HOST", "")  # OTP ইমেইল না পাঠিয়ে লগে যাবে
+os.environ.setdefault("SMTP_HOST", "")  # OTP emails are not sent; they go to the log
 
-# আপলোড করা টেস্ট ছবি আসল `uploads/` ফোল্ডারে নয়, আলাদা জায়গায়
+# Uploaded test images go to a separate location, not the real `uploads/` folder
 _UPLOAD_DIR = Path(__file__).resolve().parent / ".uploads"
 os.environ.setdefault("UPLOAD_DIR", str(_UPLOAD_DIR))
 
 
 def _with_search_path(url: str, schema: str, driver: str) -> str:
-    """টেস্ট schema-তে যাওয়ার জন্য `search_path`।
+    """`search_path` to reach the test schema.
 
-    asyncpg: URL query-তে `server_settings` দিলে SQLAlchemy 2.1 তা টাপল করে `connect_args`-এ
-    পাঠায়, যা asyncpg আর মানে না (dict চায়)। তাই async URL অপরিবর্তিত রেখে
-    `app/core/database.py`-র connect_args-এ দিই।
-    psycopg: psycopg নিজেই `options=-csearch_path=...` query প্যারামিটার চেনে।
+    asyncpg: SQLAlchemy 2.1 turns `server_settings` in the URL query into a tuple in
+    `connect_args`, which asyncpg no longer understands (it wants a dict). So the async URL
+    is left unchanged and the setting is passed via connect_args in `app/core/database.py`.
+    psycopg: psycopg itself understands the `options=-csearch_path=...` query parameter.
     """
     if driver == "asyncpg":
         return url
@@ -59,7 +59,7 @@ def _run_sql(statement: str) -> None:
 
 
 def pytest_configure(config: pytest.Config) -> None:
-    """সব টেস্টের আগে: পরিষ্কার টেস্ট schema + Alembic migration (head)।"""
+    """Before all tests: a clean test schema + Alembic migrations (head)."""
     _run_sql(f"DROP SCHEMA IF EXISTS {TEST_SCHEMA} CASCADE")
     _run_sql(f"CREATE SCHEMA {TEST_SCHEMA}")
 
@@ -86,7 +86,7 @@ def tables() -> list[str]:
 
 @pytest.fixture(autouse=True)
 def clean_database(tables: list[str]) -> Iterator[None]:
-    """প্রতিটা টেস্ট আলাদা ডেটা নিয়ে চলে: আগে সব টেবিল খালি।"""
+    """Each test runs with separate data: empty all tables first."""
     if tables:
         joined = ", ".join(f'"{name}"' for name in tables)
         _run_sql(f"TRUNCATE {joined} RESTART IDENTITY CASCADE")
@@ -102,14 +102,14 @@ def app():
 
 @pytest.fixture()
 def client(app) -> Iterator[TestClient]:
-    # `with` দিলে lifespan চলার সঙ্গে সঙ্গে BackgroundTasks-ও টেস্টে সত্যিই চলে
+    # Using `with` runs the lifespan, so BackgroundTasks actually execute in tests
     with TestClient(app) as test_client:
         yield test_client
 
 
 @pytest.fixture()
 def db() -> Iterator[Session]:
-    """সরাসরি ডেটাবেসে SQL চালানোর জন্য sync session (টেস্ট fixture/seed)।"""
+    """Sync session for running SQL directly against the database (test fixtures/seeds)."""
     from sqlalchemy import create_engine
     from sqlalchemy.orm import Session
 

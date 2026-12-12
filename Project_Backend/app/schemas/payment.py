@@ -1,4 +1,4 @@
-"""পেমেন্ট মেথড ও কাস্টমার পেমেন্ট (মডিউল ১১)।"""
+"""Payment methods and customer payments (module 11)."""
 
 from datetime import date, datetime
 from decimal import Decimal
@@ -28,7 +28,7 @@ class PaymentMethodResponse(BaseModel):
     created_at: datetime
 
 
-# ---------- কাস্টমার পেমেন্ট (স্প্রিন্ট 10) ----------
+# ---------- Customer payments (sprint 10) ----------
 
 PaymentAmount = Annotated[Decimal, Field(gt=0, max_digits=14, decimal_places=2)]
 Note = Annotated[str | None, StringConstraints(strip_whitespace=True, max_length=1000)]
@@ -38,8 +38,8 @@ class PaymentCreate(BaseModel):
     invoice_id: int
     payment_method_id: int
     amount: PaymentAmount
-    payment_date: date | None = Field(default=None, description="না দিলে আজ (বিজনেসের টাইমজোনে)")
-    customer_id: int | None = Field(default=None, description="দিলে ইনভয়েসের কাস্টমারের সাথে মিলতে হবে")
+    payment_date: date | None = Field(default=None, description="Defaults to today (in the business timezone)")
+    customer_id: int | None = Field(default=None, description="If given, must match the invoice's customer")
     note: Note = None
 
 
@@ -56,7 +56,7 @@ class PaymentRef(BaseModel):
 
 
 class PaymentInvoiceState(BaseModel):
-    """পেমেন্টের পর ইনভয়েসের অবস্থা।"""
+    """Invoice state after a payment."""
 
     id: int
     invoice_no: str

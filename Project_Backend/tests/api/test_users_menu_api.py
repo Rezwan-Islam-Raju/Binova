@@ -1,4 +1,4 @@
-"""মডিউল ২ ও ৩ — ইউজার, রোল, মেনু পারমিশন।"""
+"""Modules 2 & 3 — Users, roles, menu permissions."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ def _shop(client, db) -> Shop:
     return Shop.new(client, seed=db)
 
 
-# ---------- মাই প্রোফাইল ----------
+# ---------- My profile ----------
 
 
 def test_profile_can_change_name_but_not_email(client, db) -> None:
@@ -23,7 +23,7 @@ def test_profile_can_change_name_but_not_email(client, db) -> None:
     assert updated.json()["name"] == "Rahman Traders"
     assert updated.json()["email"] == shop.user["email"]
 
-    # Email ফিল্ড স্কিমাতে নেই, তাই পাঠালেও বদলায় না
+    # The email field is not in the schema, so it is ignored even if sent
     ignored = client.patch("/api/v1/users/me", json={"name": "Again", "email": unique_email()}, headers=shop.headers)
     assert ignored.status_code == 200
     assert ignored.json()["email"] == shop.user["email"]
@@ -68,7 +68,7 @@ def test_change_password_validates_length(client, db) -> None:
     assert error_code(response) == "validation_error"
 
 
-# ---------- ইউজার ম্যানেজমেন্ট (Admin) ----------
+# ---------- User management (Admin) ----------
 
 
 def test_roles_list(client, db) -> None:
@@ -88,7 +88,7 @@ def test_create_user_copies_role_default_menus(client, db) -> None:
     menus = client.get(f"/api/v1/users/{salesman['id']}/menus", headers=shop.headers).json()["menus"]
     assert {menu["name"] for menu in menus} == {"Dashboard", "Sales invoices", "Payments", "Returns", "Customers"}
 
-    # নতুন ইউজার লগইন করতে পারে এবং নিজের মেনু দেখে
+    # The new user can log in and sees their own menus
     salesman_token = shop.token_for(salesman["email"])
     me = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {salesman_token}"}).json()
     assert len(me["menus"]) == 5
@@ -175,7 +175,7 @@ def test_delete_user_refuses_when_user_created_records(client, db) -> None:
     shop = _shop(client, db)
     stock = shop.shop_with_stock()
     owner = shop.new_user(role="salesman", name="Layer Owner")
-    # Admin একজন Salesman-কে আবারও Stock মেনু দিচ্ছেন, তবেই সে স্টক লেয়ার তৈরি করতে পারবে
+    # The admin is granting the Stock menu to a salesman so he can create stock layers
     client.put(
         f"/api/v1/users/{owner['id']}/menus",
         json={"menu_ids": [
@@ -197,7 +197,7 @@ def test_delete_user_refuses_when_user_created_records(client, db) -> None:
     blocked = client.delete(f"/api/v1/users/{owner['id']}", headers=shop.headers)
     assert blocked.status_code == 409
     assert error_code(blocked) == "user_has_records"
-    # রেকর্ড থাকলে ডিলিট নয়, কিন্তু Inactive করা যায়
+    # With records present, delete is refused but the user can be deactivated
     assert client.patch(f"/api/v1/users/{owner['id']}/status", json={"status": "inactive"}, headers=shop.headers).status_code == 200
 
 
@@ -225,7 +225,7 @@ def test_other_tenants_users_are_not_visible(client, db) -> None:
     assert listed["items"] == []
 
 
-# ---------- মেনু পারমিশন ----------
+# ---------- Menu permissions ----------
 
 
 def test_menu_permissions_are_admin_only(client, db) -> None:
@@ -249,7 +249,7 @@ def test_menu_tree_and_role_defaults(client, db) -> None:
     tree = client.get("/api/v1/menus", headers=shop.headers).json()
     products = next(node for node in tree if node["name"] == "Products")
     assert [child["name"] for child in products["children"]] == ["Categories", "Attributes"]
-    assert len(tree) == 10  # ১৫টা মেনুর মধ্যে ৫টা সাব-মেনু
+    assert len(tree) == 10  # 5 of the 15 menus are sub-menus
 
     defaults = client.get("/api/v1/role-default-menus/salesman", headers=shop.headers).json()
     assert defaults["role"] == "salesman"
@@ -269,7 +269,7 @@ def test_replacing_user_menus_adds_parent_and_guards_api(client, db) -> None:
     assert denied.status_code == 403
     assert error_code(denied) == "menu_access_denied"
 
-    # Categories (সাব-মেনু) দিলে Products (প্যারেন্ট) নিজে থেকে যোগ হয়
+    # Giving the Categories (sub-menu) also adds Products (its parent) automatically
     replaced = client.put(
         f"/api/v1/users/{salesman['id']}/menus",
         json={"menu_ids": [MENU_ID_BY_NAME["Categories"], MENU_ID_BY_NAME["Products"]]},
@@ -279,12 +279,12 @@ def test_replacing_user_menus_adds_parent_and_guards_api(client, db) -> None:
     assert {menu["name"] for menu in replaced.json()["menus"]} == {"Products", "Categories"}
 
     assert client.get("/api/v1/categories", headers=salesman_headers).status_code == 200
-    # এখন Payments মেনু নেই
+    # Now the Payments menu is gone
     missing = client.get("/api/v1/payments", headers=salesman_headers)
     assert missing.status_code == 403
     assert error_code(missing) == "menu_access_denied"
 
-    # শুধু সাব-মেনু পাঠালেও প্যারেন্ট আসে
+    # Even sending only the sub-menu brings its parent along
     only_child = client.put(
         f"/api/v1/users/{salesman['id']}/menus",
         json={"menu_ids": [MENU_ID_BY_NAME["Attributes"]]},
@@ -299,7 +299,7 @@ def test_replacing_user_menus_adds_parent_and_guards_api(client, db) -> None:
     bad_body = client.put(f"/api/v1/users/{salesman['id']}/menus", json={}, headers=shop.headers)
     assert bad_body.status_code == 422
 
-    # মেনু বদলের পর সাইডবার (auth/me) বদলে যায়
+    # After the menu change, the sidebar (auth/me) changes too
     me = client.get("/api/v1/auth/me", headers=salesman_headers).json()
     assert {menu["name"] for menu in me["menus"]} == {"Products", "Attributes"}
 

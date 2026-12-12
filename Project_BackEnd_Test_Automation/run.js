@@ -17,7 +17,7 @@ try {
 } catch (error) {
   runner.addFailure({
     stepId: "00.01",
-    stepName: "OpenAPI কন্ট্রাক্ট লোড",
+    stepName: "Load OpenAPI contract",
     message: `OpenAPI contract unavailable: ${error.message}`,
   });
 }

@@ -1,4 +1,4 @@
-"""v1-এর সব রাউটার এখানে যুক্ত হয়।"""
+"""All v1 routers are registered here."""
 
 from fastapi import APIRouter
 

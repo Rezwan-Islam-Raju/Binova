@@ -26,7 +26,7 @@ const PERIODS: { value: Period; label: string }[] = [
     { value: 'month', label: 'This month' },
 ];
 
-/** পিরিয়ড অনুযায়ী নমুনা সংখ্যা */
+/** Sample figures per period */
 const KPIS: Record<Period, { sales: number; profit: number; vat: number; due: number; expense: number; returns: number; wastage: number; completed: number; drafts: number }> = {
     today: { sales: 21300, profit: 5120, vat: 1065, due: 6400, expense: 1800, returns: 450, wastage: 0, completed: 14, drafts: 3 },
     week: { sales: 118600, profit: 27940, vat: 5930, due: 18360, expense: 12400, returns: 2100, wastage: 640, completed: 86, drafts: 3 },
@@ -39,7 +39,7 @@ export function DashboardPage() {
     const [period, setPeriod] = useState<Period>('week');
     const [loading, setLoading] = useState(true);
 
-    // প্রথমবার স্কেলেটন দেখানো, তারপর ডেটা
+    // Show the skeleton on first load, then the data
     useEffect(() => {
         const t = window.setTimeout(() => setLoading(false), 900);
         return () => window.clearTimeout(t);

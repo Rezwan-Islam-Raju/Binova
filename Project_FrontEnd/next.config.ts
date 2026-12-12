@@ -14,8 +14,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
-  // /uploads/... (লোগো, ছবি) rewrite নয়, app/uploads/[...path]/route.ts:
-  // rewrite বিল্ডের সময় ঠিকানা বসিয়ে দেয়, route handler চালানোর সময় env পড়ে (একই ইমেজ সব জায়গায়)
+  // /uploads/... (logo, images): not a rewrite but app/uploads/[...path]/route.ts:
+  // a rewrite fixes the address at build time; a route handler reads env at run time (same image everywhere)
 };
 
 export default nextConfig;

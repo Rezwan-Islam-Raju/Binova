@@ -26,7 +26,7 @@ class SalesInvoice(IdMixin, TimestampMixin, Base):
     sub_total: Mapped[Decimal] = money()
     invoice_discount_amount: Mapped[Decimal] = money()
     taxable_amount: Mapped[Decimal] = money()  # sub_total − invoice_discount_amount
-    vat_rate: Mapped[Decimal] = mapped_column(PERCENT, nullable=False, server_default=text("0"))  # তৈরির সময়ের VAT %
+    vat_rate: Mapped[Decimal] = mapped_column(PERCENT, nullable=False, server_default=text("0"))  # VAT rate % at creation time
     vat_amount: Mapped[Decimal] = money()  # taxable_amount × vat_rate ÷ 100
     grand_total: Mapped[Decimal] = money()  # taxable_amount + vat_amount
     paid_amount: Mapped[Decimal] = money()
@@ -62,7 +62,7 @@ class SalesInvoiceItem(IdMixin, TimestampMixin, Base):
 
     tenant_id: Mapped[int] = tenant_fk("sales_invoice_items")
     invoice_id: Mapped[int] = fk("sales_invoices.id", "fk_sales_invoice_items_invoice", ondelete="CASCADE")
-    # সেলস হিস্ট্রি থাকলে প্রোডাক্ট ডিলিট আটকাবে
+    # If there's sales history, this will block deleting the product
     product_id: Mapped[int] = fk("products.id", "fk_sales_invoice_items_product", ondelete="RESTRICT")
     quantity: Mapped[Decimal] = mapped_column(QUANTITY, nullable=False)
     unit_price: Mapped[Decimal] = money(default=False)
@@ -83,8 +83,8 @@ Index("ix_sales_invoice_items_product", SalesInvoiceItem.product_id)
 
 
 class InvoiceItemStockAllocation(IdMixin, TimestampMixin, Base):
-    """FIFO: কোন ইনভয়েস লাইনে কোন লেয়ার থেকে কত পরিমাণ, কত cost-এ গেছে।
-    sales_invoice_items ↔ stock_layers-এর many-to-many সংযোগ।"""
+    """FIFO: which quantity of which layer went into which invoice line, at what cost.
+    Many-to-many link between sales_invoice_items and stock_layers."""
 
     __tablename__ = "invoice_item_stock_allocations"
     __table_args__ = (
@@ -96,7 +96,7 @@ class InvoiceItemStockAllocation(IdMixin, TimestampMixin, Base):
     invoice_item_id: Mapped[int] = fk("sales_invoice_items.id", "fk_allocations_invoice_item", ondelete="CASCADE")
     stock_layer_id: Mapped[int] = fk("stock_layers.id", "fk_allocations_stock_layer", ondelete="RESTRICT")
     quantity: Mapped[Decimal] = mapped_column(QUANTITY, nullable=False)
-    unit_cost: Mapped[Decimal] = money(default=False)  # লেয়ারের purchase_unit_cost-এর কপি (COGS)
+    unit_cost: Mapped[Decimal] = money(default=False)  # copy of the layer's purchase_unit_cost (COGS)
     returned_quantity: Mapped[Decimal] = mapped_column(QUANTITY, nullable=False, server_default=text("0"))
 
     invoice_item = relationship("SalesInvoiceItem", back_populates="allocations")

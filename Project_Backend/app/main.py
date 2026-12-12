@@ -1,4 +1,4 @@
-"""FastAPI অ্যাপের শুরু।"""
+"""FastAPI app entrypoint."""
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -18,28 +18,28 @@ from app.core.errors import register_error_handlers
 from app.schemas.common import HealthResponse
 
 API_DESCRIPTION = """
-Binova: মাল্টি-টেন্যান্ট ইনভেন্টরি, সেলস ও FIFO স্টক।
+Binova: multi-tenant inventory, sales and FIFO stock.
 
-**লগইন:** `POST /api/v1/auth/login` → `access_token`। এরপর প্রতিটা রিকোয়েস্টে `Authorization: Bearer <token>`।
-উপরের **Authorize** বাটনে টোকেন দিলে Swagger থেকেই চালানো যাবে।
+**Login:** `POST /api/v1/auth/login` → `access_token`. Then send `Authorization: Bearer <token>` on every request.
+Use the **Authorize** button above to paste the token and call endpoints directly from Swagger.
 
-**মাল্টি-টেন্যান্ট:** বিজনেস (tenant) সবসময় টোকেন থেকে আসে, বডিতে কখনো নয়।
-অন্য বিজনেসের রেকর্ড চাইলে 404; বডিতে অন্য বিজনেসের id দিলে 422 `invalid_reference`।
+**Multi-tenant:** the business (tenant) always comes from the token, never from the request body.
+Requesting another business's records returns 404; sending another business's id in the body returns 422 `invalid_reference`.
 
-**অ্যাক্সেস:** Admin সব পারে। অন্যরা শুধু নিজের মেনুর API; মেনু না থাকলে 403 `menu_access_denied`; Admin-only API-তে 403 `admin_only`।
+**Access:** Admin can do everything. Other roles only reach APIs under their own menus; no menu → 403 `menu_access_denied`; Admin-only APIs → 403 `admin_only`.
 
-**এরর ফরম্যাট (সব জায়গায় একই):**
+**Error format (same everywhere):**
 ```json
 {"error": {"code": "insufficient_stock", "message": "…", "details": {}}}
 ```
-400 ভুল OTP বা পাসওয়ার্ড · 401 লগইন নেই/মেয়াদ শেষ · 403 অনুমতি নেই · 404 পাওয়া যায়নি · 409 নিয়ম ভাঙা (ডুপ্লিকেট, স্টক কম, Completed) ·
-422 ইনপুট ভুল (`validation_error`, `details` = `[{field, message}]`) · 429 বেশি চেষ্টা।
+400 wrong OTP or password · 401 not logged in / expired · 403 no permission · 404 not found · 409 rule violation (duplicate, low stock, Completed) ·
+422 invalid input (`validation_error`, `details` = `[{field, message}]`) · 429 too many attempts.
 
-**টাকা:** সব টাকা স্ট্রিং, ২ দশমিক (`"1250.00"`); পরিমাণও স্ট্রিং (৩ দশমিক পর্যন্ত)। হিসাব সবসময় ব্যাকএন্ডে।
+**Money:** all amounts are strings with 2 decimals (`"1250.00"`); quantities are strings too (up to 3 decimals). All math happens on the backend.
 
-**তারিখ:** `YYYY-MM-DD`, "আজ" = Asia/Dhaka। রিপোর্টে `period` বা `from` + `to`।
+**Dates:** `YYYY-MM-DD`, "today" = Asia/Dhaka. Reports take `period` or `from` + `to`.
 
-**লিস্ট:** `page` (১ থেকে), `per_page` (সর্বোচ্চ ১০০), `search`; উত্তরে `items` ও `meta`।
+**Lists:** `page` (from 1), `per_page` (max 100), `search`; responses contain `items` and `meta`.
 """
 
 
@@ -57,15 +57,21 @@ def create_app() -> FastAPI:
         version=settings.APP_VERSION,
         description=API_DESCRIPTION,
         lifespan=lifespan,
-        # Production-এ Swagger ও স্পেক বন্ধ (ফ্রন্টএন্ড docs/openapi.json ব্যবহার করবে)
+        # Disable Swagger & spec in production (frontend will use docs/openapi.json)
         openapi_url=None if settings.is_production else "/openapi.json",
         docs_url=None if settings.is_production else "/docs",
         redoc_url=None if settings.is_production else "/redoc",
     )
 
+    orgins =[
+        "http.//localhost:3000",
+        "http.//127.0.0.1:3000",
+    ]
+
+
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=settings.cors_origins_list,
+        allow_origins=orgins,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
@@ -74,13 +80,13 @@ def create_app() -> FastAPI:
     register_error_handlers(app)
     app.include_router(api_router, prefix=settings.API_V1_PREFIX)
 
-    # আপলোড করা লোগো ও ইমেজ: /uploads/<folder>/<file>
+    # Uploaded logos & images: /uploads/<folder>/<file>
     Path(settings.UPLOAD_DIR).mkdir(parents=True, exist_ok=True)
     app.mount("/uploads", StaticFiles(directory=settings.UPLOAD_DIR), name="uploads")
 
     @app.get("/health", response_model=HealthResponse, tags=["System"])
     async def health(db: DbSession, response: Response) -> HealthResponse:
-        """সার্ভার ও ডেটাবেস চালু আছে কি না (Docker healthcheck)।"""
+        """Check whether the server and database are up (Docker healthcheck)."""
         try:
             await db.execute(text("SELECT 1"))
             database = "ok"

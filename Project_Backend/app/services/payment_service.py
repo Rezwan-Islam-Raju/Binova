@@ -1,13 +1,13 @@
-"""পেমেন্টের বিজনেস লজিক (মডিউল ১১)।
+"""Business logic for payments (Module 11).
 
-স্প্রিন্ট 8: পেমেন্ট মেথড (CRUD, নাম কেস-ইনসেনসিটিভ ইউনিক, ব্যবহৃত হলে ডিলিট নয়)
-স্প্রিন্ট 10: কাস্টমার পেমেন্ট
-  - শুধু Completed / Returned ইনভয়েসে
-  - পেমেন্টের কাস্টমার = ইনভয়েসের কাস্টমার
-  - Due-এর বেশি নয়; Inactive মেথডে নয়
-  - প্রতিটা পরিবর্তনের পর ইনভয়েসের Paid = সব পেমেন্টের যোগফল (আবার হিসাব),
-    তারপর Due, পেমেন্ট স্ট্যাটাস ও কাস্টমারের হিসাব
-  - ইনভয়েস `FOR UPDATE` দিয়ে লক: একসাথে দুটো পেমেন্টেও Due ছাড়ায় না
+Sprint 8: payment methods (CRUD, case-insensitive unique name, can't be deleted while in use)
+Sprint 10: customer payments
+  - Only on Completed / Returned invoices
+  - The payment's customer = the invoice's customer
+  - Not more than Due; not with an Inactive method
+  - After every change, invoice Paid = sum of all payments (recalculated),
+    then Due, payment status and customer totals
+  - Invoice locked with `FOR UPDATE`: two simultaneous payments can't exceed Due
 """
 
 from dataclasses import dataclass
@@ -30,7 +30,7 @@ DEFAULT_METHODS = ("Cash", "bKash", "Card")
 
 
 def create_default_methods(db: Session, tenant_id: int) -> None:
-    """রেজিস্ট্রেশনের সময় (commit করে না)।"""
+    """At registration (does not commit)."""
     db.add_all(PaymentMethod(tenant_id=tenant_id, name=name) for name in DEFAULT_METHODS)
 
 
@@ -94,7 +94,7 @@ def delete_method(db: Session, tenant_id: int, method_id: int) -> None:
     db.commit()
 
 
-# ---------- কাস্টমার পেমেন্ট ----------
+# ---------- Customer payments ----------
 
 PAYABLE_STATUSES = ("completed", "returned")
 
@@ -112,7 +112,7 @@ def _lock_invoice(db: Session, tenant_id: int, invoice_id: int) -> SalesInvoice:
         select(SalesInvoice)
         .where(SalesInvoice.id == invoice_id, SalesInvoice.tenant_id == tenant_id)
         .with_for_update()
-        .execution_options(populate_existing=True)  # লকের পর সবসময় ডেটাবেসের সর্বশেষ মান
+        .execution_options(populate_existing=True)  # always the latest value from the database after the lock
     )
     if invoice is None:
         raise AppError(422, "invalid_reference", "Invoice not found.", {"field": "invoice_id"})
@@ -131,8 +131,8 @@ def _active_method(db: Session, tenant_id: int, method_id: int) -> PaymentMethod
 
 
 def _sync_invoice(db: Session, invoice: SalesInvoice) -> None:
-    """Paid = সব পেমেন্টের যোগফল → Due ও স্ট্যাটাস → কাস্টমারের হিসাব (commit করে না)।"""
-    from app.services.invoice_service import refresh_amounts  # circular import এড়াতে
+    """Paid = sum of all payments -> Due & status -> customer totals (does not commit)."""
+    from app.services.invoice_service import refresh_amounts  # avoid circular import
 
     db.flush()
     invoice.paid_amount = db.scalar(
@@ -144,14 +144,14 @@ def _sync_invoice(db: Session, invoice: SalesInvoice) -> None:
 
 
 def _ensure_within_due(invoice: SalesInvoice, amount: Decimal, already_counted: Decimal = Decimal("0")) -> None:
-    """already_counted: আপডেটের সময় এই পেমেন্টের পুরনো অঙ্ক (সেটা ফেরত ধরে হিসাব)।"""
+    """already_counted: on update, the payment's old amount (subtracted back so it's excluded from the calculation)."""
     available = invoice.due_amount + already_counted
     if amount > available:
         raise AppError(422, "amount_exceeds_due", f"Amount is more than the due ({available}).", {"due": str(available)})
 
 
 def _view(db: Session, payment: CustomerPayment) -> PaymentView:
-    db.refresh(payment)  # রেসপন্স সবসময় ডেটাবেসে যা সেভ হয়েছে তা-ই
+    db.refresh(payment)  # response always reflects what was saved to the database
     return PaymentView(
         payment,
         db.get(PaymentMethod, payment.payment_method_id),

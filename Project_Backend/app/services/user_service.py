@@ -1,10 +1,10 @@
-"""ইউজার ও রোলের বিজনেস লজিক (মডিউল ২)।
+"""Business logic for users and roles (Module 2).
 
-নিয়ম:
-- সব কাজ শুধু নিজের টেন্যান্টের ইউজারের উপর
-- Email কখনও বদলানো যায় না
-- Admin নিজের রোল বদলাতে, নিজেকে Inactive বা ডিলিট করতে পারে না (নিজেকে আটকে ফেলা রোধ)
-- রোল বদলালে মেনু নতুন রোলের ডিফল্টে রিসেট হয়
+Rules:
+- All actions only on users within your own tenant
+- Email can never be changed
+- An admin can't change their own role, or deactivate/delete themselves (prevents locking yourself out)
+- Changing role resets menus to the new role's defaults
 """
 
 from sqlalchemy import delete, func, or_, select
@@ -24,7 +24,7 @@ ROLES = [
 ]
 
 
-# ---------- মাই প্রোফাইল ----------
+# ---------- My profile ----------
 
 
 def update_profile(db: Session, user: User, *, name: str) -> User:
@@ -43,7 +43,7 @@ def change_password(db: Session, user: User, *, current_password: str, new_passw
     db.commit()
 
 
-# ---------- ইউজার ম্যানেজমেন্ট (Admin) ----------
+# ---------- User management (Admin) ----------
 
 
 def list_users(
@@ -88,7 +88,7 @@ def update_user(db: Session, actor: User, user_id: int, *, name: str | None, rol
     if role is not None and role != user.role:
         _ensure_not_self(actor, user, "change the role of")
         user.role = role
-        # নতুন রোলের ডিফল্ট মেনু; দরকার হলে পরে Menu permissions থেকে বদলানো যায়
+        # The new role's default menus; can be changed later in Menu permissions
         db.execute(delete(UserMenu).where(UserMenu.user_id == user.id))
         copy_role_default_menus(db, user)
     db.commit()
@@ -113,6 +113,6 @@ def delete_user(db: Session, actor: User, user_id: int) -> None:
         db.delete(user)
         db.commit()
     except IntegrityError as exc:
-        # এই ইউজার ইনভয়েস, স্টক, পেমেন্ট ইত্যাদি তৈরি করেছে: রেকর্ড রাখতে ডিলিট নয়
+        # This user has created invoices, stock, payments etc: no delete to preserve records
         db.rollback()
         raise AppError(409, "user_has_records", "This user has created records. Deactivate the user instead.") from exc

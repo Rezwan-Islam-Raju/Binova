@@ -1,6 +1,6 @@
-// গাইডলাইন ১: Playwright + Chromium, headless: false
-// গাইডলাইন ৭: একটাই Chromium জানালা — আসল ব্রাউজার CDP দিয়ে চালু থাকে (.state/chrome-profile),
-// দিন শেষ হলেও বন্ধ হয় না; এই কনফিগের `page` ফিক্সচার scripts/lib/browser.js থেকে সেই জানালটাই দেয়।
+// Guideline 1: Playwright + Chromium, headless: false
+// Guideline 7: a single Chromium window — the real browser stays open via CDP (.state/chrome-profile),
+// not closed even at end of day; this config's `page` fixture (scripts/lib/browser.js) reuses that same window.
 const { defineConfig } = require("@playwright/test");
 
 const baseURL = process.env.E2E_BASE_URL || "http://localhost:3002";
@@ -8,7 +8,7 @@ const baseURL = process.env.E2E_BASE_URL || "http://localhost:3002";
 module.exports = defineConfig({
   testDir: "scripts",
   testMatch: "**/*.spec.js",
-  // গাইডলাইন ৭: সব টেস্ট একটাই জানালার একই ট্যাবে, একটার পর একটা
+  // Guideline 7: all tests run one after another in the same tab of the same window
   fullyParallel: false,
   workers: 1,
   forbidOnly: !!process.env.CI,
@@ -23,7 +23,7 @@ module.exports = defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
-  // ফ্রন্টএন্ড dev সার্ভার চালু না থাকলে চালু করে দেয়
+  // Start the frontend dev server if it is not already running
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {

@@ -1,4 +1,4 @@
-"""মেনু পারমিশনের বিজনেস লজিক (মডিউল ৩)।"""
+"""Business logic for menu permissions (Module 3)."""
 
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
@@ -21,7 +21,7 @@ def user_has_menu(db: Session, user_id: int, menu_name: str) -> bool:
 
 
 def menu_tree(db: Session) -> list[dict]:
-    """সিস্টেমের সব মেনু, প্যারেন্ট → সাব-মেনু আকারে।"""
+    """All system menus, in parent -> sub-menu form."""
     menus = list(db.scalars(select(Menu).order_by(Menu.position, Menu.id)))
     nodes = {m.id: {"id": m.id, "name": m.name, "position": m.position, "children": []} for m in menus}
     roots = []
@@ -38,9 +38,9 @@ def list_user_menus(db: Session, user: User) -> list[Menu]:
 
 
 def replace_user_menus(db: Session, user: User, menu_ids: list[int]) -> list[Menu]:
-    """ইউজারের মেনু তালিকা পুরোপুরি বদলে দেওয়া।
+    """Replace the user's entire menu list.
 
-    কোনো সাব-মেনু দিলে তার প্যারেন্ট মেনু নিজে থেকেই যোগ হয় (না হলে সাইডবারে দেখানো যায় না)।
+    Giving a sub-menu automatically adds its parent (otherwise it can't be shown in the sidebar).
     """
     wanted = set(menu_ids)
     found = {m.id: m for m in db.scalars(select(Menu).where(Menu.id.in_(wanted)))} if wanted else {}

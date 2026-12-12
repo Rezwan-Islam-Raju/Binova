@@ -1,4 +1,4 @@
-"""প্রোডাক্ট (মডিউল ৭)।"""
+"""Product (module 7)."""
 
 from datetime import datetime
 from decimal import Decimal
@@ -12,7 +12,7 @@ ProductStatus = Literal["active", "inactive"]
 
 
 class ProductCreate(BaseModel):
-    """কোড পাঠাতে হয় না; ব্যাকএন্ড নিজে তৈরি করে।"""
+    """The code must not be sent; the backend generates it."""
 
     name: ProductName
     category_id: int
@@ -24,7 +24,7 @@ class ProductCreate(BaseModel):
 
 
 class ProductUpdate(BaseModel):
-    """যে ফিল্ড পাঠানো হবে শুধু সেটাই বদলাবে। অ্যাট্রিবিউট সরাতে null পাঠান।"""
+    """Only sent fields are changed. Send null to remove an attribute."""
 
     name: ProductName | None = None
     category_id: int | None = None
@@ -39,8 +39,8 @@ class ProductStatusUpdate(BaseModel):
 
 
 class ProductReorder(BaseModel):
-    """Drag & Drop: যে প্রোডাক্টগুলো সাজানো হলো, নতুন ক্রমে।
-    এগুলো নিজেদের আগের জায়গাগুলোর মধ্যেই অদলবদল হয় (পেজ বা ক্যাটাগরি ধরে সাজানো যায়)।"""
+    """Drag & Drop: the products that were reordered, in their new order.
+    They swap only within their own previous positions (can be sorted by page or category)."""
 
     ids: Annotated[list[int], Field(min_length=1, max_length=500)]
 
@@ -64,7 +64,7 @@ class ProductResponse(BaseModel):
     image_url: str | None
     status: ProductStatus
     position: int
-    stock: Decimal = Field(description="সব FIFO লেয়ারের remaining_quantity যোগফল")
-    is_low_stock: bool = Field(description="স্টক বিজনেস সেটিংসের Lowest Quantity-র সমান বা কম")
+    stock: Decimal = Field(description="Sum of remaining_quantity across all FIFO layers")
+    is_low_stock: bool = Field(description="Stock is at or below the Lowest Quantity in business settings")
     created_at: datetime
     updated_at: datetime

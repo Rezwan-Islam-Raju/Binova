@@ -15,9 +15,9 @@ class Product(IdMixin, TimestampMixin, Base):
     )
 
     tenant_id: Mapped[int] = tenant_fk("products")
-    code: Mapped[str] = mapped_column(String(30), nullable=False)  # ব্যাকএন্ডে অটো-জেনারেটেড
+    code: Mapped[str] = mapped_column(String(30), nullable=False)  # auto-generated in the backend
     name: Mapped[str] = mapped_column(String(150), nullable=False)
-    # প্রোডাক্ট থাকলে ক্যাটাগরি / অ্যাট্রিবিউট ডিলিট আটকাবে
+    # If products exist, this will block deleting the category / attribute
     category_id: Mapped[int] = fk("categories.id", "fk_products_category", ondelete="RESTRICT")
     unit_id: Mapped[int | None] = fk("units.id", "fk_products_unit", nullable=True, ondelete="RESTRICT")
     color_id: Mapped[int | None] = fk("colors.id", "fk_products_color", nullable=True, ondelete="RESTRICT")

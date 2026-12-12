@@ -12,7 +12,7 @@ type ThemeContextValue = {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-/** index.html-এর স্ক্রিপ্ট আগেই data-theme বসিয়ে দেয়; এখানে শুধু সেটা পড়া হয় */
+/** index.html's script sets data-theme ahead of time; here we only read it */
 function readTheme(): ThemeMode {
     if (typeof document === 'undefined') return 'dark';
     return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
@@ -33,7 +33,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         try {
             localStorage.setItem(STORAGE_KEY, next);
         } catch {
-            /* private mode: থিম শুধু এই সেশনে থাকবে */
+            /* private mode: theme persists only for this session */
         }
         applyTheme(next);
     }, []);

@@ -1,39 +1,39 @@
 # Demo data — day-1 … day-5
 
-গাইডলাইন ৩ ও ৪: সব Playwright স্ক্রিপ্ট (`scripts/day-N/*.spec.js`) এই ফোল্ডারের
-JSON থেকে ডেটা পড়ে — স্ক্রিপ্টে ডেটা হাতে লেখা নেই।
+Guidelines 3 & 4: every Playwright script (`scripts/day-N/*.spec.js`) reads its data
+from the JSON files in this folder — no data is hand-written inside the scripts.
 
-## গল্প (৫ দিনের ব্যবহার)
+## The story (5 days of use)
 
-দোকান: **Rahman General Store** (ডা, বাংলাদেশ) — মালিক/অ্যাডমিন **Rahim Uddin**
-(`rahim@rahmangeneral.com` / `Rahim@2026`)।
+Shop: **Rahman General Store** (Dhaka, Bangladesh) — owner/admin **Rahim Uddin**
+(`rahim@rahmangeneral.com` / `Rahim@2026`).
 
-| দিন | ফোল্ডার | যা ঘটে |
+| Day | Folder | What happens |
 |---|---|---|
-| day-1 | `auth.json`, `users.json`, `categories.json`, `attributes.json`, `business.json` (+`logo.png`), `expense-categories.json`, `payment-methods.json` | নতুন দোকান রেজিস্টার → Admin তৈরি; ২ Manager + ২ Salesman; সবার মেনু অ্যাক্সেস (দেওয়া/সরানো/ডিফল্টে ফেরানো + প্রত্যেকে লগইন করে sidebar দেখা); ১০ ক্যাটাগরি; অ্যাট্রিবিউট (unit/color/size/weight); বিজনেস সেটিংস + লোগো; ১০ এক্সপেন্স ক্যাটাগরি; পেমেন্ট মেথড |
-| day-2 | `products.json`, `stock.json` | ১০+ প্রোডাক্ট তৈরি (+১টা ডিলিট); প্রতিটার জন্য FIFO স্টক লেয়ার (কিছু প্রোডাক্টে ২ লেয়ার = আলাদা ক্রয়দাম); লেয়ার এডিট/ডিলিট |
-| day-3 | `customers.json`, `invoices.json` | ১০ কাস্টমার (+১টা ডিলিট); ৭টা বিক্রি — walk-in নগদ, বাকি/আংশিক পরে; ১টা draft → এডিট → complete |
-| day-4 | `payments.json`, `returns.json`, `expenses.json` | পেমেন্ট: পুরো/আংশিক/বাকি/পরে আদায় + ১টা এডিট + ১টা ডিলিট; রিটার্ন: Restock + Wastage; ১৩টা খরচ |
-| day-5 | `collections.json` | বাকি আদায় (পুরো বাকিটা); আরো ২টা বিক্রি + ১টা খরচ; তারপর ড্যাশবোর্ড/রিপোর্ট মিলানো |
+| day-1 | `auth.json`, `users.json`, `categories.json`, `attributes.json`, `business.json` (+`logo.png`), `expense-categories.json`, `payment-methods.json` | Register a new shop → Admin created; 2 Managers + 2 Salesmen; menu access for everyone (give/remove/restore to default + each logs in and checks the sidebar); 10 categories; attributes (unit/color/size/weight); business settings + logo; 10 expense categories; payment methods |
+| day-2 | `products.json`, `stock.json` | 10+ products created (+1 deleted); FIFO stock layers for each (some products have 2 layers = different purchase prices); layer edit/delete |
+| day-3 | `customers.json`, `invoices.json` | 10 customers (+1 deleted); 7 sales — walk-in cash, rest due/partial later; 1 draft → edit → complete |
+| day-4 | `payments.json`, `returns.json`, `expenses.json` | Payments: full/partial/due/collected later + 1 edit + 1 delete; returns: Restock + Wastage; 13 expenses |
+| day-5 | `collections.json` | Due collection (the whole remaining balance); 2 more sales + 1 expense; then dashboard/report reconciliation |
 
-## ফাইলের গঠন
+## File structure
 
-- প্রতিটা ফিচারের আলাদা JSON (`products.json`, `invoices.json` …)।
-- অ্যারে = সেই ফিচারের প্রতিটা রেকর্ড ক্রমে।
-- `"key"` = স্পেকের ভেতরে রেফারেন্স (যেমন `inv-jamal`) — পরের দিনের
-  payment/return/collection স্পেক ইনভয়েসকে এই key দিয়ে খোঁজে।
-- তারিখ: `"date": { "daysAgo": N }` বা `"stock_date": { "daysAgo": N }` —
-  স্পেকের side-এ আজকের (Asia/Dhaka) তারিখ থেকে হিসাব হয়।
-- `"amount": "full"` = ওই ইনভয়েসের পুরো due amount।
-- `"delete": true` / `"action": "delete"` / `"draft": true` = ওই রেকর্ডে
-  বিশেষ কাজ (ডিলিট / ড্রাফট বানিয়ে পরে complete)।
-- ফিচারটা ওই দিনে না থাকলে ফাইলটাই থাকে না — `loadDay(n)` শুধু যা আছে তা দেয়।
+- One separate JSON per feature (`products.json`, `invoices.json` …).
+- An array = each record of that feature, in order.
+- `"key"` = reference inside the spec (e.g. `inv-jamal`) — the payment/return/collection
+  specs of later days find the invoice by this key.
+- Dates: `"date": { "daysAgo": N }` or `"stock_date": { "daysAgo": N }` —
+  computed on the spec side relative to today's date (Asia/Dhaka).
+- `"amount": "full"` = the invoice's entire due amount.
+- `"delete": true` / `"action": "delete"` / `"draft": true` = a special action
+  for that record (delete / create as draft then complete later).
+- If a feature doesn't exist that day, the file simply isn't there — `loadDay(n)` returns only what exists.
 
 ## run
 
 ```bash
-npm run day1     # day-1ের সব spec
+npm run day1     # all specs of day-1
 npm run day2
 ...
-npm run days     # day-1 → day-5 একসাথে (একই Chromium window)
+npm run days     # day-1 → day-5 together (same Chromium window)
 ```

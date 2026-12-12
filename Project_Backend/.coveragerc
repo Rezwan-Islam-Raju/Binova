@@ -1,5 +1,5 @@
 [run]
-; pytest.ini-তে --cov=app দেওয়া আছে; এখানে শুধু কী কী বাদ যাবে তা নির্ধারণ করা হয়।
+; --cov=app is set in pytest.ini; this file only defines what gets excluded.
 source = app
 omit =
     app/__init__.py
@@ -8,7 +8,7 @@ omit =
     tests/*
 
 [report]
-; টার্মিনালে % লিখে রিপোর্ট: কোন জায়গায় টেস্ট হয়নি (Missing)
+; Terminal report with %: shows which lines are not covered by tests (Missing)
 precision = 1
 show_missing = True
 skip_covered = True

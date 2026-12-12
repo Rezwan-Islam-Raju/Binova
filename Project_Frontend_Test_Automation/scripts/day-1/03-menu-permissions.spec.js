@@ -1,5 +1,5 @@
-// Day 1 — গাইডলাইন ৩ (৪ জন user): মেনু অ্যাক্সেস দেওয়া/সরানো/ডিফল্টে ফেরানো,
-// আর প্রত্যেকে লগইন করে sidebar-এ শুধু নিজের মেনু দেখে কি না
+// Day 1 — Guideline 3 (4 users): give/remove menu access / restore to default,
+// and each user logging in to verify they only see their own menus in the sidebar
 const { test, expect } = require("../lib/fixture");
 const app = require("../lib/app");
 const { feature } = require("../lib/data");
@@ -9,7 +9,7 @@ const users = feature(1, "users");
 const staffByEmail = {};
 for (const u of [...users.managers, ...users.salesmen]) staffByEmail[u.email] = u;
 
-// MenuPermissionEditor-এ menu node name → checkbox (CheckboxField label)
+// In MenuPermissionEditor: menu node name → checkbox (CheckboxField label)
 async function setMenu(page, name, checked) {
   const box = page.getByRole("checkbox", { name, exact: true });
   const isChecked = await box.isChecked();
@@ -20,8 +20,8 @@ async function openEditor(page, email) {
   await app.go(page, "/settings/menu-permissions");
   const row = page.locator("li", { hasText: email }).first();
   const link = row.getByRole("link", { name: /Edit menus/ });
-  // humanClick মাঝে মাঝে registered হয় না — URL না বদলালে আরেকবার চesy
-  // (প্রথমবার route-টা Next dev-এ compile হতে ~১৫s লাগতে পারে, তাই ২০s)
+  // humanClick sometimes doesn't register — retry if the URL doesn't change
+  // (the first route compile in Next dev can take ~15s, so 20s timeout)
   for (let attempt = 0; attempt < 3; attempt++) {
     await app.humanClick(link);
     try {
@@ -35,8 +35,8 @@ async function openEditor(page, email) {
 
 async function savePermissions(page) {
   await app.press(page, "Save permissions");
-  // PUT শেষ + state update না হওয়া পর্যন্ত অপেক্ষা — না হলে পরের navigation
-  // in-flight request.cancel করে দিত এবং permission save নাও হতে পারে
+  // Wait until the PUT finishes + state updates — otherwise the next navigation
+  // cancels the in-flight request and the permission save may not happen
   await expect(page.getByText("You have unsaved changes")).toHaveCount(0, { timeout: 20_000 });
   await app.humanPause(1000, 2000);
 }
@@ -44,7 +44,7 @@ async function savePermissions(page) {
 async function resetToDefault(page) {
   await app.humanClick(page.getByRole("button", { name: /Reset to .* default/ }));
   await app.humanPause(300, 700);
-  // already default হলে dirty থাকে না — সেক্ষেত্রে extra PUT skip করা নিরাপদ
+  // If already at default there's no dirty state — skipping the extra PUT is safe then
   if (await page.getByText("You have unsaved changes").count()) await savePermissions(page);
 }
 
@@ -65,22 +65,22 @@ test.describe("Day 1 · Menu permissions", () => {
   for (const check of users.menuAccess.checks) {
     const user = staffByEmail[check.user];
     test(`${user.name} — মেনু give/take + নিজের login-এ দেখা`, async ({ page }) => {
-      // ১) Admin: editor খুলে revoke/grant_apply করে save
+      // 1) Admin: open the editor, revoke/grant_apply, then save
       await app.ensureAdmin(page, admin);
       await openEditor(page, check.user);
-      // menu tables reseed হলে user_menus খালি থাকতে পারে — প্রতিটা check
-      // রোলের default থেকে শুরু হোক, নাহলে revoke-এর কিছু revoke-ই হয় না
+      // menu tables may reseed leaving user_menus empty — each check
+      // should start from the role's default, otherwise a revoke may revoke nothing
       await resetToDefault(page);
       for (const name of check.revoke ?? []) await setMenu(page, name, false);
       for (const name of check.grant ?? []) await setMenu(page, name, true);
       await savePermissions(page);
 
-      // ২) ওই user হিসেবে login → sidebar verify
+      // 2) Login as that user → verify sidebar
       await app.asUser(page, user, admin, async (p) => {
-        // Flake: আগের session মুছতে দেরি হলে /login-এ redirect হয়ে
-        // isLoggedIn=true — login() early-return করে admin হিসেবেই থেকে যায়
-        // (error-context-এ sidebar-এ admin + সব মেনু দেখা গিয়েছিল)।
-        // Identity verify করে mismatch হলে আরেকবার logout→login।
+        // Flake: if clearing the previous session is slow it redirects to /login —
+        // isLoggedIn=true so login() early-returns and stays as admin
+        // (the error-context showed the admin sidebar with all menus).
+        // Verify identity; on mismatch do logout→login once more.
         const me = await app.whoAmI(p);
         if (me.email && me.email.toLowerCase() !== user.email.toLowerCase()) {
           await app.logout(p);
@@ -90,7 +90,7 @@ test.describe("Day 1 · Menu permissions", () => {
         await verifySidebar(p, check.expectVisible ?? [], check.expectHidden ?? []);
       });
 
-      // ৩) Admin: রোলের ডিফল্টে ফেরানো
+      // 3) Admin: restore the role's default
       await app.ensureAdmin(page, admin);
       await openEditor(page, check.user);
       await resetToDefault(page);

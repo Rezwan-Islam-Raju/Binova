@@ -1,4 +1,4 @@
-"""পুরো অ্যাপের সেটিংস: .env / এনভায়রনমেন্ট ভেরিয়েবল থেকে পড়া হয়।"""
+"""App-wide settings, loaded from .env / environment variables."""
 
 from functools import lru_cache
 from pathlib import Path
@@ -14,33 +14,33 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    # ---------- অ্যাপ ----------
+    # ---------- App ----------
     APP_ENV: Literal["local", "staging", "production"] = "local"
     APP_NAME: str = "Binova API"
     APP_VERSION: str = "0.1.0"
     API_V1_PREFIX: str = "/api/v1"
     CORS_ORIGINS: str = "http://localhost:3000"
-    # "আজ" কোন তারিখ, তা এই টাইমজোনে (ইনভয়েস, রিপোর্ট)। কন্টেইনার UTC-তে চলে।
+    # "Today" is determined in this timezone (invoices, reports). The container runs in UTC.
     APP_TIMEZONE: str = "Asia/Dhaka"
 
-    # ---------- ডেটাবেস ----------
+    # ---------- Database ----------
     DATABASE_URL: str
 
-    # ---------- সিকিউরিটি ----------
+    # ---------- Security ----------
     JWT_SECRET_KEY: str
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
     OTP_EXPIRE_MINUTES: int = 10
     OTP_MAX_ATTEMPTS: int = 5
 
-    # ---------- ইমেইল ----------
+    # ---------- Email ----------
     SMTP_HOST: str = ""
     SMTP_PORT: int = 587
     SMTP_USER: str = ""
     SMTP_PASSWORD: str = ""
     MAIL_FROM: str = "no-reply@binova.app"
 
-    # ---------- আপলোড ----------
+    # ---------- Uploads ----------
     UPLOAD_DIR: str = "uploads"
     MAX_UPLOAD_SIZE_MB: int = 2
 
@@ -55,7 +55,7 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    """একবারই পড়া হয়, তারপর সব জায়গায় একই অবজেক্ট।"""
+    """Read once, then the same object is reused everywhere."""
     return Settings()
 
 

@@ -1,4 +1,4 @@
-"""মডিউল ১৩: এক্সপেন্স ক্যাটাগরি ও খরচ। লজিক services/expense_service.py-তে।"""
+"""Module 13: expense categories and expenses. Logic lives in services/expense_service.py."""
 
 from datetime import date
 from typing import Annotated
@@ -30,43 +30,43 @@ MenuUser = Annotated[User, Depends(require_menu("Expenses"))]
 _errors = {code: {"model": ErrorResponse} for code in (401, 403, 404, 409, 422)}
 
 
-# ---------- এক্সপেন্স ক্যাটাগরি ----------
+# ---------- Expense categories ----------
 
 
 @categories_router.get("", response_model=list[ExpenseCategoryResponse], responses=_errors)
 def list_categories(
     user: MenuUser, db: DbSession, category_status: Annotated[CategoryStatus | None, Query(alias="status")] = None
 ) -> list[ExpenseCategoryResponse]:
-    """`position` অনুযায়ী পুরো তালিকা; `?status=active` দিলে শুধু চালু ক্যাটাগরি (খরচ যোগের ড্রপডাউন)।"""
+    """Full list by `position`; `?status=active` returns only active categories (expense add dropdown)."""
     return [ExpenseCategoryResponse.model_validate(c) for c in service.list_categories(db, user.tenant_id, category_status)]
 
 
 @categories_router.post("", response_model=ExpenseCategoryResponse, status_code=status.HTTP_201_CREATED, responses=_errors)
 def create_category(body: ExpenseCategoryCreate, user: MenuUser, db: DbSession) -> ExpenseCategoryResponse:
-    """নতুন এক্সপেন্স ক্যাটাগরি (তালিকার শেষে); নাম কেস-ইনসেনসিটিভ ইউনিক।"""
+    """New expense category (at end of list); name is case-insensitively unique."""
     return ExpenseCategoryResponse.model_validate(service.create_category(db, user.tenant_id, body.name))
 
 
 @categories_router.put("/reorder", response_model=list[ExpenseCategoryResponse], responses=_errors)
 def reorder_categories(body: ExpenseCategoryReorder, user: MenuUser, db: DbSession) -> list[ExpenseCategoryResponse]:
-    """সব ক্যাটাগরির id নতুন ক্রমে।"""
+    """All category ids in their new order."""
     return [ExpenseCategoryResponse.model_validate(c) for c in service.reorder_categories(db, user.tenant_id, body.ids)]
 
 
 @categories_router.patch("/{category_id}", response_model=ExpenseCategoryResponse, responses=_errors)
 def update_category(category_id: int, body: ExpenseCategoryUpdate, user: MenuUser, db: DbSession) -> ExpenseCategoryResponse:
-    """নাম বা Active / Inactive।"""
+    """Name or Active / Inactive."""
     category = service.update_category(db, user.tenant_id, category_id, name=body.name, status=body.status)
     return ExpenseCategoryResponse.model_validate(category)
 
 
 @categories_router.delete("/{category_id}", status_code=status.HTTP_204_NO_CONTENT, responses=_errors)
 def delete_category(category_id: int, user: MenuUser, db: DbSession) -> None:
-    """খরচ থাকলে ডিলিট নয় (409); তখন Inactive করুন।"""
+    """Cannot delete if expenses exist (409); set Inactive instead."""
     service.delete_category(db, user.tenant_id, category_id)
 
 
-# ---------- খরচ ----------
+# ---------- Expenses ----------
 
 
 def _out(expense: Expense, category: ExpenseCategory) -> ExpenseResponse:
@@ -91,7 +91,7 @@ def list_expenses(
     date_from: Annotated[date | None, Query(alias="from")] = None,
     date_to: Annotated[date | None, Query(alias="to")] = None,
 ) -> ExpensePage:
-    """নতুন তারিখ আগে; search = শিরোনাম। সাথে ফিল্টারের মোট খরচ।"""
+    """Newest date first; search = title. Includes total expense for the filter."""
     rows, total_amount, meta = service.list_expenses(
         db, user.tenant_id, page=paging.page, per_page=paging.per_page, search=paging.search, category_id=category_id,
         date_from=date_from, date_to=date_to,
@@ -101,26 +101,26 @@ def list_expenses(
 
 @router.post("", response_model=ExpenseResponse, status_code=status.HTTP_201_CREATED, responses=_errors)
 def create_expense(body: ExpenseCreate, user: MenuUser, db: DbSession) -> ExpenseResponse:
-    """Inactive ক্যাটাগরিতে নয় (422)। তারিখ না দিলে আজ।"""
+    """Not to an Inactive category (422). Date defaults to today."""
     expense = service.create_expense(db, user.id, user.tenant_id, body)
     return _out(expense, expense.category)
 
 
 @router.get("/{expense_id}", response_model=ExpenseResponse, responses=_errors)
 def get_expense(expense_id: int, user: MenuUser, db: DbSession) -> ExpenseResponse:
-    """একটা খরচ।"""
+    """A single expense."""
     expense = service.get_expense(db, user.tenant_id, expense_id)
     return _out(expense, expense.category)
 
 
 @router.patch("/{expense_id}", response_model=ExpenseResponse, responses=_errors)
 def update_expense(expense_id: int, body: ExpenseUpdate, user: MenuUser, db: DbSession) -> ExpenseResponse:
-    """শুধু পাঠানো ফিল্ড বদলায়; Inactive ক্যাটাগরিতে সরানো যায় না (422)।"""
+    """Only sent fields are changed; cannot move to an Inactive category (422)."""
     expense = service.update_expense(db, user.tenant_id, expense_id, body.model_dump(exclude_unset=True))
     return _out(expense, expense.category)
 
 
 @router.delete("/{expense_id}", status_code=status.HTTP_204_NO_CONTENT, responses=_errors)
 def delete_expense(expense_id: int, user: MenuUser, db: DbSession) -> None:
-    """খরচ মুছে ফেলা।"""
+    """Delete the expense."""
     service.delete_expense(db, user.tenant_id, expense_id)

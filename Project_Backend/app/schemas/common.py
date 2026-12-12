@@ -1,4 +1,4 @@
-"""সব API-র কমন রেসপন্স ফরম্যাট।"""
+"""Common response format for all APIs."""
 
 from typing import Any, Generic, TypeVar
 
@@ -15,7 +15,7 @@ class PageMeta(BaseModel):
 
 
 class Page(BaseModel, Generic[T]):
-    """লিস্ট API-র রেসপন্স: items + পেজিনেশন তথ্য।"""
+    """List API response: items + pagination info."""
 
     items: list[T]
     meta: PageMeta
@@ -32,7 +32,7 @@ class ErrorBody(BaseModel):
 
 
 class ErrorResponse(BaseModel):
-    """সব এরর এই আকারে আসে (core/errors.py)।"""
+    """All errors come in this shape (core/errors.py)."""
 
     error: ErrorBody
 

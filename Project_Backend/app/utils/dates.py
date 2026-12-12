@@ -1,4 +1,4 @@
-"""তারিখ: "আজ" সবসময় বিজনেসের টাইমজোনে (APP_TIMEZONE), কন্টেইনারের UTC-তে নয়।"""
+"""Dates: "today" is always in the business timezone (APP_TIMEZONE), not the container's UTC."""
 
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -29,10 +29,10 @@ PERIOD_LABELS = {
 
 
 def resolve_period(name: str | None, date_from: date | None = None, date_to: date | None = None, default: str = "last_7_days") -> Period:
-    """পিরিয়ডের নাম বা From–To থেকে তারিখের সীমা (দুই প্রান্তসহ)।
+    """Date bounds (inclusive) from a period name or From–To.
 
-    today · week (সোমবার থেকে আজ) · month / this_month (১ তারিখ থেকে আজ) ·
-    last_7_days · last_30_days (আজসহ) · অথবা from + to (custom)
+    today · week (Monday through today) · month / this_month (1st through today) ·
+    last_7_days · last_30_days (including today) · or from + to (custom)
     """
     now = today()
     if date_from or date_to:

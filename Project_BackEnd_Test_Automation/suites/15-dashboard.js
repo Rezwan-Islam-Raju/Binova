@@ -7,7 +7,7 @@ function sum(values) {
 }
 
 export async function run(t) {
-  await t.step("15.01", "আজকের dashboard সারাংশ oracle-এর সঙ্গে মেলানো", async (s) => {
+  await t.step("15.01", "Match today's dashboard summary with oracle", async (s) => {
     const response = await s.get("/api/v1/dashboard/summary?period=today", { token: ctx.admin, expect: 200 });
     ctx.dashboardSummary = response.body;
     const invoices = ctx.expectedInvoices;
@@ -72,33 +72,33 @@ export async function run(t) {
     }
   });
 
-  await t.step("15.02", "সাপ্তাহিক dashboard-এ গতকালের expense", async (s) => {
+  await t.step("15.02", "Yesterday's expense in weekly dashboard", async (s) => {
     const response = await s.get("/api/v1/dashboard/summary?period=week", { token: ctx.admin, expect: 200 });
     s.money("week expenses", response.body?.expenses, 17800.5);
   });
 
-  await t.step("15.02b", "মাসিক dashboard-এ গতকালের expense", async (s) => {
+  await t.step("15.02b", "Yesterday's expense in monthly dashboard", async (s) => {
     const response = await s.get("/api/v1/dashboard/summary?period=month", { token: ctx.admin, expect: 200 });
     s.money("month expenses", response.body?.expenses, 17800.5);
   });
 
-  await t.step("15.03", "Dashboard-এর low-stock পণ্য", async (s) => {
+  await t.step("15.03", "Dashboard low-stock products", async (s) => {
     const response = await s.get("/api/v1/dashboard/low-stock", { token: ctx.admin, expect: 200 });
     s.truthy("Potato Chips low stock", response.body?.some((item) => item.name === "Potato Chips 50g"));
   });
 
-  await t.step("15.04", "সাম্প্রতিক invoice তালিকায় Draft-সহ", async (s) => {
+  await t.step("15.04", "Recent invoice list including Draft", async (s) => {
     const response = await s.get("/api/v1/dashboard/recent-invoices", { token: ctx.admin, expect: 200 });
     s.truthy("draft invoice appears", response.body?.some((invoice) => invoice.id === ctx.invoices.draft?.id && invoice.status === "draft"));
   });
 
-  await t.step("15.05", "Dashboard-এর due customer", async (s) => {
+  await t.step("15.05", "Dashboard due customer", async (s) => {
     const response = await s.get("/api/v1/dashboard/due-customers", { token: ctx.admin, expect: 200 });
     const habib = response.body?.find((customer) => customer.id === ctx.customers["Habib Traders"]?.id);
     s.money("Habib due", habib?.total_due, 1583);
   });
 
-  await t.step("15.06", "সাম্প্রতিক expense তালিকা", async (s) => {
+  await t.step("15.06", "Recent expense list", async (s) => {
     const response = await s.get("/api/v1/dashboard/recent-expenses", { token: ctx.admin, expect: 200 });
     s.eq("today expense records", response.body?.filter((item) => item.expense_date === ctx.expenses["November shop rent"]?.expense_date).length, 2);
   });

@@ -1,4 +1,4 @@
-// Day 1 — পেমেন্ট মেথড: Cash, bKash, Nagad, Rocket, Card, Bank — + rename + status টগল
+// Day 1 — Payment methods: Cash, bKash, Nagad, Rocket, Card, Bank — + rename + status toggle
 const { test, expect } = require("../lib/fixture");
 const app = require("../lib/app");
 const { feature } = require("../lib/data");
@@ -24,10 +24,10 @@ test.describe("Day 1 · Payment methods", () => {
       const dialog = page.getByRole("dialog");
       await expect(dialog).toBeVisible();
       await app.fillField(page, "#pm-name", name);
-      // submit-ও "Add method" — page-level press হলে header বাটন (overlay-এর
-      // পেছনে) catch করে; dialog-এর ভেতরেরটাই চাপতে হবে।
-      // Cash/bKash/Card রেজিস্ট্রেশনে seeded — "already exists" হলে submitDialog
-      // সেটা handle করে (rerun-idempotent)
+      // The submit is also "Add method" — a page-level press would hit the header button
+      // (behind the overlay); must press the one inside the dialog.
+      // Cash/bKash/Card are seeded at registration — "already exists" is handled by submitDialog
+      // (rerun-idempotent)
       await app.submitDialog(page, dialog, "Add method");
       await expect(page.getByText(name, { exact: true }).first()).toBeVisible({ timeout: 15_000 });
     });
@@ -39,7 +39,7 @@ test.describe("Day 1 · Payment methods", () => {
     const { from, to } = data.edits.rename;
     const row = await rowFor(page, from);
     if (!(await row.count())) {
-      // আগের রানে rename হয়ে গেলে from আর নেই — to থাকলেই pass
+      // If renamed in an earlier run, "from" no longer exists — pass if "to" is present
       await expect(page.getByText(to, { exact: true }).first()).toBeVisible({ timeout: 15_000 });
       return;
     }
@@ -62,7 +62,7 @@ test.describe("Day 1 · Payment methods", () => {
     await app.humanClick(row.getByRole("button", { name: `Actions for ${name}` }));
     await app.humanClick(page.getByRole("menuitem", { name: "Deactivate" }));
     await app.humanPause(1000, 1800);
-    // exact:true — "Active" substring "Inactive"-কেও match করে দিত
+    // exact:true — "Active" as a substring would also match "Inactive"
     await expect(row.getByText("Inactive", { exact: true })).toBeVisible({ timeout: 15_000 });
     // Activate again
     await app.humanClick(row.getByRole("button", { name: `Actions for ${name}` }));

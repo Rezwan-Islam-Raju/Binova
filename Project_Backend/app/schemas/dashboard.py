@@ -1,4 +1,4 @@
-"""ড্যাশবোর্ড (মডিউল ১৪)।"""
+"""Dashboard (module 14)."""
 
 from datetime import date
 from decimal import Decimal
@@ -16,19 +16,19 @@ class PeriodOut(BaseModel):
 
 class DashboardSummary(BaseModel):
     period: PeriodOut
-    sales: Decimal = Field(description="বিল হওয়া মোট (VAT সহ)")
+    sales: Decimal = Field(description="Total billed (incl. VAT)")
     vat_collected: Decimal
-    revenue: Decimal = Field(description="নিট আয়: VAT, ডিসকাউন্ট ও ফেরত বাদ")
-    cost_of_goods: Decimal = Field(description="FIFO ক্রয়মূল্য")
+    revenue: Decimal = Field(description="Net revenue: VAT, discounts and returns excluded")
+    cost_of_goods: Decimal = Field(description="FIFO cost of goods")
     gross_profit: Decimal = Field(description="revenue − cost_of_goods")
     net_profit: Decimal = Field(description="gross_profit − expenses − wastage_loss")
     returns: Decimal
     wastage_loss: Decimal
     expenses: Decimal
     completed_invoices: int
-    customer_due: Decimal = Field(description="এই মুহূর্তে সব কাস্টমারের মোট বাকি (পিরিয়ড নয়)")
-    draft_invoices: int = Field(description="এই মুহূর্তের Draft ইনভয়েস (পিরিয়ড নয়)")
-    customers: int = Field(description="মোট কাস্টমার, Walk-in বাদে (পিরিয়ড নয়)")
+    customer_due: Decimal = Field(description="Total outstanding across all customers right now (not period-scoped)")
+    draft_invoices: int = Field(description="Current Draft invoices (not period-scoped)")
+    customers: int = Field(description="Total customers, excluding Walk-in (not period-scoped)")
 
 
 class LowStockItem(BaseModel):

@@ -1,45 +1,45 @@
-# মডিউল ২ — ইউজার জার্নি ফ্ল চার্ট ও ইউজার স্টোরি (স্লাইড ব্যবহারUtility)
+# Module 2 — User Journey Flowchart & User Stories (Slide-ready)
 
-> উদ্দেশ্য: প্রেজেন্টেশনের জন্য প্রতিটি ইউজার স্টোরি আলাদা স্লাইডে উপস্থাপন, দಾಖলায় ধাপে ধাপে।
+> Purpose: Present each user story on its own slide for the presentation, step by step.
 
 ---
 
-## ১. ইউজার জার্নি ফ্ল চার্ট (মডিউল ২)
+## 1. User Journey Flowchart (Module 2)
 
 ```mermaid
 flowchart TD
-    A[শুরু: অ্যাপ খোলা] --> B{নতুন দোকান?
-    হ্যাঁ}
-    B -- হ্যাঁ --> C[রেজিস্ট্রেশন: দোকান +
-    প্রথম অ্যাডমিন ইউজার]
-    C --> D[ইমেইল ভেরিফিকেশন / ওয়েলকাম]
-    D --> E[লগইন পেজ]
+    A[Start: App opened] --> B{New shop?
+    Yes}
+    B -- Yes --> C[Registration: shop +
+    first admin user]
+    C --> D[Email verification / welcome]
+    D --> E[Login page]
 
-    B -- না --> E[লগইন পেজ: ইমেইল + পাসওয়ার্ড]
+    B -- No --> E[Login page: email + password]
 
-    E --> F{ইউজার স্ট্যাটাস?
-    নাক্স}
-    F -- inactive --> G[অ্যাক্সেস ব্লক:
-    "আপনার অ্যাকাউন্ট নিষ্ক্রিয়"]
-    F -- active --> H[ JWT টোকেন Jan ->
-    ড্যাশবোর্ড]
+    E --> F{User status?
+    Active}
+    F -- inactive --> G[Access blocked:
+    "Your account is inactive"]
+    F -- active --> H[Generate JWT token →
+    Dashboard]
 
-    H --> I[নিজের প্রোফাইল দেখুন]
-    I --> J[নাম / পাসওয়ার্ড আপডেট]
-    J --> K[ইমেইল পরিবর্তনযোগ্য নয়]
+    H --> I[View own profile]
+    I --> J[Update name / password]
+    J --> K[Email cannot be changed]
 
-    H --> L[পাসওয়ার্ড ভুলে গেছেন?]
-    L --> M[ইমেইলে OTP পাঠানো]
-    M --> N[OTP ভেরিফাই + নতুন পাসওয়ার্ড সেট]
+    H --> L[Forgot password?]
+    L --> M[OTP sent to email]
+    M --> N[Verify OTP + set new password]
 
-    H --> O[লগআউট: টোকেন ব্ল্যাকলিস্ট]
+    H --> O[Logout: token blacklist]
 
-    subgraph শুধু অ্যাডমিন
-    H --> P[ইউজার লিস্ট দেখুন]
-    P --> Q[নতুন ইউজার তৈরি
-    রোল: অ্যাডমিন/ম্যানেজার/সেল즈ম্যান]
-    Q --> R[ইউজার আপডেট: নাম/রোল/স্ট্যাটাস]
-    R --> S[ইউজার ডিলিট]
+    subgraph Admin Only
+    H --> P[View user list]
+    P --> Q[Create new user
+    Role: admin/manager/salesman]
+    Q --> R[Update user: name/role/status]
+    R --> S[Delete user]
     end
 
     style G fill:#f96,stroke:#333
@@ -48,297 +48,297 @@ flowchart TD
 
 ---
 
-## ২. স্লাইড-wise ইউজার স্টোরি (এক স্লাইডে একটি ধাপ)
+## 2. Slide-by-slide User Stories (one step per slide)
 
-### স্লাইড ১ — রেজিস্ট্রেশন (দোকান খোলা + প্রথম অ্যাডমিন)
+### Slide 1 — Registration (opening a shop + first admin)
 
-**As a** নতুন দোকান মালিক  
-**I want** একটি রেজিস্ট্রেশন ফর্ম পূরণ করে দোকান এবং প্রথম অ্যাডমিন ইউজার তৈরি করতে  
-**So that** আমি আমার ব্যবসা চালু করতে পারি
+**As a** new shop owner  
+**I want** to fill in a registration form to create a shop and the first admin user  
+**So that** I can start running my business
 
-**ইনপুট ফিল্ড:**
-- দোকানের নাম (বিজনেস নাম)
-- ইমেইল (ইউনিক, লগইন হিসাবে ব্যবহার)
-- পাসওয়ার্ড (ব্যালিডেটেড)
-- confirmé পাসওয়ার্ড
+**Input fields:**
+- Shop name (business name)
+- Email (unique, used as login)
+- Password (validated)
+- Confirm password
 
-**অ্যাকশন:** “অ্যাকাউন্ট তৈরি” বাটন
+**Action:** "Create Account" button
 
-**ফলাফল:**
-- নতুন টেন্যান্ট রেকর্ড তৈরি (status = active)
-- প্রথম ইউজার তৈরি (role = admin, status = active)
-- ওয়েলকাম ইমেইল পাঠানো (ব্যাকগ্রাউন্ড জব)
-- ড্যাশবোর্ডে রিডাইরেক্ট
+**Result:**
+- New tenant record created (status = active)
+- First user created (role = admin, status = active)
+- Welcome email sent (background job)
+- Redirect to dashboard
 
-**স্লাইড নোট:** শুধু অ্যাডমিন দোকান খুলতে পারে, এরপর সেই দোকানের অন্যান্য ইউজার তৈরি করবে।
-
----
-
-### স্লাইড ২ — লগইন
-
-**As a** নিবন্ধিত ইউজার  
-**I want** ইমেইল এবং পাসওয়ার্ড দিয়ে লগইন করতে  
-**So that** আমি আমার ড্যাশবোর্ড অ্যাক্সেস করতে পারি
-
-**ইনপুট:**
-- ইমেইল
-- পাসওয়ার্ড
-
-**ব্যಾಲিডেশন:**
-- ইমেইল কেস-ইনসেনসিটিভ matching
-- পাসওয়ার্ড bcrypt/argon2 hash দিয়েcompare
-
-**স্ট্যাটাস চেক:**
-- ইউজার `active` কি না → না হলে “আপনার অ্যাকাউন্ট নিষ্ক্রিয়, অ্যাডমিনের সাথে যোগাযোগ করুন”
-- টেন্যান্ট `active` কি না → না হলে “আপনার দোকান নিষ্ক্রিয়”
-
-**ফলাফল:** JWT access token + refresh token → ড্যাশবোর্ড
-
-**স্লাইড নোট:** inaktive ইউজার লগইন করতে পারবে না।
+**Slide note:** Only an admin can open a shop; afterward, other users of that shop will be created.
 
 ---
 
-### স্লাইড ৩ —“我的プロファイル” /“我的プロファイル” ভিউ (নিজের প্রোফাইল দেখা)
+### Slide 2 — Login
 
-**As a** লগইন করা ইউজার  
-**I want** আমার নিজের প্রোফাইল পেজে নাম, ইমেইল, রোল, স্ট্যাটাস, শেষ লগইন সময় দেখতে  
-**So that** আমি আমার অ্যাকাউন্টের তথ্য যাচাই করতে পারি
+**As a** registered user  
+**I want** to log in with my email and password  
+**So that** I can access my dashboard
 
-**দৃশ্যমান তথ্য:**
-- নাম
-- ইমেইল (সম্পাদনযোগ্য নয়)
-- রোল (অ্যাডমিন / ম্যানেজার / সেলজম্যান)
-- স্ট্যাটাস (অ্যাকটিভ / ইনঅ্যাকটিভ)
-- শেষ লগইন時刻
+**Input:**
+- Email
+- Password
 
-**অ্যাকশন:** “প্রোফাইল সম্পাদনা” বাটন
+**Validation:**
+- Case-insensitive email matching
+- Password compared via bcrypt/argon2 hash
 
-**স্লাইড নোট:** শুধু নিজের প্রোফাইল, অন্য ইউজারের নয়।
+**Status check:**
+- Whether the user is `active` → otherwise "Your account is inactive, contact your admin"
+- Whether the tenant is `active` → otherwise "Your shop is inactive"
 
----
+**Result:** JWT access token + refresh token → dashboard
 
-### স্লাইড ৪ —“我的プロファイル” আপডেট (নাম ও পাসওয়ার্ড)
-
-**As a** লগইন করা ইউজার  
-**I want** আমার নাম এবং পাসওয়ার্ড আপডেট করতে, কিন্তু ইমেইল পরিবর্তন না করতে  
-**So that** আমি আমার অ্যাকাউন্টের ব্যক্তিগত তথ্য সম্পাদনা করতে পারি
-
-**সম্পাদনযোগ্য:**
-- নাম
-- বর্তমান পাসওয়ার্ড (নতুন পাসওয়ার্ড সেট করার আগে যাচাই)
-- নতুন পাসওয়ার্ড
-- নতুন পাসওয়ার্ড確認
-
-**নিষেধাজ্ঞা:**
-- ইমেইল পরিবর্তনযোগ্য নয় (ইমেইল ফিল্ড ডিসেবলড বা লুকানো থাকবে)
-
-**ফলাফল:** সফল আপডেটের পর “প্রোফাইল আপডেট করা হলো” মেসেজ, প্রোফাইল পেজে ফিরে আসা
-
-**স্লাইড নোট:** ইমেইল অপরিবর্তনীয়, নিরাপত্তার জন্য লক করা।
+**Slide note:** Inactive users cannot log in.
 
 ---
 
-### স্লাইড ৫ — পাসওয়ার্ড রিসেট (ফরগেট পাসওয়ার্ড)
+### Slide 3 — "My Profile" view (viewing own profile)
 
-**As a** ইউজার যে পাসওয়ার্ড ভুলে গেছেন  
-**I want** আমার রেজিস্টার্ড ইমেইলে একটি OTP পেতে এবং নতুন পাসওয়ার্ড সেট করতে  
-**So that** আমি অ্যাকাউন্টে ফিরে যেতে পারি
+**As a** logged-in user  
+**I want** to see my name, email, role, status, and last login time on my profile page  
+**So that** I can verify my account information
 
-**ধাপসমূহ:**
-১. “পাসওয়ার্ড ভুলে গেছেন?” লিঙ্ক ক্লিক
-২. ইমেইল ইনপুট → “OTP পাঠানো” বাটন
-৩. সিস্টেম ইমেইলে ৪-ডিজিট OTP পাঠায় (ব্যাকগ্রাউন্ড জব, SMTP)
-৪. ব্যবহারকারী OTP লিখে “ভেরিফাই” বাটন ক্লিক
-৫. নতুন পাসওয়ার্ড সেট → “পাসওয়ার্ড রিসেট” বাটন
+**Visible information:**
+- Name
+- Email (not editable)
+- Role (admin / manager / salesman)
+- Status (active / inactive)
+- Last login time
 
-**সীমাবদ্ধতা:**
-- OTP মেয়াদaleb (যেমন: ১০ মিনিট)
-- চেষ্টার সীমাবদ্ধতা (brute-force প্রতিরোধ)
-- একবার ব্যবহার করা OTP আর ব্যবহার করা যাবে না
+**Action:** "Edit Profile" button
 
-**স্লাইড নotics:** ইমেইল পাঠানোর জন্য সেলius/মেইলহগ।
+**Slide note:** Only your own profile — not other users'.
 
 ---
 
-### স্লাইড ৬ — লগআউট
+### Slide 4 — "My Profile" update (name & password)
 
-**As a** লগইন করা ইউজার  
-**I want** লগআউট করতে পারি  
-**So that** অন্য কেউ আমার ডিভাইস থেকে আমার অ্যাকাউন্ট ব্যবহার না করতে পারে
+**As a** logged-in user  
+**I want** to update my name and password, but not change my email  
+**So that** I can edit my account's personal information
 
-**অ্যাকশন:** নেভigabar-এ “লগআউট” বাটন
+**Editable:**
+- Name
+- Current password (verified before setting a new password)
+- New password
+- Confirm new password
 
-**পর্দার পেছনের কাজ:**
-- JWT টোকেনের jti টোকেন ব্ল্যাকলিস্টে যোগ করা
-- লগইন সেশন বাতিল
-- লগইন পেজে রিডাইরেক্ট
+**Prohibited:**
+- Email cannot be changed (the email field will be disabled or hidden)
 
-**স্লাইড নোট:** লগআউটের পর টোকেন আর কাজ করবে না।
+**Result:** After a successful update, a "Profile updated" message and return to the profile page
 
----
-
-### স্লাইড ৭ — ইউজার লিস্ট (শুধু অ্যাডমিন)
-
-**As a** অ্যাডমিন ইউজার  
-**I want** আমার দোকানের সব ইউজারের তালিকা দেখতে  
-**So that** আমি কোন ইউজার কী রোলে এবং কী স্ট্যাটাসে আছে তা পর্যালোচনা করতে পারি
-
-**দৃশ্যমান:**
-- ইউজারের নাম
-- ইমেইল
-- রোল (অ্যাডমিন / ম্যানেজার / সেলজম্যান)
-- স্ট্যাটাস (অ্যাকটিভ / ইনঅ্যাকটিভ)
-- শেষ লগইন時刻
-
-**অ্যাকশন:**
-- “নতুন ইউজার” বাটন (স্লাইড ৮)
-- প্রতিটি ইউজারের তরে “সম্পাদনা” (স্লাইড ৯) ও “ডিলিট” (স্লাইড ১০) আইকন
-- পেজিনেশন (প্রতি পেজ ১০/২৫/৫০ ইউজার)
-- সার্চ (নাম/ইমেইল)
-
-**সীমাবদ্ধতা:** শুধু নিজের টেন্যান্টের ইউজার, অন্য দোকানের নয়।
-
-**স্লাইড নোট:** ম্যানেজার বা সেলজম্যান এই পেজ দেখতে পাবে না।
+**Slide note:** Email is immutable, locked for security.
 
 ---
 
-### স্লাইড ৮ — নতুন ইউজার তৈরি (শুধু অ্যাডমিন)
+### Slide 5 — Password Reset (forgot password)
 
-**As a** অ্যাডমিন ইউজার  
-**I want** আমার দোকানে নতুন ইউজার তৈরি করতে, রোল এবং স্ট্যাটাস নির্বাচন করে  
-**So that** আমি আমার দলের সদস্যদের অ্যাকাউন্ট তৈরি করতে পারি
+**As a** user who forgot their password  
+**I want** to receive an OTP at my registered email and set a new password  
+**So that** I can get back into my account
 
-**ফর্ম ফিল্ড:**
-- নাম (বাধ্যতামূলক)
-- ইমেইল (বাধ্যতামূলক, ইউনিক)
-- রোল ড্রপডাউন: অ্যাডমিন / ম্যানেজার / সেলজম্যান
-- স্ট্যাটাস ড্রপডাউন: অ্যাকটিভ / ইনঅ্যাকটিভ
-- পাসওয়ার্ড (সিস্টেম ইমেইলের মাধ্যমে পাঠাবে অথবা অ্যাডমিন সেট করবে)
+**Steps:**
+1. Click the "Forgot password?" link
+2. Enter email → "Send OTP" button
+3. System sends a 4-digit OTP to the email (background job, SMTP)
+4. User enters the OTP and clicks "Verify"
+5. Set new password → "Reset Password" button
 
-**অ্যাকশন:** “ইউজার তৈরি” বাটন
+**Limits:**
+- OTP expiry (e.g., 10 minutes)
+- Attempt limit (brute-force protection)
+- A used OTP cannot be reused
 
-**ফলাফল:**
-- নতুন ইউজার রেকর্ড তৈরি (tenant_id = অ্যাডমিনের টেন্যান্ট)
-- ডিফল্ট মেনু কপি করা `role_default_menus`- থেকে `user_menus`-এ
-- নোটিফিকেশন ইমেইল (যদি পাসওয়ার্ড পাঠানো হয়)
-
-**স্লাইড নোট:** ইমেইল পরিবর্তনযোগ্য নয়, শুধু তৈরি সময়ে সেট করা যাবে।
+**Slide note:** Email is sent via SendGrid/Mailgun-type service (e.g., SES/Mailgun).
 
 ---
 
-### স্লাইড ৯ — ইউজার আপডেট (শুধু অ্যাডমিন)
+### Slide 6 — Logout
 
-**As a** অ্যাডমিন ইউজার  
-**I want** কোন ইউজারের নাম, রোল বা স্ট্যাটাস পরিবর্তন করতে পারি (ইমেইল বাদে)  
-**So that** আমি কর্মচীদের রোল বা অ্যাকশন স্ট্যাটাস আপডেট করতে পারি
+**As a** logged-in user  
+**I want** to be able to log out  
+**So that** no one else can use my account from my device
 
-**সম্পাদনযোগ্য ফিল্ড:**
-- নাম
-- রোল (অ্যাডমিন / ম্যানেজার / সেলজম্যান)
-- স্ট্যাটাস (অ্যাকটিভ / ইনঅ্যাকটিভ)
+**Action:** "Logout" button in the navbar
 
-**নিষেধাজ্ঞা:**
-- ইমেইল পরিবর্তনযোগ্য নয় (ডিসেবলড)
+**Behind-the-scenes work:**
+- The JWT token's jti is added to the token blacklist
+- Login session is invalidated
+- Redirect to login page
 
-**অ্যাকশন:** “আপডেট” বাটন
-
-**বিশেষ নিয়ম:**
-- ইউজার `inactive` করা হলে সে লগইন করতে পারবে না
-- যদি নিজের রোল বা স্ট্যাটাস পরিবর্তন করা হলে, পরিবর্তনfatter جلسায় প্রভাব ফেলবে না (নEXT লগইন থেকে কার্যকর)
-
-**স্লাইড নোট:** শুধু নিজের টেন্যান্টের ইউজার আপডেট করা যাবে।
+**Slide note:** After logout, the token will no longer work.
 
 ---
 
-### স্লাইড ১০ — ইউজার ডিলিট (শুধু অ্যাডমিন)
+### Slide 7 — User List (Admin only)
 
-**As a** অ্যাডমিন ইউজার  
-**I want** কোন ইউজার ডিলিট করতে পারি  
-**So that** আমি নিষ্ক্রিয় বা অপ্রয়োজনীয় অ্যাকাউন্ট মুছে ফেলতে পারি
+**As an** admin user  
+**I want** to view the list of all users in my shop  
+**So that** I can review which users exist and what role/status they have
 
-**অ্যাকশন:** ইউজার লিস্টের “ডিলিট” আইকন ক্লিক → কনফার্মেশন ডায়ালগ
+**Visible:**
+- User name
+- Email
+- Role (admin / manager / salesman)
+- Status (active / inactive)
+- Last login time
 
-**কনফার্মেশন মেসেজ:**
-- “আপনি কি নিশ্চিত যে এই ইউজার ডিলিট করতে চান? এই অ্যাকশনবিরোধী নয়।”
+**Actions:**
+- "New User" button (Slide 8)
+- "Edit" (Slide 9) and "Delete" (Slide 10) icons for each user
+- Pagination (10/25/50 users per page)
+- Search (name/email)
 
-**ফলাফল:**
-- ইউজার রেকর্ড ডিলিট (user_menus cascade ডিলিট)
-- লগআউট করা যেতে পারে যদি লগইন করা ইউজার ডিলিট হয়
+**Restriction:** Only users of your own tenant — not another shop's.
 
-**সীমাবদ্ধতা:**
-- নিজেকে ডিলিট করা যাবে না
-- শুধু নিজের টেন্যান্টের ইউজার
-
-**স্লাইড নোট:** ডিলিটের পরিবর্তে ইনঅ্যাকটিভ করার পরামর্শ দিয়া যেতে পারে।
-
----
-
-### স্লাইড ১১ — ইউজার স্ট্যাটাস: অ্যাকটিভ / ইনঅ্যাকটিভ
-
-**As a** সিস্টেম  
-**I want** যেসব ইউজার ইনঅ্যাকটিভ তাদের লগইন ব্লক করতে  
-**So that** নিষ্ক্রিয় কর্মচীর অ্যাকাউন্ট ব্যবহার করা না যাওয়া নিশ্চিত করা যায়
-
-**নియম:**
-- ইউজার তৈরি করার সময় ডিফল্ট স্ট্যাটাস = অ্যাকটিভ
-- অ্যাডমিন যেকোনো ইউজারকে ইনঅ্যাকটিভ করতে পারে
-- ইনঅ্যাকটিভ ইউজার লগইন পেজে “আপনার অ্যাকাউন্ট নিষ্ক্রিয়” মেসেজ পাবে
-- ইনঅ্যাকটিভ ইউজার ড্যাশবোর্ড অ্যাক্সেস করতে পারবে না
-
-**দৃশ্যমান:** ইউজার লিস্টে স্ট্যাটাস বাদ্জ (হらে = অ্যাকটিভ, লাল = ইনঅ্যাকটিভ)
-
-**স্লাইড নোট:** টেন্যান্টের স্ট্যাটাসও আলাদা আছে (টেন্যান্ট ইনঅ্যাকটিভ হলে সব ইউজার ব্লক)।
+**Slide note:** Managers and salesmen cannot see this page.
 
 ---
 
-### স্লাইড ১২ — রোল ভিত্তিক মেনু অ্যাক্সেস (RBAC)
+### Slide 8 — Create New User (Admin only)
 
-**As a** সিস্টিম অ্যাডমিনিস্টেটর  
-**I want** প্রতিটি রোনের জন্য ডিফল্ট মেনু সেট করতে এবং ইউজার লগইনের পর শুধু তার রোনের অনুমোদিত মেনু দেখাতে  
-**So that** কর্মচীর শুধু তার কাজের প্রাসঙ্গিক ফিচার দেখতে পায়
+**As an** admin user  
+**I want** to create new users in my shop, selecting role and status  
+**So that** I can create accounts for my team members
 
-**রোলসমূহ ও মেনু:**
-| রোল | ডিফল্ট মেনু |
-|------|-------------|
-| অ্যাডমিন | সব মেনু (ড্যাশবোর্ড, প্রোডাক্ট, স্টক, বিক্রয়, কাস্টমার, রিপোর্ট, ইউজার ম্যানেজমেন্ট, সেটিংস) |
-| ম্যানেজার | ড্যাশবোর্ড, প্রোডাক্ট, স্টক, বিক্রয়, কাস্টমার (ইউজার ম্যানেজমেন্ট নেই) |
-| সেলজম্যান | ড্যাশবোর্ড (সীমিত), বিক্রয় (POS) |
+**Form fields:**
+- Name (required)
+- Email (required, unique)
+- Role dropdown: admin / manager / salesman
+- Status dropdown: active / inactive
+- Password (system will send via email or admin sets it)
 
-**অ্যাকশন:**
-- লগইনের পর `user_menus` টেবিল থেকে ইউজারের মেনু লোড করা
-- সাইডবার নেভigabar-এ শুধু অনুমোদিত মেনু দেখানো
-- অন্য মেনুর URL সরাসরি ভিজিট করলে 403 ফরবিডেন
+**Action:** "Create User" button
 
-**স্লাইড নোট:** `role_default_menus` থেকে নতুন ইউজার তৈরি হলেই মেনু কপি হবে।
+**Result:**
+- New user record created (tenant_id = admin's tenant)
+- Default menus copied from `role_default_menus` to `user_menus`
+- Notification email (if a password is sent)
 
----
-
-## ৩. ফ্ল চার্টের ধাপসমূহের সারসংক্ষেপ (স্লাইড নম্বর)
-
-| ধাপ | স্লাইড |ימושকারী | ফিচার |
-|-----|--------|----------|---------|
-| ১ | স্লাইড ১ | নতুন দোকান মালিক | রেজিস্ট্রেশন + প্রথম অ্যাডমিন |
-| ২ | স্লাইড ২ | নিবন্ধিত ইউজার | লগইন (শুধু অ্যাকটিভ) |
-| ৩ | স্লাইড ৩ | লগইন করা ইউজার |“我的プロファイル” ভিউ |
-| ৪ | স্লাইড ৪ | লগইন করা ইউজার |“我的プロファিল” আপডেট (ইমেইল বাদে) |
-| ৫ | স্লাইড ৫ | পাসওয়ার্ড ভুলে যাওয়া ইউজার | OTP দ্বারা পাসওয়ার্ড রিসেট |
-| ৬ | স্লাইড ৬ | লগইন করা ইউজার | লগআউট |
-| ৭ | স্লাইড ৭ | শুধু অ্যাডমিন | ইউজার লিস্ট |
-| ৮ | স্লাইড ৮ | শুধু অ্যাডমিন | নতুন ইউজার তৈরি |
-| ৯ | স্লাইড ৯ | শুধু অ্যাডমিন | ইউজার আপডেট |
-| ১০ | স্লাইড ১০ | শুধু অ্যাডমিন | ইউজার ডিলিট |
-| ১১ | স্লাইড ১১ | সিস্টেম | অ্যাকটিভ / ইনঅ্যাকটিভ স্ট্যাটাস |
-| ১২ | স্লাইড ১২ | সিস্টেম | রোল ভিত্তিক মেনু অ্যাক্সেস |
+**Slide note:** Email cannot be changed later — it can only be set at creation time.
 
 ---
 
-## ৪. প্রেজেন্টেশনের জন্য টিপস
+### Slide 9 — Update User (Admin only)
 
-- প্রতিটি স্লাইডে উপরে **ইউজার স্টোরি** (As a / I want / So that) রাখুন
-- মাঝখানে স্ক্রিনশট বা 와য়ারফ্রেম স্কেচ রাখুন
-- নিচে “অ্যাকশন” এবং “ফলাফল” তালিকাভুক্ত করুন
-- স্লাইড ১-৬ সব ইউজারের জন্য সাধারণ
-- স্লাইড ৭-১০ শুধু অ্যাডমিনের জন্য (لال রঙের বাদBoard দিয়ে চিহ্নিত করুন)
-- স্লাইড ১১-১২ সিস্টেম রুলের জন্য
+**As an** admin user  
+**I want** to change a user's name, role, or status (except email)  
+**So that** I can update employees' roles or access status
 
-এই ডকুমেন্টটি আপনি `Product_Engineering/user_journey_module2.md` নামে সেভ করে রাখতে পারেন।
+**Editable fields:**
+- Name
+- Role (admin / manager / salesman)
+- Status (active / inactive)
+
+**Prohibited:**
+- Email cannot be changed (disabled)
+
+**Action:** "Update" button
+
+**Special rules:**
+- If a user is set to `inactive`, they cannot log in
+- If your own role or status is changed, the change does not affect the current session (takes effect from the next login)
+
+**Slide note:** Only users of your own tenant can be updated.
+
+---
+
+### Slide 10 — Delete User (Admin only)
+
+**As an** admin user  
+**I want** to delete a user  
+**So that** I can remove inactive or unnecessary accounts
+
+**Action:** Click the "Delete" icon in the user list → confirmation dialog
+
+**Confirmation message:**
+- "Are you sure you want to delete this user? This action is not reversible."
+
+**Result:**
+- User record deleted (user_menus cascade deleted)
+- The user may be logged out if the deleted user is logged in
+
+**Restrictions:**
+- You cannot delete yourself
+- Only users of your own tenant
+
+**Slide note:** Instead of deleting, it may be suggested to set the user to inactive.
+
+---
+
+### Slide 11 — User Status: Active / Inactive
+
+**As the** system  
+**I want** to block login for inactive users  
+**So that** inactive employees' accounts are not used
+
+**Rules:**
+- Default status when creating a user = active
+- Admin can set any user to inactive
+- An inactive user gets the message "Your account is inactive" on the login page
+- An inactive user cannot access the dashboard
+
+**Visible:** Status badge in the user list (green = active, red = inactive)
+
+**Slide note:** The tenant's status is separate (if the tenant is inactive, all users are blocked).
+
+---
+
+### Slide 12 — Role-based Menu Access (RBAC)
+
+**As a** system administrator  
+**I want** to set default menus per role and show only that role's permitted menus after a user logs in  
+**So that** employees only see features relevant to their work
+
+**Roles and menus:**
+| Role | Default menus |
+|------|---------------|
+| Admin | All menus (Dashboard, Products, Stock, Sales, Customers, Reports, User Management, Settings) |
+| Manager | Dashboard, Products, Stock, Sales, Customers (no User Management) |
+| Salesman | Dashboard (limited), Sales (POS) |
+
+**Actions:**
+- After login, load the user's menus from the `user_menus` table
+- Show only permitted menus in the sidebar navbar
+- Directly visiting another menu's URL returns 403 Forbidden
+
+**Slide note:** When a new user is created, menus are copied from `role_default_menus`.
+
+---
+
+## 3. Summary of Flowchart Steps (slide numbers)
+
+| Step | Slide | User | Feature |
+|------|-------|------|---------|
+| 1 | Slide 1 | New shop owner | Registration + first admin |
+| 2 | Slide 2 | Registered user | Login (active only) |
+| 3 | Slide 3 | Logged-in user | "My Profile" view |
+| 4 | Slide 4 | Logged-in user | "My Profile" update (except email) |
+| 5 | Slide 5 | User who forgot password | Password reset via OTP |
+| 6 | Slide 6 | Logged-in user | Logout |
+| 7 | Slide 7 | Admin only | User list |
+| 8 | Slide 8 | Admin only | Create new user |
+| 9 | Slide 9 | Admin only | Update user |
+| 10 | Slide 10 | Admin only | Delete user |
+| 11 | Slide 11 | System | Active / inactive status |
+| 12 | Slide 12 | System | Role-based menu access |
+
+---
+
+## 4. Tips for the Presentation
+
+- Keep the **User Story** (As a / I want / So that) at the top of each slide
+- Put a screenshot or wireframe sketch in the middle
+- List "Actions" and "Result" at the bottom
+- Slides 1–6 are common for all users
+- Slides 7–10 are for Admin only (mark them with a red border)
+- Slides 11–12 are for system rules
+
+You can save this document as `Product_Engineering/user_journey_module2.md`.

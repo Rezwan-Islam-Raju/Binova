@@ -1,13 +1,13 @@
-// গাইডলাইন ৭: একটাই Chromium জানালা, দিন জুড়ে খোলা থাকে।
+// Guideline 7: a single Chromium window, kept open across days.
 //
-// প্রথমবার চালালে Playwright-এর bundled Chromium নিজে থেকে খোলে:
+// On first run, Playwright's bundled Chromium opens itself:
 //   --remote-debugging-port=9333  (CDP)
-//   --user-data-dir=.state/chrome-profile  (একই প্রোফাইল → লগইন থেকে যায়)
+//   --user-data-dir=.state/chrome-profile  (same profile → logins persist)
 //   --start-maximized
-// প্রসেসটা ডিট্যাচ হয়ে থাকে, তাই playwright রান শেষ হলেও জানালা বন্ধ হয় না।
-// পরের যেকোনো রানে (day-2, day-3 …) same CDP endpoint-এ connect হয়ে
-// সেই SAME জানালার একই tab-এ কাজ চালিয়ে যায়।
-// বন্ধ করতে: npm run browser:close
+// The process stays detached, so the window does not close even when the playwright run ends.
+// Any later run (day-2, day-3 …) connects to the same CDP endpoint and
+// continues in the SAME tab of that SAME window.
+// To close: npm run browser:close
 
 const { chromium } = require("@playwright/test");
 const { spawn } = require("node:child_process");
@@ -58,25 +58,25 @@ async function launchBrowserWindow() {
   fs.mkdirSync(STATE_DIR, { recursive: true });
   fs.writeFileSync(PID_FILE, String(child.pid));
 
-  // CDP ready হওয়া পর্যন্ত অপেক্ষা
+  // Wait until CDP is ready
   for (let i = 0; i < 120; i++) {
     if (await cdpAlive()) return;
     await sleep(500);
   }
-  throw new Error(`Chromium CDP (${CDP_URL}) চালু হয়নি`);
+  throw new Error(`Chromium CDP (${CDP_URL}) did not start`);
 }
 
-// প্রতি ওয়ার্কারে (workers:1) একবারই connect; SAME page রিইউজ হয়
+// Connect once per worker (workers:1); the SAME page is reused
 let shared = null;
 
 async function ensurePage() {
   if (shared) return shared;
 
   if (!(await cdpAlive())) {
-    console.log("[browser] একটাই Chromium জানালা খোলা হচ্ছে…");
+    console.log("[browser] Opening the single Chromium window…");
     await launchBrowserWindow();
   } else {
-    console.log("[browser] চলমান Chromium জানালায় connect হচ্ছে…");
+    console.log("[browser] Connecting to the running Chromium window…");
   }
 
   const browser = await chromium.connectOverCDP(CDP_URL);
@@ -87,13 +87,13 @@ async function ensurePage() {
   page.setDefaultTimeout(20_000);
   page.setDefaultNavigationTimeout(90_000);
 
-  // IMPORTANT: browser.close() CALL করা যাবে না — সেটা পুরো Chromium বন্ধ করে দেবে।
-  // playwright process শেষ হলে শুধু connection—we browser-টাই খোলা থাকে।
+  // IMPORTANT: browser.close() must NOT be called — it would close the whole Chromium.
+  // When the playwright process ends, only the connection drops — the browser stays open.
   shared = { browser, context, page };
   return shared;
 }
 
-// অন্য ট্যাব/পেজ দরকার হলে (spec-এ page fixture-এর বদলে) এই একই window-তেই নতুন tab
+// If another tab/page is needed (instead of the spec's page fixture), open a new tab in this same window
 async function newTab() {
   const { context } = await ensurePage();
   return context.newPage();

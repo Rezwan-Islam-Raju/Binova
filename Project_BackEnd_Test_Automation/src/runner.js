@@ -91,7 +91,7 @@ export class Runner {
 
   compareEndpointCatalog() {
     if (this.client.endpoints.length !== 105) {
-      this.addFailure({ stepId: "00.02", stepName: "API কভারেজ ক্যাটালগ", message: `Expected 105 catalog entries, found ${this.client.endpoints.length}` });
+      this.addFailure({ stepId: "00.02", stepName: "API coverage catalog", message: `Expected 105 catalog entries, found ${this.client.endpoints.length}` });
     }
   }
 

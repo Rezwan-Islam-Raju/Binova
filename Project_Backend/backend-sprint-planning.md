@@ -1,0 +1,374 @@
+# Sprint Planning for the Backend
+
+> Basis: [backend-structure.md](backend-structure.md) (folders, Docker, API list) and all Product_Engineering documents.
+>
+> Order is set by dependency: a sprint whose work depends on another comes later.
+
+## Sprint List
+
+| Sprint | Name | Main outcome | APIs |
+|---|---|---|---|
+| 1 ✅ | Project setup & Docker | Folder structure, `core/`, app & PostgreSQL running in Docker, `/health` | 1 |
+| 2 ✅ | Database models & migrations | SQLAlchemy models for 25 tables, Alembic migration, menu seed data | 0 |
+| 3 ✅ | Authentication | Registration, login, logout, password reset via OTP, `deps.py` | 7 |
+| 4 ✅ | Users, roles & menu permissions | My profile, user management, menu access checks | 14 |
+| 5 ✅ | Business settings, attributes & categories | Settings, Color/Unit/Size/Weight, categories, file upload | 16 |
+| 6 ✅ | Products | Product CRUD, auto code, ordering, delete protection | 9 |
+| 7 ✅ | Stock (FIFO) | Stock layers, stock list, low stock, stock history | 7 |
+| 8 ✅ | Customers & payment methods | Customers, Walk-in, due list, payment methods | 12 |
+| 9 ✅ | Sales invoices | Math, Draft → Completed, FIFO allocation, PDF | 8 |
+| 10 ✅ | Customer payments | Payments against invoices, Due & status updates | 5 |
+| 11 ✅ | Sales returns & wastage | Restock, Wastage loss, Due adjustment, Refund | 5 |
+| 12 ✅ | Expenses | Expense categories & expenses | 10 |
+| 13 ✅ | Dashboard & reports | Summary, recent lists, 5 reports, Excel export | 10 |
+| 14 ✅ | Final tests, documentation & delivery | Tests for the whole API, Swagger docs, running in production Docker | 0 |
+| | **Total** | | **104** |
+
+---
+
+## Details per Sprint
+
+> For every sprint: **Goal** → **To-dos** (which file gets what work) → **Done criteria**.
+> Same rules for all sprints: only requests/responses in `api/`, logic in `services/`, `tenant_id` in every query, a test for every new API.
+
+---
+
+### Sprint 1: Project setup & Docker
+
+**Status:** ✅ Done (2026-11-14) — `api` and `db` healthy in Docker, 3 tests passing
+
+**Goal:** An empty but working project that runs with one command in Docker.
+
+**To-dos**
+- [x] Create all folders and `__init__.py` files per the final hierarchy in `Project_Backend/`
+- [x] `requirements.txt`: FastAPI, Uvicorn, SQLAlchemy asyncio, asyncpg, Alembic, Pydantic, pydantic-settings, passlib/bcrypt, python-jose (JWT), python-multipart, pytest, httpx
+- [x] `.gitignore`, `.env.example`, `.dockerignore`
+- [x] `core/config.py`: read settings from `.env`, `APP_ENV` (local / staging / production)
+- [x] `core/database.py`: SQLAlchemy async engine, session factory
+- [x] `core/security.py`: empty function skeletons (filled in the next sprint)
+- [x] `api/deps.py`: async `get_db` dependency
+- [x] `api/v1/router.py`: empty v1 router
+- [x] `app/main.py`: FastAPI app, CORS (Next.js frontend address), v1 router mounted, `GET /health`
+- [x] `schemas/common.py`: common response, pagination & error formats
+- [x] Common error handlers: `404`, `409`, `422` in the same format
+- [x] Alembic init: `alembic.ini`, `alembic/env.py` (`DATABASE_URL` from env, metadata from `app.models`)
+- [x] `docker/Dockerfile`, `docker/entrypoint.sh`, `docker-compose.yml` (api + db)
+- [x] `tests/conftest.py`: test database and test client
+- [x] First test: `/health` → `200`
+
+**Done criteria**
+- [x] `docker compose up --build` leaves both `api` and `db` healthy
+- [x] `http://localhost:8000/health` → `200`, Swagger opens at `/docs`
+- [x] `docker compose exec api pytest` passes
+
+---
+
+### Sprint 2: Database models & migrations
+
+**Status:** ✅ Done (2026-11-14) — schema matches the schema file's SQL exactly, 17 tests passing
+
+**Goal:** The whole database per the schema definition, built with Alembic.
+
+**To-dos**
+- [x] `models/base.py`: `Base`, `TimestampMixin` (`created_at`, `updated_at` → `server_default=func.now()`, `onupdate=func.now()`)
+- [x] Model files and tables (25 total):
+  - [x] `tenant.py`: tenants
+  - [x] `user.py`: users, password_reset_otps, token_blacklist
+  - [x] `menu.py`: menus, user_menus, role_default_menus
+  - [x] `business_settings.py`
+  - [x] `attribute.py`: colors, units, sizes, weights
+  - [x] `category.py`, `product.py`, `stock.py` (stock_layers), `customer.py`
+  - [x] `invoice.py`: sales_invoices, sales_invoice_items, invoice_item_stock_allocations
+  - [x] `payment.py`: payment_methods, customer_payments
+  - [x] `sales_return.py`: sales_returns, sales_return_items
+  - [x] `expense.py`: expense_categories, expenses
+- [x] `CHECK`, `UNIQUE`, `ForeignKey` (`ON DELETE CASCADE / RESTRICT`) in every model per the schema file
+- [x] `relationship()` per the ERD
+- [x] The 38 indexes from the index planning (including expression and partial unique indexes)
+- [x] Import all models in `models/__init__.py`
+- [x] First migration: `alembic revision --autogenerate -m "initial schema"`
+- [x] Review the generated migration by hand (whether expression / partial indexes were autogenerated correctly)
+- [x] Seed migration: `menus` (all sidebar menus) and `role_default_menus` (Admin / Manager / Salesman)
+- [x] Tests: case-insensitive unique names, a single Walk-in, `remaining_quantity` bounds, RESTRICT deletes
+
+**Done criteria**
+- [x] `alembic upgrade head` runs on an empty database without errors, `alembic downgrade base` reverts it
+- [x] 25 tables, 51 FKs, 38 indexes in the database (matching the schema file)
+- [x] Constraint tests pass
+
+---
+
+### Sprint 3: Authentication
+
+**Status:** ✅ Done (2026-11-14) — 7 APIs, 15 new tests (32 total passing), the whole flow verified on a running server
+
+**Goal:** The complete auth flow, from registration to password reset.
+
+**To-dos**
+- [x] `core/security.py`: password hash/verify, JWT create & decode (`jti`, expiry), OTP create & hash
+- [x] `api/deps.py`: `get_current_user` (JWT decode → blacklist check → inactive check), `require_admin`
+- [x] `schemas/auth.py`: RegisterRequest, LoginRequest, TokenResponse, ForgotPasswordRequest, VerifyOtpRequest, ResetPasswordRequest, MeResponse
+- [x] `services/auth_service.py`:
+  - [x] Registration in one transaction: tenant → Admin user → business_settings → Walk-in Customer → copy Admin's default menus
+  - [x] Login: verify Email + Password, reject if Inactive, update `last_login_at`
+  - [x] Logout: `jti` into the blacklist
+  - [x] Forgot password: generate 4-digit OTP, save hash, set expiry
+  - [x] OTP verification: expiry, `attempts` limit, reset token on success
+  - [x] Reset: new password, set `used_at`
+- [x] `utils/email.py`: OTP email, sent via background job
+- [x] `api/v1/auth.py`: 7 endpoints (`register`, `login`, `logout`, `me`, `forgot-password`, `verify-otp`, `reset-password`)
+- [x] Tests: successful & failed login, inactive user, old token invalid after logout, wrong OTP, expired OTP, same OTP twice
+
+**Done criteria**
+- [x] After registration the database has the tenant, Admin, settings, Walk-in and menus all created
+- [x] A logged-out token cannot call any API
+- [x] Tests for all 7 APIs pass
+
+---
+
+### Sprint 4: Users, roles & menu permissions
+
+**Status:** ✅ Done (2026-11-14) — 14 APIs, 21 new tests (53 total passing), `require_menu` built & tested
+
+**Goal:** The admin can organize the team, and every API is protected by menu access.
+
+**To-dos**
+- [x] `schemas/user.py`, `schemas/menu.py`
+- [x] `services/user_service.py`: view & update my profile (not Email), change password, user list/create/update/status/delete (own tenant only, cannot delete yourself)
+- [x] Copy the role's default menus into `user_menus` when creating a new user
+- [x] `services/menu_service.py`: menu tree, view & change a user's menus, role default menus
+- [x] `api/deps.py`: `require_menu("<menu>")` dependency so all later sprint APIs can check menu access
+- [x] `api/v1/users.py` (10) and `api/v1/menus.py` (4)
+- [x] Tests: Manager/Salesman get `403` on Admin APIs, another tenant's users are invisible, deactivating blocks login, `403` without the menu
+
+**Done criteria**
+- [x] Tenant isolation tests (cross-tenant) pass
+- [x] `require_menu` built & tested
+- [x] Tests for all 14 APIs pass
+
+---
+
+### Sprint 5: Business settings, attributes & categories
+
+**Status:** ✅ Done (2026-11-14) — 16 APIs, 26 new tests (79 total passing), uploaded logo visible at `/uploads/...` on a running server
+
+**Goal:** All the foundations needed before products can be created.
+
+**To-dos**
+- [x] `utils/file_upload.py`: save images (`uploads/`), type & size validation, delete old files
+- [x] Business settings: `schemas`, `services`, `api` (4: view, update, logo upload & remove); VAT 0–100, Invoice Type validation
+- [x] Attributes: one generic service for all four tables (`{type}` = colors / units / sizes / weights)
+  - [x] Case-insensitive duplicate name → `409`
+  - [x] Delete while used by a product → `409`
+- [x] Categories: CRUD, image (optional), `reorder` (updates all `position`s in one transaction)
+  - [x] Delete while it has products → `409`
+- [x] APIs: `business_settings.py` (4), `attributes.py` (4), `categories.py` (8)
+- [x] Tests: "red" rejected when "Red" exists, correct order after reorder, bad file type rejected
+
+**Done criteria**
+- [x] Uploaded images are saved in `uploads/` and reachable from the API
+- [x] Tests for all 16 APIs pass
+
+---
+
+### Sprint 6: Products
+
+**Status:** ✅ Done (2026-11-14) — 9 APIs, 13 new tests (92 total passing), codes stay unique even when 8 are created at once
+
+**Goal:** Product management, with all the rules.
+
+**To-dos**
+- [x] `schemas/product.py`: ProductCreate, ProductUpdate, ProductResponse (with current stock)
+- [x] `services/product_service.py`:
+  - [x] Auto code generation (unique per tenant, no duplicate codes even for concurrent creates)
+  - [x] Verify category & attributes belong to the same tenant
+  - [x] List filters: category, status, search (name/code), low_stock; pagination
+  - [x] Status, image, reorder
+  - [x] Delete protection: `409` if stock layers or sales history exist
+- [x] `api/v1/products.py`: 9 endpoints
+- [x] Tests: unique codes, foreign-tenant category rejected, delete protection
+
+**Done criteria**
+- [x] Tests for all 9 APIs pass
+
+---
+
+### Sprint 7: Stock (FIFO)
+
+**Status:** ✅ Done (2026-11-14) — 7 APIs, 13 new tests (105 total passing), FIFO allocation & return functions built & tested
+
+**Goal:** Add and view stock via FIFO layers. (Stock is deducted in sprint 9.)
+
+**To-dos**
+- [x] `schemas/stock.py`
+- [x] `services/stock_service.py`:
+  - [x] Add stock: new layer, `remaining_quantity = quantity`
+  - [x] Edit/Delete layer: `409` when `remaining_quantity < quantity`
+  - [x] Current stock: sum of `remaining_quantity` per product
+  - [x] Low stock: compared against the business setting Lowest Quantity
+  - [x] Stock history (Stock In), date & product filters
+  - [x] **FIFO allocation function** (oldest layer first, locked with `SELECT … FOR UPDATE`): built & tested here, used in sprint 9
+  - [x] **Stock return function** (increase `remaining` on the original layer): used in sprint 11
+- [x] `api/v1/stock.py`: 7 endpoints
+- [x] Tests: FIFO order (by `id` when dates are equal), allocation across multiple layers, failure on insufficient stock, editing a sold layer rejected
+
+**Done criteria**
+- [x] FIFO allocation & return unit tests pass
+- [x] Tests for all 7 APIs pass
+
+---
+
+### Sprint 8: Customers & payment methods
+
+**Status:** ✅ Done (2026-11-14) — 12 APIs, 15 new tests (120 total passing), a single function (`recalculate_totals`) for customer totals
+
+**Goal:** Create customers and payment methods before selling.
+
+**To-dos**
+- [x] Customers: CRUD, search (name/phone), phone unique per tenant
+  - [x] Delete a Walk-in or a customer with invoices → `409`
+  - [x] Due list (highest first), customer invoice & payment history
+  - [x] One function in `customer_service` to update Total Sale / Paid / Due (later sprints call this)
+- [x] Payment methods: CRUD (Admin), case-insensitive unique name, delete while in use → `409`
+- [x] Create default payment methods (Cash, bKash, Card) on registration
+- [x] APIs: `customers.py` (8), the methods part of `payments.py` (4)
+- [x] Tests: Walk-in delete rejected, duplicate phone rejected
+
+**Done criteria**
+- [x] Tests for all 12 APIs pass
+
+---
+
+### Sprint 9: Sales invoices
+
+**Status:** ✅ Done (2026-11-14) — 8 APIs, 16 new tests (136 total passing), Standard & Thermal PDFs visually verified; invoice dates use the business timezone (`APP_TIMEZONE`)
+
+**Goal:** The project's most important flow: selling.
+
+**To-dos**
+- [x] `utils/money.py`: decimal rounding (`Decimal`, 2 places)
+- [x] `services/invoice_service.py`:
+  - [x] One math function: Line Gross → Line Total → Sub Total → Taxable → VAT → Grand Total → Due
+  - [x] `preview`: returns the math, saves nothing
+  - [x] Create Draft: auto invoice number, `vat_rate` copied from business settings, inactive products rejected
+  - [x] Update & delete Draft (returns `409` if Completed)
+  - [x] Complete: FIFO allocation in one transaction (sprint 7's function) → `invoice_item_stock_allocations` → status `completed` → update customer totals; on short stock everything rolls back (`409`)
+  - [x] List filters: status, payment_status, customer, date
+- [x] `utils/pdf.py`: Standard & Thermal layouts, with logo & business info
+- [x] `api/v1/invoices.py`: 8 endpoints
+- [x] Tests: the math formulas (with discounts & VAT), COGS across two layers, rollback on insufficient stock, editing a Completed invoice rejected
+
+**Done criteria**
+- [x] Tests for every formula in feature planning pass
+- [x] When Complete fails, nothing changes in the database
+- [x] Tests for all 8 APIs pass
+
+---
+
+### Sprint 10: Customer payments
+
+**Status:** ✅ Done (2026-11-14) — 5 APIs, 13 new tests (149 total passing), two concurrent payments still cannot exceed Due
+
+**Goal:** Collect the remaining money and keep every total correct.
+
+**To-dos**
+- [x] `services/payment_service.py`:
+  - [x] Payments only on Completed / Returned invoices
+  - [x] Payment's customer = invoice's customer
+  - [x] Reject payments above Due
+  - [x] Reject inactive methods
+  - [x] After create / update / delete of a payment: recompute the invoice's `paid_amount`, `due_amount`, `payment_status` (Unpaid → Partial → Paid) and the customer's Total Paid / Due
+- [x] The payments part of `api/v1/payments.py`: 5 endpoints
+- [x] Tests: payment on a draft rejected, wrong customer rejected, status changes partial → paid, deleting a payment restores the math
+
+**Done criteria**
+- [x] Invoice and customer totals always match the sum of payments (verified in tests)
+- [x] Tests for all 5 APIs pass
+
+---
+
+### Sprint 11: Sales returns & wastage
+
+**Status:** ✅ Done (2026-11-14) — 5 APIs, 13 new tests (162 total passing), both Restock and Wastage verified on a running server
+
+**Goal:** Take products back while keeping stock and money math correct.
+
+**To-dos**
+- [x] `services/return_service.py`:
+  - [x] Only on Completed / Returned invoices
+  - [x] Returnable quantity (`returnable-items`): sold − previously returned
+  - [x] Restock: back to the original FIFO layer via sprint 7's function
+  - [x] Wastage: allocated `unit_cost` × quantity = `loss_amount`, not restocked
+  - [x] Return value → first off Due → excess becomes a Refund (with method)
+  - [x] Update the invoice's `return_amount`, `refund_amount`, `due_amount`, `returned_quantity`; status `returned` when fully returned
+  - [x] Update customer totals
+  - [x] Auto return number
+- [x] Return list, single return, wastage list
+- [x] `api/v1/returns.py`: 5 endpoints
+- [x] Tests: Restock + Wastage in the same return, returning more than sold rejected, Due & Refund math, layer `remaining` correct after Restock
+
+**Done criteria**
+- [x] After a return, stock, invoice and customer all reconcile
+- [x] Tests for all 5 APIs pass
+
+---
+
+### Sprint 12: Expenses
+
+**Status:** ✅ Done (2026-11-14) — 10 APIs, 9 new tests (171 total passing)
+
+**Goal:** Expense accounting.
+
+**To-dos**
+- [x] Expense categories: CRUD, unique name, Active/Inactive, reorder; delete while it has expenses → `409`
+- [x] Expenses: CRUD, new expense on an Inactive category rejected, date & category filters
+- [x] `api/v1/expenses.py`: 10 endpoints
+- [x] Tests: inactive category rejected, date filter, delete protection
+
+**Done criteria**
+- [x] Tests for all 10 APIs pass
+
+---
+
+### Sprint 13: Dashboard & reports
+
+**Status:** ✅ Done (2026-11-14) — 10 APIs + Excel, 18 new tests (189 total passing), query plans verified on 100k invoices
+
+**Goal:** Correct summaries and reports from all the data.
+
+**To-dos**
+- [x] Period helper: today / week / month / last_7_days / last_30_days / this_month / from–to
+- [x] `services/dashboard_service.py`: Sales, Profit (from FIFO COGS), VAT, Due, Expense, Return, Wastage, Completed/Draft counts, customer count; low stock, recent invoices, due customers, recent expenses (max 10)
+- [x] `services/report_service.py`: sales, profit/loss, due, stock, expenses
+- [x] `utils/excel.py`: Excel file when `?format=excel` is given
+- [x] APIs: `dashboard.py` (5), `reports.py` (5)
+- [x] Performance: check query plans on a large sample dataset to confirm indexes are used
+- [x] Tests: every number on known sample data matches hand calculation
+
+**Done criteria**
+- [x] Dashboard & report numbers match hand calculation on test data
+- [x] Tests for all 10 APIs pass
+
+---
+
+### Sprint 14: Final tests, documentation & delivery
+
+**Status:** ✅ Done (2026-11-14) — 196 tests passing, 97% coverage, Swagger descriptions for all 104 APIs, docs/ folder, smoke test 80/80 on the production stack
+
+**Goal:** The whole backend ready to hand over to the frontend team.
+
+**To-dos**
+- [x] End-to-end test: registration → setup → product → stock → invoice → payment → return → report
+- [x] Multi-tenant test: no API exposes another tenant's data
+- [x] Menu permission test: every API without its menu → `403`
+- [x] Test coverage report
+- [x] Swagger (`/docs`): description, examples, error codes on every endpoint
+- [x] `docs/`: setup guide, environment variables, API usage rules
+- [x] Production Docker: `APP_ENV=production`, multiple workers, `db` port closed, secrets in `.env`
+- [x] Re-run the whole flow from a clean database with `docker compose up`
+- [x] API handover for the frontend team
+
+**Done criteria**
+- [x] Tests for all (104) APIs pass
+- [x] Running & healthy in Docker with production settings
+- [x] A newcomer can run the project using only the documentation

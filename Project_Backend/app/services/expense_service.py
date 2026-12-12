@@ -1,9 +1,9 @@
-"""এক্সপেন্সের বিজনেস লজিক (মডিউল ১৩)।
+"""Business logic for expenses (Module 13).
 
-নিয়ম:
-- ক্যাটাগরির নাম টেন্যান্টে কেস-ইনসেনসিটিভ ইউনিক; Active / Inactive; Drag & Drop ক্রম
-- খরচ থাকলে ক্যাটাগরি ডিলিট নয়
-- Inactive ক্যাটাগরিতে নতুন খরচ নয় (আগের খরচ ঠিক থাকে)
+Rules:
+- Category names are case-insensitive unique per tenant; Active / Inactive; Drag & Drop order
+- Can't delete a category that has expenses
+- No new expenses in an Inactive category (existing expenses stay fine)
 """
 
 from datetime import date
@@ -20,7 +20,7 @@ from app.services.common import get_or_404
 from app.utils.dates import today
 from app.utils.money import ZERO, money
 
-# ---------- ক্যাটাগরি ----------
+# ---------- Categories ----------
 
 
 def _category(db: Session, tenant_id: int, category_id: int) -> ExpenseCategory:
@@ -81,7 +81,7 @@ def delete_category(db: Session, tenant_id: int, category_id: int) -> None:
 
 
 def reorder_categories(db: Session, tenant_id: int, ids: list[int]) -> list[ExpenseCategory]:
-    """টেন্যান্টের সব ক্যাটাগরির id ঠিক একবার করে, নতুন ক্রমে।"""
+    """All of the tenant's category ids, each exactly once, in the new order."""
     categories = {c.id: c for c in db.scalars(select(ExpenseCategory).where(ExpenseCategory.tenant_id == tenant_id))}
     if len(ids) != len(set(ids)) or set(ids) != set(categories):
         raise AppError(422, "invalid_order", "Send every expense category id exactly once.")
@@ -91,7 +91,7 @@ def reorder_categories(db: Session, tenant_id: int, ids: list[int]) -> list[Expe
     return list_categories(db, tenant_id, None)
 
 
-# ---------- খরচ ----------
+# ---------- Expenses ----------
 
 
 def _active_category(db: Session, tenant_id: int, category_id: int) -> ExpenseCategory:

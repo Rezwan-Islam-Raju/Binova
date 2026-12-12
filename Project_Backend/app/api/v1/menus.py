@@ -1,4 +1,4 @@
-"""মডিউল ৩: মেনু পারমিশন (শুধু Admin)। লজিক services/menu_service.py-তে।"""
+"""Module 3: menu permissions (admin only). Logic lives in services/menu_service.py."""
 
 from fastapi import APIRouter
 
@@ -17,13 +17,13 @@ _errors = {code: {"model": ErrorResponse} for code in (401, 403, 404, 422)}
 
 @router.get("/menus", response_model=list[MenuNode], responses=_errors)
 def list_menus(_: AdminUser, db: DbSession) -> list[MenuNode]:
-    """সিস্টেমের সব মেনু, ট্রি আকারে।"""
+    """All system menus, as a tree."""
     return [MenuNode.model_validate(node) for node in menu_service.menu_tree(db)]
 
 
 @router.get("/users/{user_id}/menus", response_model=UserMenusResponse, responses=_errors)
 def get_user_menus(user_id: int, admin: AdminUser, db: DbSession) -> UserMenusResponse:
-    """একজন ইউজারের মেনু অ্যাক্সেস (শুধু Admin)।"""
+    """A user's menu access (admin only)."""
     user = user_service.get_user(db, admin.tenant_id, user_id)
     menus = menu_service.list_user_menus(db, user)
     return UserMenusResponse(user_id=user.id, menus=[MenuItem.model_validate(m) for m in menus])
@@ -31,7 +31,7 @@ def get_user_menus(user_id: int, admin: AdminUser, db: DbSession) -> UserMenusRe
 
 @router.put("/users/{user_id}/menus", response_model=UserMenusResponse, responses=_errors)
 def replace_user_menus(user_id: int, body: UserMenusUpdate, admin: AdminUser, db: DbSession) -> UserMenusResponse:
-    """ইউজারের মেনু তালিকা পুরোপুরি বদলে সেভ। সাব-মেনু দিলে প্যারেন্ট নিজে থেকে যোগ হয়।"""
+    """Replace a user's menu list entirely. Parents are added automatically with submenus."""
     user = user_service.get_user(db, admin.tenant_id, user_id)
     menus = menu_service.replace_user_menus(db, user, body.menu_ids)
     return UserMenusResponse(user_id=user.id, menus=[MenuItem.model_validate(m) for m in menus])
@@ -39,6 +39,6 @@ def replace_user_menus(user_id: int, body: UserMenusUpdate, admin: AdminUser, db
 
 @router.get("/role-default-menus/{role}", response_model=RoleDefaultMenusResponse, responses=_errors)
 def get_role_default_menus(role: Role, _: AdminUser, db: DbSession) -> RoleDefaultMenusResponse:
-    """একটা রোলের ডিফল্ট মেনু; নতুন ইউজার তৈরিতে এগুলো কপি হয়।"""
+    """A role's default menus; these are copied when a new user is created."""
     menus = menu_service.role_default_menus(db, role)
     return RoleDefaultMenusResponse(role=role, menus=[MenuItem.model_validate(m) for m in menus])

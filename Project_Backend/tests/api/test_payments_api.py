@@ -1,9 +1,9 @@
-"""মডিউল ১১ — কাস্টমার পেমেন্ট ও পেমেন্ট মেথড।
+"""Module 11 — Customer payments and payment methods.
 
-নিয়ম (স্প্রিন্ট ১০):
-- পেমেন্ট মেথড: নাম কেস-ইনসেনসিটিভ ইউনিক, ব্যবহৃত হলে ডিলিট 409, শুধু Admin লিখতে পারে
-- পেমেন্ট: শুধু Completed / Returned ইনভয়েসে; একই কাস্টমার; Due-এর বেশি নয়; Inactive মেথড নয়
-- পেমেন্ট তৈরি / আপডেট / ডিলিটের পর ইনভয়েসের paid / due / payment_status ও কাস্টমারের হিসাব আবার মেলে
+Rules (sprint 10):
+- Payment methods: case-insensitively unique name, delete returns 409 when in use, only Admin can write
+- Payments: only on Completed / Returned invoices; same customer; not above Due; no inactive methods
+- After creating / updating / deleting a payment, the invoice's paid / due / payment_status and the customer's totals are recalculated
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ def _invoice_state(shop: Shop, invoice_id: int) -> dict:
     return shop.client.get(f"/api/v1/invoices/{invoice_id}", headers=shop.headers).json()
 
 
-# ---------- পেমেন্ট মেথড ----------
+# ---------- Payment methods ----------
 
 
 def test_registration_creates_default_payment_methods(client, db) -> None:
@@ -67,7 +67,7 @@ def test_payment_methods_are_admin_only_for_writes(client, db) -> None:
     sales_headers = shop.client.post("/api/v1/auth/login", json={"email": salesman["email"], "password": "Passw0rd!23"}).json()
     headers = {"Authorization": f"Bearer {sales_headers['access_token']}"}
 
-    # পড়া যায় (Auth)
+    # Readable (Auth)
     assert shop.client.get("/api/v1/payment-methods", headers=headers).status_code == 200
     forbidden = shop.client.post("/api/v1/payment-methods", json={"name": "Rocket"}, headers=headers)
     assert forbidden.status_code == 403
@@ -93,7 +93,7 @@ def test_used_payment_method_cannot_be_deleted(client, db) -> None:
     assert error_code(blocked) == "method_in_use"
 
 
-# ---------- পেমেন্ট ----------
+# ---------- Payments ----------
 
 
 def test_payment_moves_invoice_from_unpaid_to_partial_to_paid(client, db) -> None:
@@ -151,7 +151,7 @@ def test_payment_cannot_exceed_due(client, db) -> None:
     assert too_much.status_code == 422
     assert error_code(too_much) == "amount_exceeds_due"
 
-    # সীমার ঠিক সমান চলবে
+    # Exactly at the limit works
     exact = shop.client.post(
         "/api/v1/payments",
         json={"invoice_id": invoice["id"], "payment_method_id": method_id, "amount": "1000.00"},
@@ -161,7 +161,7 @@ def test_payment_cannot_exceed_due(client, db) -> None:
 
 
 def test_two_payments_cannot_beat_the_due_together(client, db) -> None:
-    """দুটো পেমেন্ট পাশাপাশি নিলেও মোট Due-এর বেশি হয় না।"""
+    """Even two payments taken back-to-back cannot exceed the total Due."""
     shop = _shop(client, db)
     _set_vat(shop, "0")
     stock = shop.shop_with_stock()

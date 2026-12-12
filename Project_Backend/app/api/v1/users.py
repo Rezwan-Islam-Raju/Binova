@@ -1,4 +1,4 @@
-"""মডিউল ২: ইউজার ও রোল। শুধু রিকোয়েস্ট ও রেসপন্স; লজিক services/user_service.py-তে।"""
+"""Module 2: users and roles. Requests and responses only; logic lives in services/user_service.py."""
 
 from typing import Annotated
 
@@ -26,30 +26,30 @@ roles_router = APIRouter(route_class=AsyncSessionRoute)
 _errors = {code: {"model": ErrorResponse} for code in (400, 401, 403, 404, 409, 422)}
 
 
-# ---------- মাই প্রোফাইল (যেকোনো লগইন করা ইউজার) ----------
-# /users/me আগে, /users/{user_id} পরে: না হলে "me"-কে id ভাবা হবে
+# ---------- My profile (any logged-in user) ----------
+# /users/me must come before /users/{user_id}, or "me" would be treated as an id
 
 
 @router.get("/me", response_model=UserResponse, responses=_errors)
 def my_profile(user: CurrentUser) -> UserResponse:
-    """লগইন করা ইউজারের প্রোফাইল।"""
+    """Profile of the logged-in user."""
     return UserResponse.model_validate(user)
 
 
 @router.patch("/me", response_model=UserResponse, responses=_errors)
 def update_my_profile(body: ProfileUpdate, user: CurrentUser, db: DbSession) -> UserResponse:
-    """নাম বদলানো যায়; Email বদলানো যায় না।"""
+    """Name can be changed; email cannot."""
     return UserResponse.model_validate(user_service.update_profile(db, user, name=body.name))
 
 
 @router.post("/me/change-password", response_model=MessageResponse, responses=_errors)
 def change_my_password(body: ChangePasswordRequest, user: CurrentUser, db: DbSession) -> MessageResponse:
-    """বর্তমান পাসওয়ার্ড দিয়ে নতুন পাসওয়ার্ড সেট।"""
+    """Set a new password with the current password."""
     user_service.change_password(db, user, current_password=body.current_password, new_password=body.new_password)
     return MessageResponse(message="Password changed.")
 
 
-# ---------- ইউজার ম্যানেজমেন্ট (শুধু নিজের টেন্যান্টের Admin) ----------
+# ---------- User management (admin of the same tenant only) ----------
 
 
 @router.get("", response_model=Page[UserResponse], responses=_errors)
@@ -60,7 +60,7 @@ def list_users(
     role: Annotated[Role | None, Query()] = None,
     user_status: Annotated[Status | None, Query(alias="status")] = None,
 ) -> Page[UserResponse]:
-    """নিজের টেন্যান্টের ইউজার (শুধু Admin); ফিল্টার: role, status, search।"""
+    """Users of own tenant (admin only); filters: role, status, search."""
     items, meta = user_service.list_users(
         db, admin.tenant_id, page=paging.page, per_page=paging.per_page, search=paging.search, role=role, status=user_status
     )
@@ -69,39 +69,39 @@ def list_users(
 
 @router.post("", response_model=UserResponse, status_code=status.HTTP_201_CREATED, responses=_errors)
 def create_user(body: UserCreate, admin: AdminUser, db: DbSession) -> UserResponse:
-    """নতুন ইউজার; রোলের ডিফল্ট মেনু নিজে থেকে যোগ হয়।"""
+    """Create a user; the role's default menus are added automatically."""
     user = user_service.create_user(db, admin.tenant_id, name=body.name, email=body.email, password=body.password, role=body.role)
     return UserResponse.model_validate(user)
 
 
 @router.get("/{user_id}", response_model=UserResponse, responses=_errors)
 def get_user(user_id: int, admin: AdminUser, db: DbSession) -> UserResponse:
-    """একজন ইউজার (শুধু Admin, নিজের টেন্যান্ট)।"""
+    """A single user (admin only, own tenant)."""
     return UserResponse.model_validate(user_service.get_user(db, admin.tenant_id, user_id))
 
 
 @router.patch("/{user_id}", response_model=UserResponse, responses=_errors)
 def update_user(user_id: int, body: UserUpdate, admin: AdminUser, db: DbSession) -> UserResponse:
-    """নাম ও রোল। রোল বদলালে মেনু নতুন রোলের ডিফল্টে ফেরে।"""
+    """Name and role. Changing the role resets menus to the new role's defaults."""
     return UserResponse.model_validate(user_service.update_user(db, admin, user_id, name=body.name, role=body.role))
 
 
 @router.patch("/{user_id}/status", response_model=UserResponse, responses=_errors)
 def set_user_status(user_id: int, body: UserStatusUpdate, admin: AdminUser, db: DbSession) -> UserResponse:
-    """Inactive হলে ইউজার আর লগইন করতে পারে না, পুরনো টোকেনও চলে না।"""
+    """Inactive users can no longer log in, and their old tokens stop working."""
     return UserResponse.model_validate(user_service.set_status(db, admin, user_id, status=body.status))
 
 
 @router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT, responses=_errors)
 def delete_user(user_id: int, admin: AdminUser, db: DbSession) -> None:
-    """ইউজার ডিলিট (শুধু Admin)। নিজেকে নয় (409); রেকর্ড থাকলে 409, তখন Inactive করুন।"""
+    """Delete user (admin only). Not yourself (409); 409 if records exist, then set Inactive instead."""
     user_service.delete_user(db, admin, user_id)
 
 
-# ---------- রোল ----------
+# ---------- Roles ----------
 
 
 @roles_router.get("", response_model=list[RoleInfo], responses=_errors)
 def list_roles(_: CurrentUser) -> list[RoleInfo]:
-    """তিনটা রোল ও তাদের বিবরণ।"""
+    """The three roles and their descriptions."""
     return [RoleInfo(key=key, label=label, description=desc) for key, label, desc in user_service.ROLES]

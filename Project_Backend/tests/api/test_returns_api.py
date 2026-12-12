@@ -1,11 +1,11 @@
-"""মডিউল ১২ — সেল রিটার্ন ও ওয়েস্টেজ।
+"""Module 12 — Sales returns and wastage.
 
-নিয়ম (স্প্রিন্ট ১১):
-- শুধু Completed / Returned ইনভয়েসে; ফেরতযোগ্য = বিক্রি − আগে ফেরত
-- Restock → মূল FIFO লেয়ারে ফেরত (remaining বাড়ে)
-- Wastage → স্টকে ফেরত নয়; লস = বরাদ্দের unit_cost × পরিমাণ
-- রিটার্ন ভ্যালু আগে Due থেকে বাদ, বাড়তি হলে Refund (refund_method বাধ্যতামূলক)
-- পুরোটা ফেরত হলে ইনভয়েস "returned"; স্টক, ইনভয়েস ও কাস্টমার তিনটার হিসাবই মেলে
+Rules (sprint 11):
+- Only on Completed / Returned invoices; returnable = sold − previously returned
+- Restock → back into the original FIFO layer (remaining increases)
+- Wastage → not restocked; loss = allocated unit_cost × quantity
+- Return value first reduces Due; any excess becomes a Refund (refund_method required)
+- If everything is returned the invoice becomes "returned"; stock, invoice and customer all reconcile
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ def _set_vat(shop: Shop, rate: str) -> None:
 
 
 def _sale(shop: Shop, *, quantity: str = "4", cost: str = "600.00", price: str = "1000.00") -> dict:
-    """একটা Completed ইনভয়েস (VAT ০) — ফেরত টেস্টের ভিত্তি।"""
+    """One Completed invoice (VAT 0) — the basis for return tests."""
     _set_vat(shop, "0")
     stock = shop.shop_with_stock(quantity="10", cost=cost, price=price)
     customer = shop.customer()
@@ -46,7 +46,7 @@ def _current_stock(shop: Shop, product_id: int) -> str:
     return "0.000"
 
 
-# ---------- ফেরতযোগ্য আইটেম ----------
+# ---------- Returnable items ----------
 
 
 def test_returnable_items_show_what_is_left(client, db) -> None:
@@ -71,7 +71,7 @@ def test_returnable_items_show_what_is_left(client, db) -> None:
     draft_items = shop.client.get(f"/api/v1/invoices/{draft['id']}/returnable-items", headers=shop.headers)
     assert draft_items.status_code == 200
     assert draft_items.json()["status"] == "draft"
-    # ড্রাফটেও লাইন ফেরত পাওয়া যায়; আসল আটকানো হয় returns create-এ (invoice_not_returnable)
+    # Lines can also be fetched for drafts; the real block happens at returns create (invoice_not_returnable)
 
 
 def test_returnable_items_follow_previous_returns(client, db) -> None:
@@ -114,13 +114,13 @@ def test_return_preview_does_not_save_anything(client, db) -> None:
     assert body["refund_amount"] == "0.00"
     assert body["invoice_fully_returned"] is False
 
-    # কিছুই সেভ হয়নি
+    # Nothing was saved
     assert shop.client.get("/api/v1/returns", headers=shop.headers).json()["meta"]["total"] == 0
     assert _current_stock(shop, sale["product"]["id"]) == "6.000"
 
 
 def test_preview_and_create_agree_on_the_money(client, db) -> None:
-    """ফ্রন্টএন্ড প্রিভিউ দেখায়; রিটার্ন তৈরি হলে ঠিক একই সংখ্যা আসে।"""
+    """The frontend shows a preview; creating the return produces the exact same numbers."""
     shop = _shop(client, db)
     _set_vat(shop, "5")
     stock = shop.shop_with_stock(quantity="10", cost="600.00", price="1000.00")
@@ -136,7 +136,7 @@ def test_preview_and_create_agree_on_the_money(client, db) -> None:
     assert body["return_value"] == preview["return_value"]
     assert body["due_adjusted_amount"] == preview["due_adjusted_amount"]
     assert body["refund_amount"] == preview["refund_amount"]
-    # 3 × 1000 = 3000 + 5% VAT = 3150; দুই-তৃতীয়াংশ ফেরত = 2100
+    # 3 × 1000 = 3000 + 5% VAT = 3150; two-thirds returned = 2100
     assert body["return_value"] == "2100.00"
 
 
@@ -182,10 +182,10 @@ def test_wastage_does_not_restock_and_counts_the_fifo_loss(client, db) -> None:
     assert created.status_code == 201
     body = created.json()
     assert body["items"][0]["return_type"] == "wastage"
-    # লস = 2 × 600 (ফেরতের মূল্য 2000, কিন্তু লস ক্রয়মূল্যে)
+    # loss = 2 × 600 (return value is 2000, but the loss is at purchase cost)
     assert body["items"][0]["loss_amount"] == "1200.00"
     assert body["return_value"] == "2000.00"
-    # স্টকে ফেরত নয়
+    # Not returned to stock
     assert _current_stock(shop, product_id) == "6.000"
 
 
@@ -206,7 +206,7 @@ def test_restock_and_wastage_together(client, db) -> None:
         },
         headers=shop.headers,
     )
-    # একই লাইন দুইবার নয়
+    # The same line cannot appear twice
     assert created.status_code == 422
     assert error_code(created) == "duplicate_line"
 
@@ -223,7 +223,7 @@ def test_restock_and_wastage_together(client, db) -> None:
         headers=shop.headers,
     )
     assert second.status_code == 201
-    # 10 শুরু − 4 বিক্রি = 6; +2 restock = 8; wastage স্টকে ফেরে না → 8
+    # Start 10 − 4 sold = 6; +2 restock = 8; wastage does not return to stock → 8
     assert _current_stock(shop, product_id) == "8.000"
 
 
@@ -242,7 +242,7 @@ def test_paid_invoice_returns_become_a_refund(client, db) -> None:
     assert paid.status_code == 201
     assert paid.json()["invoice"]["payment_status"] == "paid"
 
-    # refund_method ছাড়া পুরো ফেরত → 422
+    # Full return without refund_method → 422
     no_method = shop.client.post(
         "/api/v1/returns",
         json={"invoice_id": invoice["id"], "items": [{"invoice_item_id": _item_id(invoice), "quantity": "4", "return_type": "restock"}]},
@@ -296,7 +296,7 @@ def test_partial_return_adjusts_the_due_first(client, db) -> None:
 
 
 def test_returned_invoice_can_still_take_payment(client, db) -> None:
-    """রিটার্নের পরে বাকি থাকলে টাকা নেওয়া যায় (Returned ইনভয়েসও payable)।"""
+    """If a balance remains after the return, payment can still be taken (Returned invoices are payable too)."""
     shop = _shop(client, db)
     sale = _sale(shop, quantity="4")
     invoice = sale["invoice"]
@@ -314,7 +314,7 @@ def test_returned_invoice_can_still_take_payment(client, db) -> None:
     assert paid.json()["invoice"]["payment_status"] == "settled"
 
 
-# ---------- নিয়ম ভাঙা ----------
+# ---------- Rule violations ----------
 
 
 def test_cannot_return_more_than_sold(client, db) -> None:
@@ -367,7 +367,7 @@ def test_return_line_must_belong_to_the_invoice(client, db) -> None:
     assert error_code(response) == "invalid_reference"
 
 
-# ---------- লিস্ট ও ওয়েস্টেজ ----------
+# ---------- List & wastage ----------
 
 
 def test_return_list_and_detail(client, db) -> None:

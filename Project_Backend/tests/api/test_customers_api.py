@@ -1,4 +1,4 @@
-"""মডিউল ৯ — কাস্টমার: Walk-in, ফোন ইউনিক, Total Sale / Paid / Due, ডিউ লিস্ট।"""
+"""Module 9 — Customers: Walk-in, unique phone, Total Sale / Paid / Due, due list."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ def test_customer_create_update_search(client, db) -> None:
     assert duplicate_phone.status_code == 409
     assert error_code(duplicate_phone) == "phone_taken"
 
-    # ফোন ছাড়া একাধিক কাস্টমার চলবে
+    # Multiple customers without a phone are allowed
     assert shop.client.post("/api/v1/customers", json={"name": "No Phone 1"}, headers=shop.headers).status_code == 201
     assert shop.client.post("/api/v1/customers", json={"name": "No Phone 2", "phone": ""}, headers=shop.headers).status_code == 201
 
@@ -57,7 +57,7 @@ def test_customer_create_update_search(client, db) -> None:
     by_phone = shop.client.get("/api/v1/customers?search=01722", headers=shop.headers).json()
     assert [c["name"] for c in by_phone["items"]] == ["Sultana"]
 
-    # Walk-in সবার আগে
+    # Walk-in comes first for everyone
     all_names = [c["name"] for c in shop.client.get("/api/v1/customers", headers=shop.headers).json()["items"]]
     assert all_names[0] == "Walk-in Customer"
 
@@ -99,7 +99,7 @@ def test_customer_totals_follow_invoice_payment_and_return(client, db) -> None:
     assert after_payment["total_paid"] == "500.00"
     assert after_payment["total_due"] == "1500.00"
 
-    # ১টা ফেরত (Restock): Due থেকে কাটে
+    # 1 return (Restock): deducted from Due
     item_id = invoice["lines"][0]["id"]
     returned = shop.client.post(
         "/api/v1/returns",

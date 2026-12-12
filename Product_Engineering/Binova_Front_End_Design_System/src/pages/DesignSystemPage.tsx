@@ -47,7 +47,7 @@ import { INVOICES, SALES_TREND, type Invoice } from '@/data/mock';
 import { formatDate, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
-/* ---------- কালার টোকেন: ডার্ক ও লাইট দুটো মান ---------- */
+/* ---------- Color tokens: values for both dark and light ---------- */
 const COLOR_GROUPS: { title: string; tokens: [string, string, string, string][] }[] = [
     {
         title: 'Surfaces',
@@ -237,7 +237,7 @@ export function DesignSystemPage() {
                 </nav>
 
                 <div className="space-y-12 py-8">
-                    {/* ---------- রঙ ---------- */}
+                    {/* ---------- Colors ---------- */}
                     <Section id="colors" title="Colors" sub="Foundations · tokens">
                         <p className="m-0 mb-5 max-w-3xl text-[15px] text-sb-muted">
                             Use Tailwind classes like <code className="font-mono text-sb-text">bg-sb-card</code>, <code className="font-mono text-sb-text">text-sb-muted</code>,{' '}
@@ -263,7 +263,7 @@ export function DesignSystemPage() {
                         </div>
                     </Section>
 
-                    {/* ---------- টাইপোগ্রাফি ---------- */}
+                    {/* ---------- Typography ---------- */}
                     <Section id="type" title="Typography" sub="Manrope · DM Sans · DM Mono">
                         <div className="divide-y divide-sb-border-soft border border-sb-border bg-sb-card">
                             {TYPE_SCALE.map(([name, cls, spec]) => (
@@ -277,7 +277,7 @@ export function DesignSystemPage() {
                         <p className="m-0 mt-3 text-[13px] text-sb-muted">Numbers in tables and KPIs use tabular figures (<code className="font-mono">tabular-nums</code>) so columns line up.</p>
                     </Section>
 
-                    {/* ---------- লেআউট ---------- */}
+                    {/* ---------- Layout ---------- */}
                     <Section id="layout" title="Layout & spacing" sub="Grid · padding · margins">
                         <div className="grid gap-6 lg:grid-cols-2">
                             <dl className="m-0 divide-y divide-sb-border-soft border border-sb-border bg-sb-card">
@@ -319,7 +319,7 @@ export function DesignSystemPage() {
                         </div>
                     </Section>
 
-                    {/* ---------- বাটন ---------- */}
+                    {/* ---------- Buttons ---------- */}
                     <Section id="buttons" title="Buttons" sub="DM Mono · uppercase · 44px tall · square">
                         <div className="flex flex-wrap items-center gap-3">
                             <button type="button" className={primaryButtonClass}>
@@ -353,7 +353,7 @@ export function DesignSystemPage() {
                         <p className="m-0 mt-3 text-[13px] text-sb-muted">One primary button per area. Header actions use h-10; forms use h-11, auth forms h-12 full width.</p>
                     </Section>
 
-                    {/* ---------- ইনপুট ---------- */}
+                    {/* ---------- Inputs ---------- */}
                     <Section id="inputs" title="Inputs" sub="Labels in DM Mono · inputs in DM Sans">
                         <div className="grid gap-5 lg:grid-cols-2">
                             <Card className="grid gap-4 p-5">
@@ -398,7 +398,7 @@ export function DesignSystemPage() {
                         </div>
                     </Section>
 
-                    {/* ---------- স্ট্যাটাস ---------- */}
+                    {/* ---------- Status ---------- */}
                     <Section id="status" title="Status" sub="Pills · avatars · meters">
                         <div className="grid gap-5 lg:grid-cols-2">
                             <Card className="p-5">
@@ -434,7 +434,7 @@ export function DesignSystemPage() {
                         </div>
                     </Section>
 
-                    {/* ---------- কার্ড ---------- */}
+                    {/* ---------- Cards ---------- */}
                     <Section id="cards" title="Cards & KPIs" sub="1px border · no shadow · no radius">
                         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
                             <KpiCard label="Sales" value={formatMoney(118600)} hint="This week" trend="↑ 12% vs last week" trendTone="up" />
@@ -454,7 +454,7 @@ export function DesignSystemPage() {
                         </Card>
                     </Section>
 
-                    {/* ---------- ট্যাব ---------- */}
+                    {/* ---------- Tabs ---------- */}
                     <Section id="nav" title="Tabs & segmented control" sub="Underline tabs filter · filled segments pick a period">
                         <Card className="space-y-5 p-5">
                             <Tabs
@@ -480,7 +480,7 @@ export function DesignSystemPage() {
                         </Card>
                     </Section>
 
-                    {/* ---------- টেবিল ও লিস্ট ---------- */}
+                    {/* ---------- Tables & lists ---------- */}
                     <Section id="table" title="Table & list" sub="Mono headers · soft dividers · right-aligned money">
                         <div className="border border-sb-border bg-sb-card">
                             <DataTable caption="Invoices" columns={columns} rows={INVOICES} rowKey={(r) => r.id} />
@@ -495,7 +495,7 @@ export function DesignSystemPage() {
                         </Card>
                     </Section>
 
-                    {/* ---------- মোডাল ---------- */}
+                    {/* ---------- Modals ---------- */}
                     <Section id="overlays" title="Modals & menus" sub="Dark overlay · bottom sheet on mobile · Esc closes">
                         <div className="flex flex-wrap items-center gap-3">
                             <button type="button" className={primaryButtonClass} onClick={() => setDialog(true)}>
@@ -515,7 +515,7 @@ export function DesignSystemPage() {
                         </div>
                     </Section>
 
-                    {/* ---------- ফিডব্যাক ---------- */}
+                    {/* ---------- Feedback ---------- */}
                     <Section id="feedback" title="Toasts & alerts" sub="Bottom-centre toasts · inline alerts in forms">
                         <div className="flex flex-wrap gap-3">
                             <button type="button" className={secondaryButtonClass} onClick={() => toastSuccess('Payment of ৳6,400 saved.')}>
@@ -539,7 +539,7 @@ export function DesignSystemPage() {
                         </div>
                     </Section>
 
-                    {/* ---------- লোডিং ---------- */}
+                    {/* ---------- Loading ---------- */}
                     <Section id="loading" title="Loading" sub="Skeletons match the real shape">
                         <div className="grid gap-4 lg:grid-cols-3">
                             <div className="space-y-3 border border-sb-border bg-sb-card px-5 py-4">
@@ -564,7 +564,7 @@ export function DesignSystemPage() {
                         </p>
                     </Section>
 
-                    {/* ---------- মোশন ---------- */}
+                    {/* ---------- Motion ---------- */}
                     <Section id="motion" title="Motion" sub="Short, calm, never bouncy">
                         <dl className="m-0 divide-y divide-sb-border-soft border border-sb-border bg-sb-card">
                             {MOTION.map(([k, v]) => (
@@ -576,7 +576,7 @@ export function DesignSystemPage() {
                         </dl>
                     </Section>
 
-                    {/* ---------- স্ক্রিন ---------- */}
+                    {/* ---------- Screens ---------- */}
                     <Section id="screens" title="Screens" sub="Patterns put together">
                         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                             {[

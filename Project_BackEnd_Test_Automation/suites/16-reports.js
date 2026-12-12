@@ -41,14 +41,14 @@ export async function run(t) {
     s.money("net profit report", response.body?.totals?.net_profit, expectedMonthNetProfit);
   });
 
-  await t.step("16.03", "Due report শুধু outstanding invoice দেখায়", async (s) => {
+  await t.step("16.03", "Due report shows only outstanding invoices", async (s) => {
     const response = await s.get("/api/v1/reports/due?period=this_month", { token: ctx.admin, expect: 200 });
     s.eq("only one invoice is due", response.body?.rows?.length, 1);
     s.truthy("due report includes Habib invoice", response.body?.rows?.some((row) => row.invoice_no === ctx.invoices.four?.invoice_no));
     s.money("outstanding due total", response.body?.totals?.due, ctx.returns.wastage?.invoice?.due_amount);
   });
 
-  await t.step("16.04", "Stock report-এ ডেমো products", async (s) => {
+  await t.step("16.04", "Stock report with demo products", async (s) => {
     const response = await s.get("/api/v1/reports/stock?period=this_month", { token: ctx.admin, expect: 200 });
     s.truthy("stock report includes product rows", response.body?.rows?.length >= 6);
     const invoices = [ctx.invoices.one, ctx.invoices.two, ctx.invoices.three, ctx.invoices.four];
@@ -65,14 +65,14 @@ export async function run(t) {
     }
   });
 
-  await t.step("16.05", "Expense report-এ category অনুযায়ী তথ্য", async (s) => {
+  await t.step("16.05", "Expense report data by category", async (s) => {
     const today = shiftDhakaDate(0);
     const response = await s.get(`/api/v1/reports/expenses?from=${today}&to=${today}`, { token: ctx.admin, expect: 200 });
     s.truthy("expense report includes rows", response.body?.rows?.length > 0);
     s.money("today report expenses", response.body?.totals?.amount, 17350.5);
   });
 
-  await t.step("16.06", "সব রিপোর্ট Excel export", async (s) => {
+  await t.step("16.06", "Excel export for all reports", async (s) => {
     for (const name of reportNames) {
       const response = await s.get(`/api/v1/reports/${name}?period=this_month&format=excel`, {
         token: ctx.admin, expect: 200, responseType: "excel",
@@ -82,7 +82,7 @@ export async function run(t) {
     }
   });
 
-  await t.step("16.07", "অবৈধ report period প্রত্যাখ্যান", async (s) => {
+  await t.step("16.07", "Invalid report period rejected", async (s) => {
     await s.get("/api/v1/reports/sales?period=yesterday", {
       token: ctx.admin, expect: 422, errorCode: "validation_error",
     });

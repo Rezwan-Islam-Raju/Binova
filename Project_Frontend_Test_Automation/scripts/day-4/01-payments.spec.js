@@ -1,4 +1,4 @@
-// Day 4 — গাইডলাইন ৩: কাস্টমার পেমেন্ট — পুরো, আংশিক, বাকি রাখা, পরে আদায়
+// Day 4 — Guideline 3: customer payments — full, partial, due kept, collected later
 const { test, expect } = require("../lib/fixture");
 const app = require("../lib/app");
 const { feature } = require("../lib/data");
@@ -7,8 +7,8 @@ const admin = feature(1, "auth").shop;
 const paymentsData = feature(4, "payments");
 const invoicesData = feature(3, "invoices");
 
-// lib humanSelect শুধু option-এর value দিয়ে selectOption করে — {label}/{index}
-// দিলে কাজ করে না। তাই আগে option-এর valueAttr বের করে value হিসেবে দিই।
+// lib humanSelect only calls selectOption with the option's value — {label}/{index}
+// don't work. So first extract the option's value attribute and pass it as the value.
 async function selectOptionByText(select, text) {
   const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const option = select.locator("option", { hasText: new RegExp(`^${escaped}$`) }).first();
@@ -19,7 +19,7 @@ async function selectOptionByText(select, text) {
 
 const bdt = (n) => `৳ ${Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-// Money component en-BD locale-এ হতে পারে — বাংলা/ইংরেজি যেকোনো digit-এই number বের করা
+// The Money component may use the en-BD locale — extract the number regardless of Bengali/English digits
 const BENGALI_DIGITS = "০১২৩৪৫৬৭৮৯";
 function parseAmountText(text) {
   const ascii = String(text).replace(/[০-৯]/g, (ch) => String(BENGALI_DIGITS.indexOf(ch)));
@@ -28,7 +28,7 @@ function parseAmountText(text) {
   return Number.isFinite(n) ? n : NaN;
 }
 
-// invoice detail page-এ "Invoice payments" টেবিলের amount-গুলো — digit format যাই হোক number-ই বের করা
+// The amounts in the "Invoice payments" table on the invoice detail page — extract numbers whatever the digit format
 async function invoicePaymentAmounts(page) {
   const table = page.locator("table", {
     has: page.locator("caption", { hasText: "Invoice payments" }),
@@ -37,19 +37,19 @@ async function invoicePaymentAmounts(page) {
   const amounts = [];
   const count = await rows.count();
   for (let i = 0; i < count; i++) {
-    // শেষ cell-ই Amount (Date | Method | Amount)
+    // The last cell is Amount (Date | Method | Amount)
     amounts.push(parseAmountText(await rows.nth(i).locator("td").last().innerText()));
   }
   return amounts;
 }
 
-// invoices.json-এর key → customer নাম (invoice picker-এ সেটাই খুঁজি)
+// invoices.json key → customer name (that is what we search for in the invoice picker)
 function customerOf(key) {
   const inv = invoicesData.invoices.find((i) => i.key === key);
   return inv ? inv.customer : key;
 }
 
-// /invoices-এ গিয়ে ওই কাস্টমারের invoice row-তে ঢোকা
+// Go to /invoices and open that customer's invoice row
 async function openInvoiceOf(page, key) {
   const customer = customerOf(key);
   await app.go(page, "/invoices");
@@ -61,17 +61,17 @@ async function openInvoiceOf(page, key) {
 
 async function recordPayment(page, pay) {
   await openInvoiceOf(page, pay.invoice);
-  // Summary card লোড হওয়া পর্যন্ত অপেক্ষা — এর আগে count() stale snapshot নিতে পারে
+  // Wait for the Summary card to load — before that count() can take a stale snapshot
   await expect(page.getByText("Grand total", { exact: true }).first()).toBeVisible({ timeout: 20_000 });
 
   if (pay.amount !== "full") {
-    // একই invoice-এ same amount-এর payment আগে থেকে থাকলে skip (rerun-idempotent)
+    // Skip if a payment with the same amount already exists on this invoice (rerun-idempotent)
     const amounts = await invoicePaymentAmounts(page);
     if (amounts.some((a) => Math.abs(a - Number(pay.amount)) < 0.01)) return;
   }
 
   const collectButton = page.getByRole("button", { name: "Collect payment" });
-  // Due শেষ হলে বাটনটাই render হয় না — আগের রানে collect হয়ে গেলে skip (day-5 pattern)
+  // When the due is settled the button doesn't render at all — skip if already collected in an earlier run (day-5 pattern)
   if ((await collectButton.count()) === 0) return;
   await app.humanClick(collectButton);
   const dialog = page.getByRole("dialog", { name: "Record payment" });
@@ -97,7 +97,7 @@ test.describe("Day 4 · Payments", () => {
     test(`পেমেন্ট: ${pay.key} (${pay.invoice})`, async ({ page }) => {
       await app.ensureAdmin(page, admin);
       await recordPayment(page, pay);
-      // paid status / due কমেছে — Credentials actually UI verify
+      // paid status / due decreased — actually verify in the UI
       await expect(page.getByText(/paid|partial|due/i).first()).toBeVisible({ timeout: 15_000 });
     });
   }
@@ -127,7 +127,7 @@ test.describe("Day 4 · Payments", () => {
     ).toBeVisible({ timeout: 15_000 });
     const amountText = bdt(pay.amount);
     const row = page.locator("tr", { hasText: customerOf(pay.invoice) }).filter({ hasText: amountText }).first();
-    if (!(await row.count())) return; // আগের রানে মুছে গেছে
+    if (!(await row.count())) return; // already deleted in an earlier run
     await app.humanClick(row.getByRole("button", { name: /Actions for payment/ }));
     await app.humanClick(page.getByRole("menuitem", { name: "Delete" }));
     const dialog = page.getByRole("dialog");

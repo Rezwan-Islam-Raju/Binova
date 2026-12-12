@@ -1,4 +1,4 @@
-"""মডিউল ১২: সেল রিটার্ন ও ওয়েস্টেজ। লজিক services/return_service.py-তে।"""
+"""Module 12: sales returns and wastage. Logic lives in services/return_service.py."""
 
 from datetime import date
 from typing import Annotated
@@ -70,7 +70,7 @@ def _detail(view: ReturnView) -> ReturnDetail:
 
 @router.get("/invoices/{invoice_id}/returnable-items", response_model=ReturnableItemsResponse, responses=_errors)
 def returnable_items(invoice_id: int, user: MenuUser, db: DbSession) -> ReturnableItemsResponse:
-    """ইনভয়েসের কোন লাইন থেকে আর কত ফেরত নেওয়া যাবে, এক ইউনিটে কত টাকা ফেরত।"""
+    """Which lines of the invoice can still be returned and how much is refunded per unit."""
     invoice, rows = service.returnable_items(db, user.tenant_id, invoice_id)
     return ReturnableItemsResponse(
         invoice_id=invoice.id,
@@ -90,7 +90,7 @@ def returnable_items(invoice_id: int, user: MenuUser, db: DbSession) -> Returnab
 
 @router.post("/returns/preview", response_model=ReturnPreview, responses=_errors)
 def preview_return(body: ReturnPreviewRequest, user: MenuUser, db: DbSession) -> ReturnPreview:
-    """কিছু সেভ না করে: কত টাকা Due থেকে কাটবে আর কত Refund (রিটার্নের সারাংশ স্ক্রিন)।"""
+    """Nothing is saved: how much comes off Due and how much is refunded (return summary screen)."""
     split = service.preview(db, user.tenant_id, body)
     return ReturnPreview(
         lines=[ReturnPreviewLine(invoice_item_id=line.invoice_item_id, return_value=value) for line, value in zip(body.items, split.values, strict=True)],
@@ -103,7 +103,7 @@ def preview_return(body: ReturnPreviewRequest, user: MenuUser, db: DbSession) ->
 
 @router.post("/returns", response_model=ReturnDetail, status_code=status.HTTP_201_CREATED, responses=_errors)
 def create_return(body: ReturnCreate, user: MenuUser, db: DbSession) -> ReturnDetail:
-    """আইটেম ও পরিমাণ, প্রতিটা Restock বা Wastage। টাকা আগে Due থেকে, বাড়তি হলে Refund।"""
+    """Items and quantities, each Restock or Wastage. Money comes off Due first, excess is refunded."""
     sales_return = service.create_return(db, user.id, user.tenant_id, body)
     return _detail(service.get_return(db, user.tenant_id, sales_return.id))
 
@@ -118,7 +118,7 @@ def list_returns(
     date_from: Annotated[date | None, Query(alias="from")] = None,
     date_to: Annotated[date | None, Query(alias="to")] = None,
 ) -> Page[ReturnSummary]:
-    """রিটার্নের লিস্ট, নতুন আগে; ফিল্টার: customer, invoice, তারিখ।"""
+    """List of returns, newest first; filters: customer, invoice, date."""
     views, meta = service.list_returns(
         db, user.tenant_id, page=paging.page, per_page=paging.per_page, customer_id=customer_id, invoice_id=invoice_id,
         date_from=date_from, date_to=date_to,
@@ -128,7 +128,7 @@ def list_returns(
 
 @router.get("/returns/{return_id}", response_model=ReturnDetail, responses=_errors)
 def get_return(return_id: int, user: MenuUser, db: DbSession) -> ReturnDetail:
-    """একটা রিটার্ন, আইটেম, লস ও ইনভয়েসের বর্তমান অবস্থাসহ।"""
+    """A single return with items, loss, and the invoice's current status."""
     return _detail(service.get_return(db, user.tenant_id, return_id))
 
 
@@ -141,7 +141,7 @@ def wastage(
     date_from: Annotated[date | None, Query(alias="from")] = None,
     date_to: Annotated[date | None, Query(alias="to")] = None,
 ) -> WastagePage:
-    """নষ্ট পণ্য ও লস (আসল ক্রয়মূল্য), সাথে ফিল্টারের মোট লস।"""
+    """Wasted products and loss (at actual purchase cost), with total loss for the filter."""
     items, total_loss, meta = service.list_wastage(
         db, user.tenant_id, page=paging.page, per_page=paging.per_page, product_id=product_id, date_from=date_from, date_to=date_to
     )

@@ -1,13 +1,13 @@
-"""স্টকের বিজনেস লজিক (মডিউল ৮, FIFO)।
+"""Business logic for stock (Module 8, FIFO).
 
-নিয়ম:
-- স্টক যোগ = নতুন লেয়ার, remaining_quantity = quantity
-- বিক্রি হয় সবচেয়ে পুরনো লেয়ার থেকে আগে (stock_date, তারপর id)
-- কোনো লেয়ার থেকে একবারও বিক্রি হলে (remaining < quantity) সেটা আর Edit / Delete নয়
-- লো স্টক = বর্তমান স্টক ≤ বিজনেস সেটিংসের Lowest Quantity
+Rules:
+- Adding stock = new layer, remaining_quantity = quantity
+- Sales are taken from the oldest layer first (stock_date, then id)
+- Once any quantity has been sold from a layer (remaining < quantity), it can't be Edited / Deleted anymore
+- Low stock = current stock ≤ business settings Lowest Quantity
 
-allocate_fifo() আর restore_to_layer() ইনভয়েস (স্প্রিন্ট 9) ও রিটার্ন (স্প্রিন্ট 11) ব্যবহার করবে।
-এ দুটো commit করে না; যে ডাকে, সে নিজের ট্রানজেকশনে commit করে।
+allocate_fifo() and restore_to_layer() will be used by invoices (Sprint 9) and returns (Sprint 11).
+These two don't commit; the caller commits in their own transaction.
 """
 
 from dataclasses import dataclass
@@ -23,12 +23,12 @@ from app.models import Product, StockLayer
 from app.services import product_service
 from app.services.common import get_or_404, paginate
 
-# ---------- FIFO: বিক্রি ও ফেরত ----------
+# ---------- FIFO: sales and returns ----------
 
 
 @dataclass(frozen=True)
 class Allocation:
-    """একটা লেয়ার থেকে কত পরিমাণ, কোন ক্রয়মূল্যে গেল (COGS)।"""
+    """How much quantity went from which layer, at which purchase cost (COGS)."""
 
     stock_layer_id: int
     quantity: Decimal
@@ -36,10 +36,10 @@ class Allocation:
 
 
 def allocate_fifo(db: Session, tenant_id: int, product_id: int, quantity: Decimal) -> list[Allocation]:
-    """পুরনো লেয়ার আগে: যতক্ষণ না পুরো পরিমাণ মেলে, লেয়ারের remaining কমায়।
+    """Oldest layers first: reduce each layer's remaining until the full quantity is covered.
 
-    লেয়ারগুলো `FOR UPDATE` দিয়ে লক হয়, তাই একসাথে দুটো বিক্রি একই স্টক নিতে পারে না।
-    স্টক কম হলে কিছুই বদলায় না, 409 `insufficient_stock`।
+    Layers are locked with `FOR UPDATE`, so two sales at the same time can't take the same stock.
+    If stock is insufficient, nothing changes; returns 409 `insufficient_stock`.
     """
     if quantity <= 0:
         raise AppError(422, "invalid_quantity", "Quantity must be more than 0.")
@@ -76,7 +76,7 @@ def allocate_fifo(db: Session, tenant_id: int, product_id: int, quantity: Decima
 
 
 def restore_to_layer(db: Session, tenant_id: int, stock_layer_id: int, quantity: Decimal) -> None:
-    """Restock রিটার্ন: স্টক মূল লেয়ারে ফেরত (লেয়ারের quantity-র বেশি নয়)।"""
+    """Restock return: stock goes back to the original layer (not more than the layer's quantity)."""
     layer = db.scalar(
         select(StockLayer).where(StockLayer.id == stock_layer_id, StockLayer.tenant_id == tenant_id).with_for_update()
     )
@@ -88,7 +88,7 @@ def restore_to_layer(db: Session, tenant_id: int, stock_layer_id: int, quantity:
     db.flush()
 
 
-# ---------- লেয়ার (স্টক ইন) ----------
+# ---------- Layers (stock in) ----------
 
 
 @dataclass(frozen=True)
@@ -165,7 +165,7 @@ def list_layers(
     date_from: date | None,
     date_to: date | None,
 ) -> tuple[list[LayerView], dict[str, int]]:
-    """স্টক হিস্ট্রি (Stock In): নতুন তারিখ আগে।"""
+    """Stock history (Stock In): newest date first."""
     stmt = select(StockLayer).where(StockLayer.tenant_id == tenant_id).options(selectinload(StockLayer.product))
     if product_id is not None:
         stmt = stmt.where(StockLayer.product_id == product_id)
@@ -177,7 +177,7 @@ def list_layers(
     return [LayerView(layer, layer.product) for layer in layers], meta
 
 
-# ---------- বর্তমান স্টক ও লো স্টক ----------
+# ---------- Current stock and low stock ----------
 
 
 def current_stock(
@@ -190,7 +190,7 @@ def current_stock(
     category_id: int | None,
     low_only: bool,
 ) -> tuple[list[product_service.ProductView], dict[str, int], Decimal]:
-    """প্রোডাক্ট অনুযায়ী স্টক; হিসাব product_service-এর সাথে একই (একটাই জায়গায়)।"""
+    """Stock per product; calculation is the same as product_service (in a single place)."""
     items, meta = product_service.list_products(
         db,
         tenant_id,

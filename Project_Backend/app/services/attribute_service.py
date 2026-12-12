@@ -1,7 +1,7 @@
-"""প্রোডাক্ট অ্যাট্রিবিউটের বিজনেস লজিক (মডিউল ৫)।
+"""Business logic for product attributes (Module 5).
 
-চারটা টেবিল (colors, units, sizes, weights) একই গঠনের, তাই একটাই জেনেরিক সার্ভিস।
-নিয়ম: নাম টেন্যান্টের ভেতরে কেস-ইনসেনসিটিভ ইউনিক; প্রোডাক্টে ব্যবহৃত হলে ডিলিট নয়।
+All four tables (colors, units, sizes, weights) have the same structure, so they share one generic service.
+Rules: names are case-insensitive unique within a tenant; can't be deleted while used by a product.
 """
 
 from typing import Any
@@ -14,7 +14,7 @@ from app.core.errors import AppError
 from app.models import ATTRIBUTE_MODELS, Product
 from app.services.common import get_or_404
 
-# কোন অ্যাট্রিবিউট প্রোডাক্টের কোন কলামে ব্যবহার হয় (weights এখনও প্রোডাক্টে নেই)
+# Which product column uses each attribute (weights aren't used by products yet)
 _PRODUCT_COLUMN = {"colors": Product.color_id, "units": Product.unit_id, "sizes": Product.size_id}
 
 _LABEL = {"colors": "Color", "units": "Unit", "sizes": "Size", "weights": "Weight"}
@@ -34,7 +34,7 @@ def _ensure_name_free(db: Session, attr_type: str, tenant_id: int, name: str, ex
 
 
 def _commit_unique(db: Session, attr_type: str, name: str) -> None:
-    """একই মুহূর্তে দুজন একই নাম দিলে ডেটাবেসের ইউনিক ইনডেক্সও আটকায়।"""
+    """If two people use the same name at the same moment, the database's unique index also blocks it."""
     try:
         db.commit()
     except IntegrityError as exc:

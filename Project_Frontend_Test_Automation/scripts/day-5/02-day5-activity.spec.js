@@ -1,4 +1,4 @@
-// Day 5 — সপ্তাহের শেষ_activity: আরো ২টা বিক্রি + ১টা খরচ
+// Day 5 — last activity of the week: 2 more sales + 1 expense
 const { test, expect } = require("../lib/fixture");
 const app = require("../lib/app");
 const { feature } = require("../lib/data");
@@ -6,8 +6,8 @@ const { feature } = require("../lib/data");
 const admin = feature(1, "auth").shop;
 const data = feature(5, "collections");
 
-// NOTE: lib humanSelect শুধু { value } পাঠায় — { label } দিলে ভাঙে,
-// তাই native <select>-এ label দিয়ে বেছে নেওয়ার জন্য এই local helper।
+// NOTE: lib humanSelect only sends { value } — { label } breaks it,
+// so this local helper is used to pick by label on a native <select>.
 async function selectByLabel(locator, label) {
   await app.humanClick(locator);
   await app.humanPause(200, 600);
@@ -29,7 +29,7 @@ async function addProductLine(page, productName, quantity) {
   await pickOption(page, picker, productName);
   const qty = page.getByLabel(`Quantity for ${productName}`, { exact: true });
   await expect(qty).toBeVisible({ timeout: 10_000 });
-  // new line starts with quantity "1" — replace it, don't append (1 + 6 = 16 না হয়)
+  // a new line starts with quantity "1" — replace it, don't append (so it doesn't become 1 + 6 = 16)
   await app.fillField(page, qty, quantity, { typos: false, replace: true });
 }
 
@@ -41,8 +41,8 @@ test.describe("Day 5 · সাপ্তাহিক শেষ activity", () => {
   for (const inv of data.invoices) {
     test(`ইনভয়েস: ${inv.customer} (${inv.key})`, async ({ page }) => {
       await app.ensureAdmin(page, admin);
-      // আগের রানে তৈরি হয়ে 있으면 skip — day-5-এর দুজন কাস্টমারের (Kamal/Nishat)
-      // ইনভয়েস শুধু এই ফাইলে, তাই search-এ row এলে মানে আগে তৈরি হয়েছে
+      // Skip if already created in an earlier run — invoices for the two day-5 customers (Kamal/Nishat)
+      // exist only in this file, so a row in search means it was created before
       await app.go(page, `/invoices?search=${encodeURIComponent(inv.customer)}`);
       await expect(
         page.locator("table").first().or(page.getByText("No invoices yet")),
@@ -116,7 +116,7 @@ test.describe("Day 5 · সাপ্তাহিক শেষ activity", () => {
   for (const e of data.expenses) {
     test(`খরচ: ${e.title}`, async ({ page }) => {
       await app.ensureAdmin(page, admin);
-      // একই title আগে থেকে থাকলে skip — expenses search title-এ matcher করে (rerun-idempotent)
+      // Skip if the same title already exists — expenses search matches the title (rerun-idempotent)
       await app.go(page, `/expenses?search=${encodeURIComponent(e.title)}`);
       await expect(
         page.locator("table").first().or(page.getByText("No expenses found")),
@@ -130,11 +130,11 @@ test.describe("Day 5 · সাপ্তাহিক শেষ activity", () => {
       await selectByLabel(dialog.locator("#expense-category"), e.category);
       await app.fillField(page, "#expense-title", e.title);
       await app.fillField(page, "#expense-amount", e.amount, { typos: false });
-      // input[type=date]-এ keyboard.type reliable নয় — value সরাসরি set করতে হয়
+      // keyboard.type is not reliable on input[type=date] — set the value directly
       await page.locator("#expense-date").fill(app.resolveDate(e.date));
       if (e.note) await app.fillField(page, "#expense-note", e.note);
       await app.lookAround(page);
-      // "Add expense" বাটন পেজ header-এও আছে — submit-এর জন্য dialog-এর ভেতরেরটাই বেছে নিই
+      // An "Add expense" button also exists in the page header — pick the one inside the dialog for submit
       await app.humanClick(dialog.getByRole("button", { name: "Add expense" }));
       await expect(dialog).toBeHidden({ timeout: 20_000 });
       await expect(page.getByText(e.title, { exact: true }).first()).toBeVisible({ timeout: 15_000 });

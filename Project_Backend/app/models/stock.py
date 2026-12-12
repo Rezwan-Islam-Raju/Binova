@@ -8,13 +8,13 @@ from app.models.base import QUANTITY, Base, IdMixin, TimestampMixin, fk, money, 
 
 
 class StockLayer(IdMixin, TimestampMixin, Base):
-    """FIFO স্টক লেয়ার / ব্যাচ। প্রতিবার স্টক যোগ করলে একটা নতুন লেয়ার।"""
+    """FIFO stock layer / batch. Every stock addition creates a new layer."""
 
     __tablename__ = "stock_layers"
     __table_args__ = (
         CheckConstraint("purchase_unit_cost >= 0", name="ck_stock_layers_cost"),
         CheckConstraint("quantity > 0", name="ck_stock_layers_quantity"),
-        # remaining কখনও ০-এর নিচে বা quantity-র বেশি নয়
+        # remaining is never below 0 or above quantity
         CheckConstraint("remaining_quantity >= 0 AND remaining_quantity <= quantity", name="ck_stock_layers_remaining"),
     )
 
@@ -29,7 +29,7 @@ class StockLayer(IdMixin, TimestampMixin, Base):
     product = relationship("Product")
 
 
-# FIFO-র মূল ইনডেক্স: শুধু যেসব লেয়ারে স্টক বাকি আছে
+# FIFO's main index: only layers that still have stock
 Index(
     "ix_stock_layers_fifo",
     StockLayer.product_id,

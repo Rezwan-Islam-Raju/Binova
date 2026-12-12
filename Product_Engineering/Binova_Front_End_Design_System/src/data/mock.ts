@@ -1,4 +1,4 @@
-/** ডিজাইন দেখানোর জন্য বানানো নমুনা ডেটা। আসল অ্যাপে API থেকে আসবে। */
+/** Sample data made up for design purposes. In the real app it will come from the API. */
 
 export type Product = {
     id: number;
@@ -28,7 +28,7 @@ export const PRODUCTS: Product[] = [
     { id: 12, code: 'PRD-0012', name: 'Hoodie', category: 'Apparel', unit: 'pcs', color: 'Grey', size: 'XL', salesPrice: 2200, stock: 9, status: 'active' },
 ];
 
-/** বিজনেস সেটিংসের Lowest Quantity */
+/** Lowest Quantity from Business Settings */
 export const LOWEST_QUANTITY = 10;
 
 export type Invoice = {

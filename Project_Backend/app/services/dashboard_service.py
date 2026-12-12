@@ -1,4 +1,4 @@
-"""ড্যাশবোর্ড (মডিউল ১৪)। হিসাব services/analytics.py-তে, এখানে শুধু জোড়া লাগানো।"""
+"""Dashboard (Module 14). Calculations in services/analytics.py, this just wires them up."""
 
 from decimal import Decimal
 
@@ -30,7 +30,7 @@ def summary(db: Session, tenant_id: int, period: Period) -> dict:
         "wastage_loss": f.wastage_loss,
         "expenses": f.expenses,
         "completed_invoices": f.invoice_count,
-        # এগুলো পিরিয়ড নয়, এই মুহূর্তের অবস্থা
+        # These are current state, not period figures
         "customer_due": money(due),
         "draft_invoices": drafts,
         "customers": customers,
@@ -41,7 +41,7 @@ def low_stock(db: Session, tenant_id: int) -> tuple[list[product_service.Product
     items, _ = product_service.list_products(
         db, tenant_id, page=1, per_page=LIMIT, search=None, category_id=None, status="active", low_stock=True
     )
-    items.sort(key=lambda v: v.stock)  # সবচেয়ে কম আগে
+    items.sort(key=lambda v: v.stock)  # lowest stock first
     return items, product_service.lowest_quantity(db, tenant_id)
 
 

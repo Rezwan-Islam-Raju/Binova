@@ -147,7 +147,7 @@ export function ProductsPage() {
 
     function confirmDelete() {
         if (!deleting) return;
-        // ব্যবসায়িক নিয়ম: স্টক বা সেলস হিস্ট্রি থাকলে ডিলিট হবে না
+        // Business rule: items with stock or sales history cannot be deleted
         if (deleting.stock > 0) {
             setDeleting(null);
             toastError(`${deleting.name} still has stock, so it can't be deleted.`);

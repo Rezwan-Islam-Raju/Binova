@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from 'react';
 
-/** ড্রপডাউন / মেনু: বাইরে ক্লিক করলে বা Esc চাপলে বন্ধ */
+/** Dropdown / menu: close on outside click or Esc */
 export function useDismiss(ref: RefObject<HTMLElement | null>, open: boolean, onDismiss: () => void) {
     useEffect(() => {
         if (!open) return;

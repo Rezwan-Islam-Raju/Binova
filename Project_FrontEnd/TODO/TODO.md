@@ -1,37 +1,37 @@
 # TODO
 
-## ফ্রন্টএন্ড টেকনোলজি স্ট্যাক
+## Frontend Technology Stack
 
 - Next.js
 - Tailwind CSS
 - Docker
 
-## ব্যাকএন্ড টেকনোলজি স্ট্যাক
+## Backend Technology Stack
 
 - FastAPI
 - PostgreSQL
-- Python background jobs (ইমেইলের মতো ভারী কাজের জন্য)
+- Python background jobs (for heavy tasks like emails)
 - Docker
 
-## প্রোডাক্ট ইঞ্জিনিয়ারিং টু-ডু লিস্ট
+## Product Engineering To-Do List
 
-- [ ] 1. প্রজেক্টের ফিচার প্ল্যানিং
-- [ ] 2. ডেটাবেস প্ল্যানিং
-- [ ] 3. ফ্রন্টএন্ডের ডিজাইন সিস্টেম তৈরি
+- [ ] 1. Project feature planning
+- [ ] 2. Database planning
+- [ ] 3. Create the frontend design system
 
-## ফ্রন্টএন্ড টু-ডু লিস্ট
+## Frontend To-Do List
 
-- [x] 1. Next.js দিয়ে ফ্রন্টএন্ডের প্রজেক্ট আর্কিটেকচার তৈরি
-- [x] 2. ফ্রন্টএন্ডের জন্য Docker সেটআপ
-- [x] 3. ব্যাকএন্ডের API ডকুমেন্টেশন ধরে দরকারি ফাইল-ফোল্ডার তৈরি
-- [x] 4. ফ্রন্টএন্ডের জন্য স্প্রিন্ট প্ল্যানিং
-- [x] 5. স্প্রিন্ট ধরে ধরে ফ্রন্টএন্ড ডেভেলপমেন্ট
-- [x] 6. টেস্ট অটোমেশনের মাধ্যমে ফ্রন্টএন্ড টেস্টিং
+- [x] 1. Create the frontend project architecture with Next.js
+- [x] 2. Set up Docker for the frontend
+- [x] 3. Create the required files/folders based on backend API documentation
+- [x] 4. Sprint planning for the frontend
+- [x] 5. Frontend development sprint by sprint
+- [x] 6. Frontend testing via test automation
 
-## ব্যাকএন্ড টু-ডু লিস্ট
+## Backend To-Do List
 
-- [ ] 1. প্রজেক্টের ব্যাকএন্ড স্ট্রাকচার
-- [ ] 2. ব্যাকএন্ডের জন্য Docker সেটআপ
-- [ ] 3. ব্যাকএন্ডের জন্য স্প্রিন্ট প্ল্যানিং
-- [ ] 4. স্প্রিন্ট ধরে ধরে ব্যাকএন্ড ডেভেলপমেন্ট
-- [ ] 5. টেস্ট অটোমেশনের মাধ্যমে ব্যাকএন্ড টেস্টিং
+- [ ] 1. Project backend structure
+- [ ] 2. Set up Docker for the backend
+- [ ] 3. Sprint planning for the backend
+- [ ] 4. Backend development sprint by sprint
+- [ ] 5. Backend testing via test automation

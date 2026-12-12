@@ -1,4 +1,4 @@
-// Day 3 — গাইডলাইন ৩: ১০জন কাস্টমার (তৈরি + এডিট + ডিলিট)
+// Day 3 — Guideline 3: 10 customers (create + edit + delete)
 const { test, expect } = require("../lib/fixture");
 const app = require("../lib/app");
 const { feature } = require("../lib/data");
@@ -7,7 +7,7 @@ const admin = feature(1, "auth").shop;
 const data = feature(3, "customers");
 const customers = data.customers;
 
-// লিস্ট লোড হওয়া পর্যন্ত অপেক্ষা: টেবিল (ডেটা থাকলে) না "No customers yet" (খালি)
+// Wait for the customer list to load: the table (if there is data) or "No customers yet" (empty)
 async function waitForCustomerList(page) {
   await expect(
     page.locator("table").first().or(page.getByText("No customers yet")),
@@ -20,13 +20,13 @@ test.describe("Day 3 · Customers", () => {
     await app.go(page, "/customers");
   });
 
-  // delete:true রেকর্ডও আগে তৈরি করতে হবে — ডিলিট test-এ সেটা মুছবে (products-এর মতো)
+  // Records with delete:true must also be created first — the delete test removes them (like products)
   for (const c of customers) {
     test(`কাস্টমার: ${c.name}`, async ({ page }) => {
       await app.ensureAdmin(page, admin);
       await app.go(page, "/customers");
       await waitForCustomerList(page);
-      // নাম আগে থেকে লিস্টে থাকলে skip — রি-রানে duplicate তৈরি হবে না (products-এর মতো)
+      // Skip if the name is already in the list — no duplicate on rerun (like products)
       if (await page.getByText(c.name, { exact: true }).count()) return;
       await app.press(page, "Add customer");
       const dialog = page.getByRole("dialog");
@@ -60,7 +60,7 @@ test.describe("Day 3 · Customers", () => {
     await app.go(page, "/customers");
     await waitForCustomerList(page);
     const row = page.locator("tr", { hasText: doomed.name }).first();
-    if (!(await row.count())) return; // আগের রানে মুছে গেছে
+    if (!(await row.count())) return; // already deleted in an earlier run
     await app.humanClick(row.getByRole("button", { name: `Actions for ${doomed.name}` }));
     await app.humanClick(page.getByRole("menuitem", { name: "Delete" }));
     const dialog = page.getByRole("dialog");

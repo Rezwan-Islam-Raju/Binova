@@ -1,4 +1,4 @@
-"""কমন এরর হ্যান্ডলার: সব এরর একই ফরম্যাটে ফেরত যায়।
+"""Common error handlers: every error is returned in the same format.
 
     {"error": {"code": "...", "message": "...", "details": ...}}
 """
@@ -13,9 +13,9 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 
 class AppError(Exception):
-    """services/ থেকে বিজনেস রুলের এরর তোলার জন্য।
+    """Raised from services/ for business-rule errors.
 
-    উদাহরণ: raise AppError(409, "product_has_stock", "This product still has stock.")
+    Example: raise AppError(409, "product_has_stock", "This product still has stock.")
     """
 
     def __init__(self, status_code: int, code: str, message: str, details: Any = None) -> None:

@@ -3,20 +3,20 @@
 @source '../**/*.{js,ts,jsx,tsx}';
 @source '../../src/**/*.{js,ts,jsx,tsx}';
 
-/* ডার্ক থিম: <html data-theme="dark"> অথবা .dark ক্লাস */
+/* Dark theme: <html data-theme="dark"> or the .dark class */
 @custom-variant dark (&:is([data-theme=dark] *, .dark *));
-/* খুব কম উচ্চতার স্ক্রিন (ল্যান্ডস্কেপ মোবাইল) */
+/* Very short screens (landscape phones) */
 @custom-variant short (@media (max-height: 500px));
 
 @theme {
-    /* ---------- টাইপফেস ---------- */
+    /* ---------- Typefaces ---------- */
     --font-sans:
         var(--font-dm-sans), 'DM Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-display: var(--font-manrope), 'Manrope', ui-sans-serif, system-ui, sans-serif;
     --font-mono: var(--font-dm-mono), 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    /* ---------- কোণ: পুরো সিস্টেম ধারালো (0px) ---------- */
+    /* ---------- Corners: sharp throughout the system (0px) ---------- */
     --radius-lg: 0px;
     --radius-md: 0px;
     --radius-sm: 0px;
@@ -65,12 +65,12 @@
     --color-sb-on-media-muted: var(--sb-on-media-muted);
     --color-sb-ink-surface: var(--sb-ink-surface);
 
-    /* ---------- অ্যানিমেশন ---------- */
-    /* বাটন লোডিং-এর নিচের চলমান দাগ */
+    /* ---------- Animations ---------- */
+    /* Moving bar under button loading */
     --animate-progress: progress 1.1s ease-in-out infinite;
-    /* পেজ বদলানোর সময় উপরের ২px লোডিং বার */
+    /* 2px loading bar at the top during page transitions */
     --animate-route-progress: route-progress 1.6s ease-in-out infinite;
-    /* মোডাল / মেনু / কনটেন্ট আসার সময় */
+    /* When modals / menus / content appear */
     --animate-fade-in: fade-in 160ms ease-out both;
     --animate-rise-in: rise-in 220ms ease-out both;
     --animate-reveal: reveal 700ms ease-out both;
@@ -124,7 +124,7 @@
     }
 }
 
-/* ---------- টাইপোগ্রাফি ইউটিলিটি (ফ্লুইড সাইজ) ---------- */
+/* ---------- Typography utilities (fluid sizes) ---------- */
 @utility text-display {
     font-size: clamp(2.25rem, min(3.6vw + 1.1rem, 6svh + 1rem), 4.5rem);
     line-height: 1.05;
@@ -226,7 +226,7 @@
     }
 }
 
-/* ---------- ডার্ক থিম (ডিফল্ট) ---------- */
+/* ---------- Dark theme (default) ---------- */
 :root,
 html[data-theme='dark'] {
     color-scheme: dark;
@@ -275,7 +275,7 @@ html[data-theme='dark'] {
     --sb-ink-surface: #121110;
 }
 
-/* ---------- লাইট থিম ---------- */
+/* ---------- Light theme ---------- */
 html[data-theme='light'] {
     color-scheme: light;
     --sb-bg: #e8e3db;
@@ -323,9 +323,9 @@ html[data-theme='light'] {
     --sb-ink-surface: #f7f4ef;
 }
 
-/* ---------- এডিটোরিয়াল কন্ট্রোল ----------
-   Layer-এর বাইরে, যাতে কোনো utility এগুলোকে ছাপিয়ে যেতে না পারে।
-   সব বাটন ও লেবেল: DM Mono, 12px, uppercase, 0.06em letter-spacing, কোণ 0 */
+/* ---------- Editorial controls ----------
+   Outside @layer, so no utility can override them.
+   All buttons & labels: DM Mono, 12px, uppercase, 0.06em letter-spacing, 0 radius */
 button:not([role='switch']),
 a.bg-sb-brand,
 input:not([type='checkbox']):not([type='radio']):not([type='range']),
@@ -361,7 +361,7 @@ label select {
     text-transform: none;
 }
 
-/* ব্র্যান্ড কমলার উপর লেখা সবসময় গাঢ় কালি */
+/* Text on brand orange is always dark ink */
 .bg-sb-brand {
     color: #121110;
 }
@@ -375,7 +375,7 @@ label select {
     outline-offset: 2px;
 }
 
-/* Reduce Motion চালু থাকলে সব অ্যানিমেশন বন্ধ */
+/* When Reduce Motion is on, disable all animations */
 @media (prefers-reduced-motion: reduce) {
     *,
     ::before,

@@ -1,40 +1,40 @@
-# ডেটা স্কিমা ডেফিনেশন (SQL)
+# Data Schema Definition (SQL)
 
-> **ডেটাবেস:** PostgreSQL 14 বা তার পরের ভার্সন।
+> **Database:** PostgreSQL 14 or later.
 >
-> **ভিত্তি:**
-> - [ডেটাবেস প্ল্যানিং.md](ডেটাবেস%20প্ল্যানিং.md): টেবিল, কলাম, ডেটা টাইপ, constraint
-> - [ডেটাবেস Index প্ল্যানিং.md](ডেটাবেস%20Index%20প্ল্যানিং.md): ইনডেক্স
-> - [Database_ERD](Database_ERD/index.html): FK ও cardinality
-> - [Data_Flow_Diagram](Data_Flow_Diagram/index.html): কোন প্রসেস কোন টেবিলে লেখে বা পড়ে
+> **Basis:**
+> - [database-planning.md](database-planning.md): tables, columns, data types, constraints
+> - [database-index-planning.md](database-index-planning.md): indexes
+> - [Database_ERD](Database_ERD/index.html): FKs and cardinality
+> - [Data_Flow_Diagram](Data_Flow_Diagram/index.html): which process writes to or reads from which table
 
-## কীভাবে ব্যবহার করবেন
+## How to use
 
-- নিচের SQL ব্লকগুলো **উপর থেকে নিচে এই ক্রমেই** চালাতে হবে। প্রতিটা টেবিল তার আগে তৈরি হওয়া টেবিলের উপর FK দিয়ে নির্ভর করে।
-- পুরো স্ক্রিপ্ট একটা `BEGIN … COMMIT` ট্রানজেকশনের ভেতরে। কোথাও ভুল হলে কিছুই তৈরি হবে না।
+- Run the SQL blocks below **in this order, top to bottom**. Each table depends on tables created before it via FKs.
+- The entire script runs inside a single `BEGIN … COMMIT` transaction. If anything fails, nothing gets created.
 
-## নামকরণ ও নিয়ম
+## Naming and rules
 
-| বিষয় | নিয়ম |
+| Topic | Rule |
 |---|---|
 | Primary Key | `id BIGINT GENERATED ALWAYS AS IDENTITY` |
-| টাকা | `NUMERIC(14,2)` |
-| পরিমাণ | `NUMERIC(12,3)` |
+| Money | `NUMERIC(14,2)` |
+| Quantity | `NUMERIC(12,3)` |
 | Status / Type | `VARCHAR(20)` + `CHECK` |
-| Constraint-এর নাম | `pk_` primary key · `fk_` foreign key · `uq_` unique · `ck_` check |
-| ইনডেক্সের নাম | `ix_` সাধারণ ইনডেক্স · `uq_` ইউনিক ইনডেক্স (Index প্ল্যানিং অনুযায়ী) |
-| FK-এর `ON DELETE` | প্ল্যানে যা বলা আছে তাই: `CASCADE` বা `RESTRICT`। প্ল্যানে কিছু না বলা থাকলে PostgreSQL-এর ডিফল্ট `NO ACTION`, যা `RESTRICT`-এর মতোই ডিলিট আটকায় |
-| `created_at` / `updated_at` | ডেটাবেসে শুধু `DEFAULT now()`। UPDATE-এর সময় `updated_at` সেট করবে SQLAlchemy (`onupdate=func.now()`); ডেটাবেসে কোনো trigger নেই |
+| Constraint names | `pk_` primary key · `fk_` foreign key · `uq_` unique · `ck_` check |
+| Index names | `ix_` regular index · `uq_` unique index (per the Index planning doc) |
+| FK `ON DELETE` | Whatever the plan says: `CASCADE` or `RESTRICT`. If the plan says nothing, PostgreSQL's default `NO ACTION`, which blocks deletes like `RESTRICT` |
+| `created_at` / `updated_at` | Only `DEFAULT now()` in the database. `updated_at` is set on UPDATE by SQLAlchemy (`onupdate=func.now()`); there is no trigger in the database |
 
-**ডেটাবেস আটকাবে না, অ্যাপকে নিশ্চিত করতে হবে** (ERD-র "অ্যাপ লেভেলের নিয়ম" অনুযায়ী):
-- একই টেন্যান্টের ভেতরেই সব সম্পর্ক। যেমন প্রোডাক্টের `category_id` অন্য টেন্যান্টের ক্যাটাগরি হতে পারবে না।
-- পেমেন্ট আর রিটার্নের `customer_id` সংশ্লিষ্ট ইনভয়েসের `customer_id`-এর সমান হবে।
-- Completed ইনভয়েসে কমপক্ষে একটা লাইন থাকবে।
-- কোনো লাইনের মোট ফেরতের পরিমাণ বিক্রির পরিমাণের বেশি হবে না। একটা রেকর্ডের ভেতরে এটা ডেটাবেস নিজেই আটকায় (`returned_quantity <= quantity`)।
+**The database will not enforce these — the app must ensure them** (per the ERD's "App-level rules"):
+- All relationships are within the same tenant. For example, a product's `category_id` must not point to another tenant's category.
+- A payment's or return's `customer_id` must equal the corresponding invoice's `customer_id`.
+- A completed invoice must have at least one line.
+- A line's total returned quantity must not exceed the sold quantity. Within a single record the database itself blocks this (`returned_quantity <= quantity`).
 
 ---
 
-## ০. শুরু: ট্রানজেকশন
+## 0. Start: Transaction
 
 ```sql
 BEGIN;
@@ -42,7 +42,7 @@ BEGIN;
 
 ---
 
-## মডিউল ১–২: টেন্যান্ট, ইউজার ও অথেন্টিকেশন
+## Module 1–2: Tenant, User and Authentication
 
 ### 1. `tenants`
 
@@ -56,7 +56,7 @@ CREATE TABLE tenants (
     CONSTRAINT pk_tenants PRIMARY KEY (id),
     CONSTRAINT ck_tenants_status CHECK (status IN ('active', 'inactive'))
 );
--- Index: PK ছাড়া অতিরিক্ত কিছু নেই
+-- Index: nothing extra beyond the PK
 ```
 
 ### 2. `users`
@@ -66,7 +66,7 @@ CREATE TABLE users (
     id             BIGINT GENERATED ALWAYS AS IDENTITY,
     tenant_id      BIGINT       NOT NULL,
     name           VARCHAR(100) NOT NULL,
-    email          VARCHAR(150) NOT NULL,          -- পরিবর্তন করা যাবে না (অ্যাপ লেভেল)
+    email          VARCHAR(150) NOT NULL,          -- Cannot be changed (app level)
     password_hash  VARCHAR(255) NOT NULL,          -- bcrypt / argon2
     role           VARCHAR(20)  NOT NULL DEFAULT 'admin',
     status         VARCHAR(20)  NOT NULL DEFAULT 'active',
@@ -80,9 +80,9 @@ CREATE TABLE users (
     CONSTRAINT ck_users_status CHECK (status IN ('active', 'inactive'))
 );
 
--- কেস-ইনসেনসিটিভ ইউনিক ইমেইল; লগইন ও ফরগেট পাসওয়ার্ডের লুকআপ
+-- Case-insensitive unique email; used for login and forgot-password lookup
 CREATE UNIQUE INDEX uq_users_email ON users (LOWER(email));
--- Admin-এর ইউজার লিস্ট
+-- Admin's user list
 CREATE INDEX ix_users_tenant ON users (tenant_id);
 ```
 
@@ -92,11 +92,11 @@ CREATE INDEX ix_users_tenant ON users (tenant_id);
 CREATE TABLE password_reset_otps (
     id           BIGINT GENERATED ALWAYS AS IDENTITY,
     user_id      BIGINT       NOT NULL,
-    otp_hash     VARCHAR(255) NOT NULL,            -- ৪ ডিজিটের OTP-এর hash
+    otp_hash     VARCHAR(255) NOT NULL,            -- Hash of the 4-digit OTP
     expires_at   TIMESTAMPTZ  NOT NULL,
-    attempts     SMALLINT     NOT NULL DEFAULT 0,  -- ভুল চেষ্টার সংখ্যা
+    attempts     SMALLINT     NOT NULL DEFAULT 0,  -- Number of wrong attempts
     verified_at  TIMESTAMPTZ  NULL,
-    used_at      TIMESTAMPTZ  NULL,                -- একবার ব্যবহারের পর আর চলবে না
+    used_at      TIMESTAMPTZ  NULL,                -- Cannot be used again after one use
     created_at   TIMESTAMPTZ  NOT NULL DEFAULT now(),
     updated_at   TIMESTAMPTZ  NOT NULL DEFAULT now(),
 
@@ -105,7 +105,7 @@ CREATE TABLE password_reset_otps (
         REFERENCES users (id) ON DELETE CASCADE,
     CONSTRAINT ck_password_reset_otps_attempts CHECK (attempts >= 0)
 );
--- Index: অতিরিক্ত কিছু নেই (টেবিল ছোট থাকবে)
+-- Index: nothing extra (the table will stay small)
 ```
 
 ### 4. `token_blacklist`
@@ -113,14 +113,14 @@ CREATE TABLE password_reset_otps (
 ```sql
 CREATE TABLE token_blacklist (
     id          BIGINT GENERATED ALWAYS AS IDENTITY,
-    jti         VARCHAR(64) NOT NULL,              -- JWT-এর jti claim
+    jti         VARCHAR(64) NOT NULL,              -- JWT's jti claim
     user_id     BIGINT      NOT NULL,
-    expires_at  TIMESTAMPTZ NOT NULL,              -- এর পরে রেকর্ড মুছে ফেলা যাবে
+    expires_at  TIMESTAMPTZ NOT NULL,              -- Records can be deleted after this
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
 
     CONSTRAINT pk_token_blacklist PRIMARY KEY (id),
-    -- প্রতিটা API রিকোয়েস্টে এই ইউনিক ইনডেক্স দিয়েই চেক হবে
+    -- Every API request checks this via this unique index
     CONSTRAINT uq_token_blacklist_jti UNIQUE (jti),
     CONSTRAINT fk_token_blacklist_user FOREIGN KEY (user_id)
         REFERENCES users (id) ON DELETE CASCADE
@@ -129,16 +129,16 @@ CREATE TABLE token_blacklist (
 
 ---
 
-## মডিউল ৩: মেনু পারমিশন
+## Module 3: Menu Permission
 
 ### 5. `menus`
 
 ```sql
--- পুরো সিস্টেমের জন্য একটাই তালিকা (tenant_id নেই)
+-- A single list for the whole system (no tenant_id)
 CREATE TABLE menus (
     id          BIGINT GENERATED ALWAYS AS IDENTITY,
     name        VARCHAR(100) NOT NULL,
-    parent_id   BIGINT       NULL,                 -- NULL = মূল মেনু, না হলে সাব-মেনু
+    parent_id   BIGINT       NULL,                 -- NULL = top-level menu, otherwise sub-menu
     position    INTEGER      NOT NULL DEFAULT 0,
     created_at  TIMESTAMPTZ  NOT NULL DEFAULT now(),
     updated_at  TIMESTAMPTZ  NOT NULL DEFAULT now(),
@@ -146,7 +146,7 @@ CREATE TABLE menus (
     CONSTRAINT pk_menus PRIMARY KEY (id),
     CONSTRAINT fk_menus_parent FOREIGN KEY (parent_id) REFERENCES menus (id)
 );
--- Index: অতিরিক্ত কিছু নেই (মেনু হাতে গোনা কয়েকটা)
+-- Index: nothing extra (a handful of menus)
 ```
 
 ### 6. `user_menus`
@@ -164,7 +164,7 @@ CREATE TABLE user_menus (
     CONSTRAINT fk_user_menus_tenant FOREIGN KEY (tenant_id) REFERENCES tenants (id),
     CONSTRAINT fk_user_menus_user   FOREIGN KEY (user_id)   REFERENCES users (id) ON DELETE CASCADE,
     CONSTRAINT fk_user_menus_menu   FOREIGN KEY (menu_id)   REFERENCES menus (id),
-    -- একই মেনু একই ইউজারকে দুবার না; লগইনে ইউজারের মেনু লোডও এই ইনডেক্সে
+    -- The same menu is not assigned to the same user twice; loading the user's menus at login also uses this index
     CONSTRAINT uq_user_menus_user_menu UNIQUE (user_id, menu_id)
 );
 ```
@@ -172,7 +172,7 @@ CREATE TABLE user_menus (
 ### 7. `role_default_menus`
 
 ```sql
--- পুরো সিস্টেমের জন্য একটাই তালিকা (tenant_id নেই)
+-- A single list for the whole system (no tenant_id)
 CREATE TABLE role_default_menus (
     id          BIGINT GENERATED ALWAYS AS IDENTITY,
     role        VARCHAR(20) NOT NULL,
@@ -189,7 +189,7 @@ CREATE TABLE role_default_menus (
 
 ---
 
-## মডিউল ৪: বিজনেস সেটিংস
+## Module 4: Business Settings
 
 ### 8. `business_settings`
 
@@ -211,7 +211,7 @@ CREATE TABLE business_settings (
 
     CONSTRAINT pk_business_settings PRIMARY KEY (id),
     CONSTRAINT fk_business_settings_tenant FOREIGN KEY (tenant_id) REFERENCES tenants (id),
-    -- প্রতি টেন্যান্টে একটাই সেটিংস (1 : 0..1)
+    -- One settings row per tenant (1 : 0..1)
     CONSTRAINT uq_business_settings_tenant UNIQUE (tenant_id),
     CONSTRAINT ck_business_settings_vat CHECK (vat_percentage BETWEEN 0 AND 100),
     CONSTRAINT ck_business_settings_invoice_type CHECK (invoice_type IN ('standard', 'thermal'))
@@ -220,7 +220,7 @@ CREATE TABLE business_settings (
 
 ---
 
-## মডিউল ৫: প্রোডাক্ট অ্যাট্রিবিউটস
+## Module 5: Product Attributes
 
 ### 9–12. `colors`, `units`, `sizes`, `weights`
 
@@ -261,7 +261,7 @@ CREATE TABLE sizes (
 );
 CREATE UNIQUE INDEX uq_sizes_tenant_name ON sizes (tenant_id, LOWER(name));
 
--- নোট: এখনও কোনো টেবিল weights-কে FK দিয়ে ব্যবহার করে না (ফিচার প্ল্যানিংয়ে খোলা প্রশ্ন)
+-- Note: no table references weights via FK yet (open question in the feature planning)
 CREATE TABLE weights (
     id          BIGINT GENERATED ALWAYS AS IDENTITY,
     tenant_id   BIGINT      NOT NULL,
@@ -277,7 +277,7 @@ CREATE UNIQUE INDEX uq_weights_tenant_name ON weights (tenant_id, LOWER(name));
 
 ---
 
-## মডিউল ৬–৭: ক্যাটাগরি ও প্রোডাক্ট
+## Module 6–7: Category and Product
 
 ### 13. `categories`
 
@@ -286,8 +286,8 @@ CREATE TABLE categories (
     id          BIGINT GENERATED ALWAYS AS IDENTITY,
     tenant_id   BIGINT       NOT NULL,
     name        VARCHAR(100) NOT NULL,
-    image_url   VARCHAR(500) NULL,                 -- অপশনাল
-    position    INTEGER      NOT NULL DEFAULT 0,   -- Drag & Drop ক্রম
+    image_url   VARCHAR(500) NULL,                 -- Optional
+    position    INTEGER      NOT NULL DEFAULT 0,   -- Drag & Drop order
     created_at  TIMESTAMPTZ  NOT NULL DEFAULT now(),
     updated_at  TIMESTAMPTZ  NOT NULL DEFAULT now(),
 
@@ -304,22 +304,22 @@ CREATE INDEX ix_categories_tenant_position ON categories (tenant_id, position);
 CREATE TABLE products (
     id           BIGINT GENERATED ALWAYS AS IDENTITY,
     tenant_id    BIGINT        NOT NULL,
-    code         VARCHAR(30)   NOT NULL,           -- ব্যাকএন্ডে অটো-জেনারেটেড
+    code         VARCHAR(30)   NOT NULL,           -- Auto-generated in the backend
     name         VARCHAR(150)  NOT NULL,
     category_id  BIGINT        NOT NULL,
     unit_id      BIGINT        NULL,
     color_id     BIGINT        NULL,
     size_id      BIGINT        NULL,
     sales_price  NUMERIC(14,2) NOT NULL,
-    image_url    VARCHAR(500)  NULL,               -- অপশনাল
+    image_url    VARCHAR(500)  NULL,               -- Optional
     status       VARCHAR(20)   NOT NULL DEFAULT 'active',
-    position     INTEGER       NOT NULL DEFAULT 0, -- Drag & Drop ক্রম
+    position     INTEGER       NOT NULL DEFAULT 0, -- Drag & Drop order
     created_at   TIMESTAMPTZ   NOT NULL DEFAULT now(),
     updated_at   TIMESTAMPTZ   NOT NULL DEFAULT now(),
 
     CONSTRAINT pk_products PRIMARY KEY (id),
     CONSTRAINT fk_products_tenant   FOREIGN KEY (tenant_id)   REFERENCES tenants (id),
-    -- প্রোডাক্ট থাকলে ক্যাটাগরি / অ্যাট্রিবিউট ডিলিট আটকাবে
+    -- If products exist, category / attribute deletion is blocked
     CONSTRAINT fk_products_category FOREIGN KEY (category_id) REFERENCES categories (id) ON DELETE RESTRICT,
     CONSTRAINT fk_products_unit     FOREIGN KEY (unit_id)     REFERENCES units (id)      ON DELETE RESTRICT,
     CONSTRAINT fk_products_color    FOREIGN KEY (color_id)    REFERENCES colors (id)     ON DELETE RESTRICT,
@@ -334,7 +334,7 @@ CREATE INDEX ix_products_category_position ON products (category_id, position);
 
 ---
 
-## মডিউল ৮: প্রোডাক্ট স্টক (FIFO)
+## Module 8: Product Stock (FIFO)
 
 ### 15. `stock_layers`
 
@@ -345,8 +345,8 @@ CREATE TABLE stock_layers (
     product_id          BIGINT        NOT NULL,
     purchase_unit_cost  NUMERIC(14,2) NOT NULL,
     quantity            NUMERIC(12,3) NOT NULL,
-    remaining_quantity  NUMERIC(12,3) NOT NULL,    -- তৈরির সময় = quantity
-    stock_date          DATE          NOT NULL,    -- FIFO ক্রম
+    remaining_quantity  NUMERIC(12,3) NOT NULL,    -- Equals quantity at creation
+    stock_date          DATE          NOT NULL,    -- FIFO order
     created_by          BIGINT        NULL,
     created_at          TIMESTAMPTZ   NOT NULL DEFAULT now(),
     updated_at          TIMESTAMPTZ   NOT NULL DEFAULT now(),
@@ -357,21 +357,21 @@ CREATE TABLE stock_layers (
     CONSTRAINT fk_stock_layers_created_by FOREIGN KEY (created_by) REFERENCES users (id),
     CONSTRAINT ck_stock_layers_cost      CHECK (purchase_unit_cost >= 0),
     CONSTRAINT ck_stock_layers_quantity  CHECK (quantity > 0),
-    -- remaining কখনও ০-এর নিচে বা quantity-র বেশি হবে না
+    -- remaining will never go below 0 or above quantity
     CONSTRAINT ck_stock_layers_remaining CHECK (remaining_quantity >= 0 AND remaining_quantity <= quantity)
 );
 
--- FIFO-র মূল ইনডেক্স: শুধু যেসব লেয়ারে স্টক বাকি আছে
+-- FIFO's main index: only layers that still have stock left
 CREATE INDEX ix_stock_layers_fifo ON stock_layers (product_id, stock_date, id)
     INCLUDE (remaining_quantity)
     WHERE remaining_quantity > 0;
--- স্টক হিস্ট্রি ও স্টক রিপোর্টের তারিখ ফিল্টার
+-- Date filter for stock history and stock reports
 CREATE INDEX ix_stock_layers_tenant_date ON stock_layers (tenant_id, stock_date DESC);
 ```
 
 ---
 
-## মডিউল ৯: কাস্টমার
+## Module 9: Customer
 
 ### 16. `customers`
 
@@ -382,27 +382,27 @@ CREATE TABLE customers (
     name        VARCHAR(100)  NOT NULL,
     phone       VARCHAR(20)   NULL,
     is_walk_in  BOOLEAN       NOT NULL DEFAULT false,
-    total_sale  NUMERIC(14,2) NOT NULL DEFAULT 0,  -- সিস্টেম আপডেট করবে
-    total_paid  NUMERIC(14,2) NOT NULL DEFAULT 0,  -- সিস্টেম আপডেট করবে
-    total_due   NUMERIC(14,2) NOT NULL DEFAULT 0,  -- সিস্টেম আপডেট করবে
+    total_sale  NUMERIC(14,2) NOT NULL DEFAULT 0,  -- Updated by the system
+    total_paid  NUMERIC(14,2) NOT NULL DEFAULT 0,  -- Updated by the system
+    total_due   NUMERIC(14,2) NOT NULL DEFAULT 0,  -- Updated by the system
     created_at  TIMESTAMPTZ   NOT NULL DEFAULT now(),
     updated_at  TIMESTAMPTZ   NOT NULL DEFAULT now(),
 
     CONSTRAINT pk_customers PRIMARY KEY (id),
     CONSTRAINT fk_customers_tenant FOREIGN KEY (tenant_id) REFERENCES tenants (id),
-    -- একই টেন্যান্টে একই ফোন দুবার না (NULL একাধিক থাকতে পারে)
+    -- The same phone cannot appear twice in the same tenant (NULLs may occur multiple times)
     CONSTRAINT uq_customers_tenant_phone UNIQUE (tenant_id, phone)
 );
 
--- প্রতি টেন্যান্টে একটাই Walk-in Customer
+-- One Walk-in Customer per tenant
 CREATE UNIQUE INDEX uq_customers_walk_in ON customers (tenant_id) WHERE is_walk_in = true;
--- কাস্টমার ডিউ লিস্ট, ড্যাশবোর্ডের ডিউ কাস্টমার, ডিউ রিপোর্ট
+-- Customer due list, dashboard's due customers, due report
 CREATE INDEX ix_customers_due ON customers (tenant_id, total_due DESC) WHERE total_due > 0;
 ```
 
 ---
 
-## মডিউল ১০: সেলস ইনভয়েস
+## Module 10: Sales Invoice
 
 ### 17. `sales_invoices`
 
@@ -410,15 +410,15 @@ CREATE INDEX ix_customers_due ON customers (tenant_id, total_due DESC) WHERE tot
 CREATE TABLE sales_invoices (
     id                       BIGINT GENERATED ALWAYS AS IDENTITY,
     tenant_id                BIGINT        NOT NULL,
-    invoice_no               VARCHAR(30)   NOT NULL,          -- অটো-জেনারেটেড
+    invoice_no               VARCHAR(30)   NOT NULL,          -- Auto-generated
     customer_id              BIGINT        NOT NULL,
     invoice_date             DATE          NOT NULL,
     status                   VARCHAR(20)   NOT NULL DEFAULT 'draft',
     payment_status           VARCHAR(20)   NOT NULL DEFAULT 'unpaid',
-    sub_total                NUMERIC(14,2) NOT NULL DEFAULT 0, -- সব line_total-এর যোগফল
+    sub_total                NUMERIC(14,2) NOT NULL DEFAULT 0, -- Sum of all line_totals
     invoice_discount_amount  NUMERIC(14,2) NOT NULL DEFAULT 0,
     taxable_amount           NUMERIC(14,2) NOT NULL DEFAULT 0, -- sub_total − invoice_discount_amount
-    vat_rate                 NUMERIC(5,2)  NOT NULL DEFAULT 0, -- তৈরির সময়ের VAT %
+    vat_rate                 NUMERIC(5,2)  NOT NULL DEFAULT 0, -- VAT % at creation time
     vat_amount               NUMERIC(14,2) NOT NULL DEFAULT 0, -- taxable_amount × vat_rate ÷ 100
     grand_total              NUMERIC(14,2) NOT NULL DEFAULT 0, -- taxable_amount + vat_amount
     paid_amount              NUMERIC(14,2) NOT NULL DEFAULT 0,
@@ -440,11 +440,11 @@ CREATE TABLE sales_invoices (
     CONSTRAINT ck_sales_invoices_payment_status CHECK (payment_status IN ('unpaid', 'partial', 'paid', 'settled'))
 );
 
--- ইনভয়েস লিস্ট, ড্যাশবোর্ডের রিসেন্ট ইনভয়েস
+-- Invoice list, dashboard's recent invoices
 CREATE INDEX ix_sales_invoices_tenant_date ON sales_invoices (tenant_id, invoice_date DESC, id DESC);
--- ড্যাশবোর্ড ও রিপোর্ট: পিরিয়ড অনুযায়ী Completed ইনভয়েস, Draft/Completed-এর সংখ্যা
+-- Dashboard & reports: Completed invoices by period, counts of Draft/Completed
 CREATE INDEX ix_sales_invoices_tenant_status_date ON sales_invoices (tenant_id, status, invoice_date);
--- কাস্টমারের ইনভয়েস লিস্ট; কাস্টমার ডিলিটের আগে চেক
+-- Customer's invoice list; check before deleting a customer
 CREATE INDEX ix_sales_invoices_customer_date ON sales_invoices (customer_id, invoice_date DESC);
 ```
 
@@ -457,7 +457,7 @@ CREATE TABLE sales_invoice_items (
     invoice_id            BIGINT        NOT NULL,
     product_id            BIGINT        NOT NULL,
     quantity              NUMERIC(12,3) NOT NULL,
-    unit_price            NUMERIC(14,2) NOT NULL,           -- বিক্রির সময়ের দাম
+    unit_price            NUMERIC(14,2) NOT NULL,           -- Sale price at time of sale
     line_gross            NUMERIC(14,2) NOT NULL,           -- quantity × unit_price
     line_discount_amount  NUMERIC(14,2) NOT NULL DEFAULT 0,
     line_total            NUMERIC(14,2) NOT NULL,           -- line_gross − line_discount_amount
@@ -468,7 +468,7 @@ CREATE TABLE sales_invoice_items (
     CONSTRAINT pk_sales_invoice_items PRIMARY KEY (id),
     CONSTRAINT fk_sales_invoice_items_tenant  FOREIGN KEY (tenant_id)  REFERENCES tenants (id),
     CONSTRAINT fk_sales_invoice_items_invoice FOREIGN KEY (invoice_id) REFERENCES sales_invoices (id) ON DELETE CASCADE,
-    -- সেলস হিস্ট্রি থাকলে প্রোডাক্ট ডিলিট আটকাবে
+    -- If sales history exists, product deletion is blocked
     CONSTRAINT fk_sales_invoice_items_product FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE RESTRICT,
     CONSTRAINT ck_sales_invoice_items_quantity   CHECK (quantity > 0),
     CONSTRAINT ck_sales_invoice_items_unit_price CHECK (unit_price >= 0),
@@ -481,15 +481,15 @@ CREATE INDEX ix_sales_invoice_items_product ON sales_invoice_items (product_id);
 ### 19. `invoice_item_stock_allocations`
 
 ```sql
--- FIFO: কোন ইনভয়েস লাইনে কোন স্টক লেয়ার থেকে কত পরিমাণ, কত cost-এ গেছে
--- sales_invoice_items ↔ stock_layers-এর Many-to-Many সংযোগ
+-- FIFO: which stock layer supplied how much quantity at what cost for which invoice line
+-- Many-to-Many link between sales_invoice_items and stock_layers
 CREATE TABLE invoice_item_stock_allocations (
     id                 BIGINT GENERATED ALWAYS AS IDENTITY,
     tenant_id          BIGINT        NOT NULL,
     invoice_item_id    BIGINT        NOT NULL,
     stock_layer_id     BIGINT        NOT NULL,
     quantity           NUMERIC(12,3) NOT NULL,
-    unit_cost          NUMERIC(14,2) NOT NULL,             -- লেয়ারের purchase_unit_cost-এর কপি (COGS)
+    unit_cost          NUMERIC(14,2) NOT NULL,             -- Copy of the layer's purchase_unit_cost (COGS)
     returned_quantity  NUMERIC(12,3) NOT NULL DEFAULT 0,
     created_at         TIMESTAMPTZ   NOT NULL DEFAULT now(),
     updated_at         TIMESTAMPTZ   NOT NULL DEFAULT now(),
@@ -506,7 +506,7 @@ CREATE INDEX ix_allocations_invoice_item ON invoice_item_stock_allocations (invo
 
 ---
 
-## মডিউল ১১: কাস্টমার পেমেন্ট
+## Module 11: Customer Payment
 
 ### 20. `payment_methods`
 
@@ -533,11 +533,11 @@ CREATE TABLE customer_payments (
     id                 BIGINT GENERATED ALWAYS AS IDENTITY,
     tenant_id          BIGINT        NOT NULL,
     invoice_id         BIGINT        NOT NULL,
-    customer_id        BIGINT        NOT NULL,     -- ইনভয়েসের customer_id-এর সমান হবে (অ্যাপ লেভেল)
+    customer_id        BIGINT        NOT NULL,     -- Must equal the invoice's customer_id (app level)
     payment_method_id  BIGINT        NOT NULL,
     amount             NUMERIC(14,2) NOT NULL,
     payment_date       DATE          NOT NULL,
-    note               TEXT          NULL,         -- নোট / ট্রানজেকশন রেফারেন্স
+    note               TEXT          NULL,         -- Note / transaction reference
     created_by         BIGINT        NULL,
     created_at         TIMESTAMPTZ   NOT NULL DEFAULT now(),
     updated_at         TIMESTAMPTZ   NOT NULL DEFAULT now(),
@@ -557,7 +557,7 @@ CREATE INDEX ix_customer_payments_tenant_date   ON customer_payments (tenant_id,
 
 ---
 
-## মডিউল ১২: সেল রিটার্ন ও ওয়েস্টেজ
+## Module 12: Sales Return and Wastage
 
 ### 22. `sales_returns`
 
@@ -565,9 +565,9 @@ CREATE INDEX ix_customer_payments_tenant_date   ON customer_payments (tenant_id,
 CREATE TABLE sales_returns (
     id                   BIGINT GENERATED ALWAYS AS IDENTITY,
     tenant_id            BIGINT        NOT NULL,
-    return_no            VARCHAR(30)   NOT NULL,   -- অটো-জেনারেটেড
+    return_no            VARCHAR(30)   NOT NULL,   -- Auto-generated
     invoice_id           BIGINT        NOT NULL,
-    customer_id          BIGINT        NOT NULL,   -- ইনভয়েসের customer_id-এর সমান হবে (অ্যাপ লেভেল)
+    customer_id          BIGINT        NOT NULL,   -- Must equal the invoice's customer_id (app level)
     return_date          DATE          NOT NULL,
     return_value         NUMERIC(14,2) NOT NULL DEFAULT 0,
     due_adjusted_amount  NUMERIC(14,2) NOT NULL DEFAULT 0,
@@ -601,7 +601,7 @@ CREATE TABLE sales_return_items (
     quantity         NUMERIC(12,3) NOT NULL,
     return_type      VARCHAR(20)   NOT NULL,
     return_value     NUMERIC(14,2) NOT NULL,
-    loss_amount      NUMERIC(14,2) NOT NULL DEFAULT 0,  -- Wastage হলে ক্রয়মূল্যের সমান; Restock হলে 0
+    loss_amount      NUMERIC(14,2) NOT NULL DEFAULT 0,  -- Equals purchase cost when Wastage; 0 when Restock
     created_at       TIMESTAMPTZ   NOT NULL DEFAULT now(),
     updated_at       TIMESTAMPTZ   NOT NULL DEFAULT now(),
 
@@ -614,14 +614,14 @@ CREATE TABLE sales_return_items (
     CONSTRAINT ck_sales_return_items_type     CHECK (return_type IN ('restock', 'wastage'))
 );
 CREATE INDEX ix_sales_return_items_return ON sales_return_items (return_id);
--- ওয়েস্টেজ লিস্ট ও পিরিয়ড অনুযায়ী ওয়েস্টেজ লস
+-- Wastage list and wastage loss by period
 CREATE INDEX ix_sales_return_items_wastage ON sales_return_items (tenant_id, created_at DESC)
     WHERE return_type = 'wastage';
 ```
 
 ---
 
-## মডিউল ১৩: এক্সপেন্স
+## Module 13: Expense
 
 ### 24. `expense_categories`
 
@@ -664,13 +664,13 @@ CREATE TABLE expenses (
     CONSTRAINT fk_expenses_created_by FOREIGN KEY (created_by)          REFERENCES users (id),
     CONSTRAINT ck_expenses_amount CHECK (amount > 0)
 );
--- এক্সপেন্স লিস্ট, ডেট ফিল্টার, রিসেন্ট এক্সপেন্স, এক্সপেন্স রিপোর্ট
+-- Expense list, date filter, recent expenses, expense report
 CREATE INDEX ix_expenses_tenant_date ON expenses (tenant_id, expense_date DESC);
 ```
 
 ---
 
-## শেষ: COMMIT
+## End: COMMIT
 
 ```sql
 COMMIT;
@@ -678,10 +678,10 @@ COMMIT;
 
 ---
 
-## সারাংশ
+## Summary
 
-| বিষয় | সংখ্যা |
+| Topic | Count |
 |---|---|
-| টেবিল | ২৫ |
-| Foreign Key | ৫১ (ERD-র সব সম্পর্ক) |
-| Index প্ল্যানিংয়ের ইনডেক্স | ৩৮ (UNIQUE constraint থেকে তৈরি হওয়াগুলোসহ, Primary Key বাদে) |
+| Tables | 25 |
+| Foreign Keys | 51 (all relationships in the ERD) |
+| Indexes from index planning | 38 (including those created from UNIQUE constraints, excluding Primary Keys) |

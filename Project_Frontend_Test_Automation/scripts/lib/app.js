@@ -1,6 +1,6 @@
-// সব spec-এ ব্যবহৃত সাহায্যকারী — human.js-এর_behavior এর ওপর দাঁড়িয়ে।
-// spec-এ page.goto / locator.fill / locator.click সরাসরি নয়; এখানকার
-// ফাংশনগুলো (go, fillField, press, navTo, login, logout, ensureAdmin, asUser) ব্যবহার করা হয়।
+// Helpers used by every spec — built on top of human.js behavior.
+// Do not call page.goto / locator.fill / locator.click directly in specs; use the
+// functions here (go, fillField, press, navTo, login, logout, ensureAdmin, asUser).
 
 const {
   humanClick,
@@ -18,7 +18,7 @@ const BASE_URL = (process.env.E2E_BASE_URL || "http://localhost:3002").replace(/
 
 async function go(page, path) {
   const url = path.startsWith("http") ? path : `${BASE_URL}${path}`;
-  // Dev server compile বা client-side redirect-এ ERR_ABORTED আসতে পারে — ২ বার চেষ্টা
+  // ERR_ABORTED can happen on dev-server compile or client-side redirect — try twice
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       await page.goto(url, { waitUntil: "domcontentloaded" });
@@ -32,7 +32,7 @@ async function go(page, path) {
   await lookAround(page);
 }
 
-// সাইডবারের লিংকে ক্লিক করে সেই পেজে যাওয়া
+// Go to a page by clicking a link in the sidebar
 async function navTo(page, name) {
   const link = page.getByRole("link", { name, exact: true }).first();
   await humanClick(link);
@@ -55,18 +55,18 @@ async function expectPath(page, part) {
 
 /* ----------Generic form helpers ---------- */
 
-// id দিয়ে input/textarea-তে কথা বলা (typos অপশনের জন্য:name/placeholder মিললে-enabled)
+// Speak into an input/textarea by id (typos option; enabled if name/placeholder matches)
 async function fillField(page, selector, value, opts = {}) {
   const locator = typeof selector === "string" ? page.locator(selector).first() : selector;
   await humanFill(locator, value, opts);
 }
 
-// placeholder/label দিয়ে খোঁজা
+// Find by placeholder/label
 async function fillByPlaceholder(page, placeholder, value, opts = {}) {
   await fillField(page, page.getByPlaceholder(placeholder, { exact: false }).first(), value, opts);
 }
 
-// বাটনে ক্লিক
+// Click a button
 async function press(page, locatorOrName, { role = "button" } = {}) {
   const locator =
     typeof locatorOrName === "string"
@@ -75,7 +75,7 @@ async function press(page, locatorOrName, { role = "button" } = {}) {
   await humanClick(locator);
 }
 
-// ফর্ম submit বাটন (সাধারণত "Save", "Create", "Add …")
+// Form submit button (usually "Save", "Create", "Add …")
 async function submit(page, name = /save|create|add|confirm|submit/i) {
   const button =
     typeof name === "string" || name instanceof RegExp
@@ -85,14 +85,14 @@ async function submit(page, name = /save|create|add|confirm|submit/i) {
   await humanPause(300, 900);
 }
 
-// ডায়ালগ খোলা আছে কিনা
+// Is a dialog open
 function dialog(page, name) {
   return page.getByRole("dialog", { name });
 }
 
-// ডায়ালগের ফর্ম submit — "already exists" alert 뜨면 dialog বন্ধ করে "exists"
-// ফেরত দেয় (আগের রানে তৈরি থাকা ডেটা — rerun-idempotent); 정상 submit হলে
-// dialog 닊ে "created"। অন্য কোনো alert/timeout হলে "timeout" — পরের expect-ই ফেল করবে।
+// Submit a dialog form — if an "already exists" alert appears, close the dialog and return "exists"
+// (data created in an earlier run — rerun-idempotent); on a successful submit the dialog
+// closes and it returns "created". Any other alert/timeout returns "timeout" — the next expect will fail.
 async function submitDialog(page, dialogEl, buttonName, { timeout = 20_000 } = {}) {
   await press(dialogEl, buttonName);
   const dupAlert = dialogEl
@@ -113,14 +113,14 @@ async function submitDialog(page, dialogEl, buttonName, { timeout = 20_000 } = {
 
 /* ---------- auth ---------- */
 
-// এই playwright prosesse ke user hishebe achhe ta track kore —
-// prottek test-e keu na hole unnecessary whoAmI/logout/login cycle bondho thake
+// Tracks which user this playwright process is logged in as —
+// so each test doesn't repeat an unnecessary whoAmI/logout/login cycle when nobody else logged in
 let sessionEmail = null;
 
 async function login(page, { email, password }) {
   await go(page, "/login");
-  // ইতিমধ্যে লগইন করা থাকলে /login dashboard-এ redirect হয় —
-  // কিন্তু সেটা ANY user হতে পারে; email মিললেই skip, না মিললে logout করে নতুন করে login
+  // If already logged in, /login redirects to the dashboard —
+  // but that can be ANY user; skip only if the email matches, otherwise logout and log in fresh
   if (await isLoggedIn(page)) {
     const me = await whoAmI(page).catch(() => ({ email: "" }));
     if (me.email && me.email.toLowerCase() === email.toLowerCase()) {
@@ -133,20 +133,20 @@ async function login(page, { email, password }) {
   await fillField(page, "#login-email", email, { typos: false, replace: true });
   await fillField(page, "#login-password", password, { typos: false, replace: true });
   await press(page, "Sign in");
-  // লগইন হলে sidebar-এর main nav দেখা যায়
+  // After login the sidebar's main nav becomes visible
   await page.locator('nav[aria-label="Main navigation"]').waitFor({ state: "visible", timeout: 30_000 });
   sessionEmail = email.toLowerCase();
   await lookAround(page);
 }
 
 async function logout(page) {
-  // Header-এর account menu → Sign out — humanClick মাঝে মাঝে খোলা
-  // ব্যর্থ হয়; Sign out না দেখা গেলে আরেকবার চesy
+  // Header account menu → Sign out — humanClick sometimes fails to open it;
+  // retry if Sign out does not appear
   const signOut = page.getByRole("menuitem", { name: "Sign out" });
   const accountBtn = page.getByRole("button", { name: "Account menu" });
   for (let attempt = 0; attempt < 3; attempt++) {
-    // isVisible() instant check — menu animation-এর আগে false ফেরত দিয়ে
-    // accountBtn-এ আরেক click = menu toggle-off হয়ে যেত; waitFor দিয়ে আসল খোলা যাচাই
+    // isVisible() is an instant check — before the menu animation it returns false
+    // and another click on accountBtn would toggle the menu off; verify the real open state with waitFor
     await page.keyboard.press("Escape").catch(() => {});
     if (!(await signOut.isVisible().catch(() => false))) {
       await humanClick(accountBtn);
@@ -169,19 +169,19 @@ async function logout(page) {
   await humanPause(300, 800);
 }
 
-// লgingin আছে কিনা: main nav আছে কি না
+// Whether we are logged in: is the main nav present
 async function isLoggedIn(page) {
   return (await page.locator('nav[aria-label="Main navigation"]').count()) > 0;
 }
 
-// page-এ যে user হিসেবে আছি — account menu খুলে email পড়া (driftbhooting-এর জন্য)
+// Which user the page is currently logged in as — open the account menu and read the email (for debugging)
 async function whoAmI(page) {
   const menu = page.getByRole("menu");
   const accountBtn = page.getByRole("button", { name: "Account menu" });
   let text = "";
   for (let attempt = 0; attempt < 3; attempt++) {
-    // মেনু আগে থেকেই খোলা থাকতে পারে; না খুললে Escape দিয়ে reset করে
-    // আবার খুলি — isVisible instant-check animation race এড়াতে waitFor
+    // The menu may already be open; if not, reset with Escape and reopen —
+    // use waitFor instead of isVisible to avoid the instant-check animation race
     await page.keyboard.press("Escape").catch(() => {});
     if (!(await menu.isVisible().catch(() => false))) {
       await humanClick(accountBtn);
@@ -200,7 +200,7 @@ async function whoAmI(page) {
   return { email, text };
 }
 
-// উপযুক্ত user-এ গেইনা: লগইন না থাকলে login; অন্য user-এ থাকলে আগে logout
+// Get into the right user: if not logged in, login; if logged in as another user, logout first
 async function ensureUser(page, creds) {
   await go(page, "/dashboard");
   if (!(await isLoggedIn(page))) {
@@ -208,9 +208,9 @@ async function ensureUser(page, creds) {
     await login(page, creds);
     return;
   }
-  // এই prosesse same user-e achi — account menu না খুলেই skip (সময় বাঁচে)
+  // Already the same user in this process — skip without opening the account menu (saves time)
   if (sessionEmail === creds.email.toLowerCase()) return;
-  // whoAmI flake (menu না খোলা/timeout) → email:"" → নিরাপদে logout+login
+  // whoAmI flake (menu not opened/timeout) → email:"" → safely logout+login
   const me = await whoAmI(page).catch(() => ({ email: "" }));
   if (me.email && me.email.toLowerCase() === creds.email.toLowerCase()) {
     sessionEmail = me.email.toLowerCase();
@@ -220,13 +220,13 @@ async function ensureUser(page, creds) {
   await login(page, creds);
 }
 
-// run জুড়ে "Admin হিসেবে" থাকাটা নিশ্চিত করা
+// Ensure we stay "as Admin" across the whole run
 async function ensureAdmin(page, admin) {
   await ensureUser(page, admin);
 }
 
-// অন্য role-এর user হিসেবে কিছু দেখতে/করতে: একই window-তে logout → সেই user-এ login
-// → কাজ → আবার Admin-এ ফিরে আসা
+// To view/do something as a user with another role: logout → login as that user
+// in the same window → do the work → return to Admin
 async function asUser(page, user, admin, fn) {
   await ensureAdmin(page, admin);
   await ensureUser(page, user);
@@ -257,7 +257,7 @@ function resolveDate(value) {
 }
 
 function money(value) {
-  // "$1,234.50" / "৳" — Money component যেভাবে দেখায় (পরে customize)
+  // "$1,234.50" / "৳" — however the Money component displays it (customize later)
   return String(value);
 }
 

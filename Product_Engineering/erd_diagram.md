@@ -1,105 +1,105 @@
-# মডিউল ২ + মূল biz টেবিলের ERD ডায়াগ্রাম
+# ERD Diagram for Module 2 + Core Biz Tables
 
-> ভিত্তি: `database_planning.md` ও `database_index_planning.md`।
-> ডাটাবেজ: PostgreSQL 16।
-> মাল্টি-টেন্যান্ট: تقریباً সব টেবিলে `tenant_id` থাকবে (`menus` ও `role_default_menus` বাদে)।
+> Basis: `database_planning.md` and `database_index_planning.md`.
+> Database: PostgreSQL 16.
+> Multi-tenant: almost every table has a `tenant_id` (except `menus` and `role_default_menus`).
 
 ```mermaid
 erDiagram
     %% ==============================
-    %% মডিউল ২ — ইউজার আর রোল ম্যানেজমেন্ট
+    %% MODULE 2 — USER AND ROLE MANAGEMENT
     %% ==============================
 
-    tenants ||--o{ users : "একটি টেন্যান্টের অনেক ইউজার"
-    tenants ||--o{ business_settings : "একটি টেন্যান্টের একটি সেটিংস"
-    tenants ||--o{ user_menus : "ইউজার-মেনু ম্যাপিং"
+    tenants ||--o{ users : "A tenant has many users"
+    tenants ||--o{ business_settings : "A tenant has one settings row"
+    tenants ||--o{ user_menus : "User-menu mapping"
 
-    users ||--o{ password_reset_otps : "ইউজারের OTP রেকর্ড"
-    users ||--o{ token_blacklist : "ইউজারের ব্ল্যাকলিস্টেড টোকেন"
-    users ||--o{ user_menus : "ইউজারের মেনু অ্যাক্সেস"
-    users ||--o{ stock_layers : "স্টক যোগকারী ইউজার"
-    users ||--o{ sales_invoices : "ইনভয়েস তৈরিকারী"
-    users ||--o{ customer_payments : "পেমিং গ্রহনকারী"
-    users ||--o{ sales_returns : "রিটার্নকারী"
-    users ||--o{ expenses : "খরচ যোগকারী"
+    users ||--o{ password_reset_otps : "User's OTP records"
+    users ||--o{ token_blacklist : "User's blacklisted tokens"
+    users ||--o{ user_menus : "User's menu access"
+    users ||--o{ stock_layers : "Stock creator user"
+    users ||--o{ sales_invoices : "Invoice creator"
+    users ||--o{ customer_payments : "Payment collector"
+    users ||--o{ sales_returns : "Return creator"
+    users ||--o{ expenses : "Expense creator"
 
-    menus ||--o{ user_menus : "মেনুর ইউজার ম্যাপিং"
-    menus ||--o{ role_default_menus : "রোলের ডিফল্ট মেনু"
+    menus ||--o{ user_menus : "Menu's user mapping"
+    menus ||--o{ role_default_menus : "Role's default menu"
 
-    role_default_menus ||--|| menus : "রোলের ডিফল্ট মেনু"
-    role_default_menus ||--o{ user_menus : "নতুন ইউজারে কপি করা হয়"
-
-    %% ==============================
-    %% প্রোডাক্ট ও ইনভেন্টরি
-    %% ==============================
-
-    tenants ||--o{ colors : "টেন্যান্টের কালার"
-    tenants ||--o{ units : "টেন্যান্টের ইউনিট"
-    tenants ||--o{ sizes : "টেন্যান্টের সাইজ"
-    tenants ||--o{ weights : "টেন্যান্টের ওয়েট"
-    tenants ||--o{ categories : "টেন্যান্টের ক্যাটাগরি"
-
-    categories ||--o{ products : "ক্যাটাগরির প্রোডাক্ট"
-    units ||--o{ products : "ইউনিটের প্রোডাক্ট"
-    colors ||--o{ products : "কালারের প্রোডাক্ট"
-    sizes ||--o{ products : "সাইজের প্রোডাক্ট"
-
-    products ||--o{ stock_layers : "প্রোডাক্টের FIFO লেয়ার"
-    products ||--o{ sales_invoice_items : "প্রোডাক্টের সেলস আইটেম"
-    products ||--o{ sales_return_items : "প্রোডাক্টের রিটার্ন আইটেম"
-
-    tenants ||--o{ products : "টেন্যান্টের প্রোডাক্ট"
-    tenants ||--o{ stock_layers : "টেন্যান্টের স্টক লেয়ার"
+    role_default_menus ||--|| menus : "Role's default menu"
+    role_default_menus ||--o{ user_menus : "Copied to new users"
 
     %% ==============================
-    %% কাস্টমার ও সেলস
+    %% PRODUCT AND INVENTORY
     %% ==============================
 
-    tenants ||--o{ customers : "টেন্যান্টের কাস্টমার"
-    customers ||--o{ sales_invoices : "কাস্টমারের ইনভয়েস"
-    customers ||--o{ customer_payments : "কাস্টমারের পেমেন্ট"
-    customers ||--o{ sales_returns : "কাস্টমারের রিটার্ন"
+    tenants ||--o{ colors : "Tenant's colors"
+    tenants ||--o{ units : "Tenant's units"
+    tenants ||--o{ sizes : "Tenant's sizes"
+    tenants ||--o{ weights : "Tenant's weights"
+    tenants ||--o{ categories : "Tenant's categories"
 
-    tenants ||--o{ sales_invoices : "টেন্যান্টের ইনভয়েস"
-    sales_invoices ||--o{ sales_invoice_items : "ইনভয়েসের আইটেম"
-    sales_invoices ||--o{ customer_payments : "ইনভয়েসের পেমেন্ট"
-    sales_invoices ||--o{ sales_returns : "ইনভয়েসের রিটার্ন"
+    categories ||--o{ products : "Category's products"
+    units ||--o{ products : "Unit's products"
+    colors ||--o{ products : "Color's products"
+    sizes ||--o{ products : "Size's products"
 
-    sales_invoice_items ||--o{ invoice_item_stock_allocations : "লাইনের স্টক বরাদ্দ"
-    stock_layers ||--o{ invoice_item_stock_allocations : "স্টক লেয়ার বরাদ্দ"
+    products ||--o{ stock_layers : "Product's FIFO layers"
+    products ||--o{ sales_invoice_items : "Product's sales items"
+    products ||--o{ sales_return_items : "Product's return items"
 
-    tenants ||--o{ sales_invoice_items : "টেন্যান্টের সেলস আইটেম"
-    tenants ||--o{ invoice_item_stock_allocations : "টেন্যান্টের বরাদ্দ"
-
-    %% ==============================
-    %% পেমেন্ট মেথড
-    %% ==============================
-
-    tenants ||--o{ payment_methods : "টেন্যান্টের পেমেন্ট মেথড"
-    payment_methods ||--o{ customer_payments : "পেমেন্ট মেথডের পেমেন্ট"
-    payment_methods ||--o{ sales_returns : "রিফান্ড মেথড"
+    tenants ||--o{ products : "Tenant's products"
+    tenants ||--o{ stock_layers : "Tenant's stock layers"
 
     %% ==============================
-    %% রিটার্ন
+    %% CUSTOMER AND SALES
     %% ==============================
 
-    sales_returns ||--o{ sales_return_items : "রিটার্নের আইটেম"
-    sales_invoice_items ||--o{ sales_return_items : "ফেরত হওয়া লাইন"
+    tenants ||--o{ customers : "Tenant's customers"
+    customers ||--o{ sales_invoices : "Customer's invoices"
+    customers ||--o{ customer_payments : "Customer's payments"
+    customers ||--o{ sales_returns : "Customer's returns"
 
-    tenants ||--o{ sales_returns : "টেন্যান্টের রিটার্ন"
-    tenants ||--o{ sales_return_items : "টেন্যান্টের রিটার্ন আইটেম"
+    tenants ||--o{ sales_invoices : "Tenant's invoices"
+    sales_invoices ||--o{ sales_invoice_items : "Invoice's items"
+    sales_invoices ||--o{ customer_payments : "Invoice's payments"
+    sales_invoices ||--o{ sales_returns : "Invoice's returns"
+
+    sales_invoice_items ||--o{ invoice_item_stock_allocations : "Line's stock allocation"
+    stock_layers ||--o{ invoice_item_stock_allocations : "Stock layer allocation"
+
+    tenants ||--o{ sales_invoice_items : "Tenant's sales items"
+    tenants ||--o{ invoice_item_stock_allocations : "Tenant's allocations"
 
     %% ==============================
-    %% এক্সপেন্স
+    %% PAYMENT METHODS
     %% ==============================
 
-    tenants ||--o{ expense_categories : "টেন্যান্টের এক্সপেন্স ক্যাটাগরি"
-    expense_categories ||--o{ expenses : "ক্যাটাগরির এক্সপেন্স"
-
-    tenants ||--o{ expenses : "টেন্যান্টের এক্সপেন্স"
+    tenants ||--o{ payment_methods : "Tenant's payment methods"
+    payment_methods ||--o{ customer_payments : "Payment method's payments"
+    payment_methods ||--o{ sales_returns : "Refund method"
 
     %% ==============================
-    %% টেবিল ডেফিনিশন (Attributes)
+    %% RETURNS
+    %% ==============================
+
+    sales_returns ||--o{ sales_return_items : "Return's items"
+    sales_invoice_items ||--o{ sales_return_items : "Returned lines"
+
+    tenants ||--o{ sales_returns : "Tenant's returns"
+    tenants ||--o{ sales_return_items : "Tenant's return items"
+
+    %% ==============================
+    %% EXPENSES
+    %% ==============================
+
+    tenants ||--o{ expense_categories : "Tenant's expense categories"
+    expense_categories ||--o{ expenses : "Category's expenses"
+
+    tenants ||--o{ expenses : "Tenant's expenses"
+
+    %% ==============================
+    %% TABLE DEFINITIONS (Attributes)
     %% ==============================
 
     tenants {
@@ -397,26 +397,26 @@ erDiagram
 
 ---
 
-## ERD-er প্রধান সম্পর্কের সারসংক্ষেপ
+## Summary of Key ERD Relationships
 
-| সম্পর্ক | ধরন | কারণ |
-|----------|------|--------|
-| `tenants` → `users` | ১:N | একটা টেন্যান্টের অনেক ইউজার থাকতে পারে |
-| `tenants` → почти সব টেবিল | ১:N | মাল্টি-টেন্যান্ট ডাটা আলাদা রাখতে |
-| `users` → `password_reset_otps` | ১:N | পাসওয়ার্ড রিসেটের OTP ট্র্যাক করতে |
-| `users` → `token_blacklist` | ১:N | লগআউট করা JWT টোকেন ব্ল্যাকলিস্ট রাখতে |
-| `users` → `user_menus` | ১:N | রোল অনুযায়ী মেনু অ্যাক্সেস ম্যাপিং |
-| `menus` → `user_menus` | ১:N | মেনু হিয়ারার্কি ও অ্যাক্সেস কন্ট্রোল |
-| `categories` → `products` | ১:N | প্রোডাক্ট ক্যাটাগরিকৃত রাখতে |
-| `products` → `stock_layers` | ১:N | FIFO স্টক লেয়ার/ব্যাচ রক্ষণাবেক্ষণ |
-| `sales_invoices` → `sales_invoice_items` | ১:N | ইনভয়েসের প্রতিটি আইটেম লাইন |
-| `sales_invoice_items` → `invoice_item_stock_allocations` | ১:N | কোন লেয়ার থেকে কত স্টক কাটলো |
-| `customers` → `sales_invoices` | ১:N | কাস্টমারের সব ইনভয়েস হিসাব রাখতে |
-| `sales_returns` → `sales_return_items` | ১:N | রিটার্নের প্রতিটি আইটেম |
-| `expense_categories` → `expenses` | ১:N | খরচ ক্যাটাগরিতে গ্রুপ করতে |
+| Relationship | Type | Reason |
+|--------------|------|--------|
+| `tenants` → `users` | 1:N | A tenant can have many users |
+| `tenants` → almost every table | 1:N | To keep multi-tenant data separate |
+| `users` → `password_reset_otps` | 1:N | To track password reset OTPs |
+| `users` → `token_blacklist` | 1:N | To keep logged-out JWT tokens blacklisted |
+| `users` → `user_menus` | 1:N | Menu access mapping per role |
+| `menus` → `user_menus` | 1:N | Menu hierarchy and access control |
+| `categories` → `products` | 1:N | To keep products categorized |
+| `products` → `stock_layers` | 1:N | FIFO stock layer/batch management |
+| `sales_invoices` → `sales_invoice_items` | 1:N | Each item line of an invoice |
+| `sales_invoice_items` → `invoice_item_stock_allocations` | 1:N | How much stock was consumed from which layer |
+| `customers` → `sales_invoices` | 1:N | To keep track of all of a customer's invoices |
+| `sales_returns` → `sales_return_items` | 1:N | Each returned item |
+| `expense_categories` → `expenses` | 1:N | To group expenses by category |
 
 ---
 
-## ফাইল সংরক্ষণ
+## File location
 
-এই ERD ডায়াগ্রামটি আপনি `Product_Engineering/erd_diagram.md` ফাইলে সেভ করে রেখেছেন। Mermaid সাপোর্ট করাビューয়ারে খুললে সম্পূর্ণ ডায়াগ্রাম দেখা যাবে।
+This ERD diagram is saved in `Product_Engineering/erd_diagram.md`. Open it in a viewer that supports Mermaid to see the full diagram.

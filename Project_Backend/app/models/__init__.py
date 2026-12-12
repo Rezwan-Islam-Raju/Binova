@@ -1,4 +1,4 @@
-"""সব মডেল এখানে import করতে হবে, যাতে Alembic সব টেবিল খুঁজে পায়।"""
+"""All models must be imported here so that Alembic can find every table."""
 
 from app.models.attribute import ATTRIBUTE_MODELS, Color, Size, Unit, Weight
 from app.models.base import Base

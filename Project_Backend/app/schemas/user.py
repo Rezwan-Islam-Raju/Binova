@@ -1,4 +1,4 @@
-"""ইউজার ও রোলের রিকোয়েস্ট ও রেসপন্স (মডিউল ২)।"""
+"""User and role requests/responses (module 2)."""
 
 from datetime import datetime
 from typing import Literal
@@ -24,11 +24,11 @@ class UserResponse(BaseModel):
     created_at: datetime
 
 
-# ---------- মাই প্রোফাইল ----------
+# ---------- My profile ----------
 
 
 class ProfileUpdate(BaseModel):
-    """Email বদলানো যায় না, তাই এখানে নেই।"""
+    """Email cannot be changed, so it is not here."""
 
     name: Name
 
@@ -38,7 +38,7 @@ class ChangePasswordRequest(BaseModel):
     new_password: Password
 
 
-# ---------- ইউজার ম্যানেজমেন্ট (Admin) ----------
+# ---------- User management (admin) ----------
 
 
 class UserCreate(BaseModel):
@@ -49,7 +49,7 @@ class UserCreate(BaseModel):
 
 
 class UserUpdate(BaseModel):
-    """নাম ও রোল। Email বদলানো যায় না।"""
+    """Name and role. Email cannot be changed."""
 
     name: Name | None = None
     role: Role | None = None

@@ -3,7 +3,7 @@ import { ctx } from "../data/context.js";
 import { uploadForm } from "../data/files.js";
 
 export async function run(t) {
-  await t.step("07.01", "ডেমো পণ্যের ক্যাটাগরি তৈরি", async (s) => {
+  await t.step("07.01", "Create demo product categories", async (s) => {
     for (const name of demo.categories) {
       const response = await s.post("/api/v1/categories", { token: ctx.admin, json: { name }, expect: 201 });
       ctx.categories[name] = response.body?.id;
@@ -11,22 +11,22 @@ export async function run(t) {
     s.truthy("all six categories created", Object.keys(ctx.categories).length === 6 && Object.values(ctx.categories).every(Boolean));
   });
 
-  await t.step("07.02", "ডুপ্লিকেট ক্যাটাগরি প্রত্যাখ্যান", async (s) => {
+  await t.step("07.02", "Duplicate category rejected", async (s) => {
     await s.post("/api/v1/categories", { token: ctx.admin, json: { name: "snacks" }, expect: 409, errorCode: "name_taken" });
   });
 
-  await t.step("07.03", "ক্যাটাগরি তালিকা অবস্থান অনুযায়ী", async (s) => {
+  await t.step("07.03", "Category list ordered by position", async (s) => {
     const response = await s.get("/api/v1/categories", { token: ctx.admin, expect: 200 });
     s.eq("category count", response.body?.length, 6);
     s.truthy("positions ordered", response.body?.every((item, index, list) => index === 0 || item.position >= list[index - 1].position));
   });
 
-  await t.step("07.04", "კ্যাটাগরির বিস্তারিত পড়া", async (s) => {
+  await t.step("07.04", "Read category details", async (s) => {
     const response = await s.get(`/api/v1/categories/${ctx.categories["Rice & Grains"]}`, { token: ctx.admin, expect: 200 });
     s.eq("category name", response.body?.name, "Rice & Grains");
   });
 
-  await t.step("07.05", "অস্থায়ী ক্যাটাগরি সম্পাদনা", async (s) => {
+  await t.step("07.05", "Edit temporary category", async (s) => {
     const response = await s.patch(`/api/v1/categories/${ctx.categories["Seasonal Items"]}`, {
       token: ctx.admin, json: { name: "Eid Specials" }, expect: 200,
     });
@@ -35,7 +35,7 @@ export async function run(t) {
     delete ctx.categories["Seasonal Items"];
   });
 
-  await t.step("07.06", "ক্যাটাগরির ক্রম পরিবর্তন", async (s) => {
+  await t.step("07.06", "Change category order", async (s) => {
     const ids = Object.values(ctx.categories);
     const response = await s.put("/api/v1/categories/reorder", {
       token: ctx.admin, json: { ids: [ctx.categories.Beverages, ...ids.filter((id) => id !== ctx.categories.Beverages)] }, expect: 200,
@@ -43,19 +43,19 @@ export async function run(t) {
     s.eq("reorder response count", response.body?.length, ids.length);
   });
 
-  await t.step("07.07", "ক্যাটাগরি JPG ছবি আপলোড", async (s) => {
+  await t.step("07.07", "Upload category JPG image", async (s) => {
     const response = await s.post(`/api/v1/categories/${ctx.categories["Eid Specials"]}/image`, {
       token: ctx.admin, body: uploadForm("category.jpg", "image/jpeg"), expect: 200,
     });
     s.truthy("category image URL", response.body?.image_url);
   });
 
-  await t.step("07.08", "ক্যাটাগরি ছবি মুছে ফেলা", async (s) => {
+  await t.step("07.08", "Delete category image", async (s) => {
     const response = await s.delete(`/api/v1/categories/${ctx.categories["Eid Specials"]}/image`, { token: ctx.admin, expect: 200 });
     s.eq("image removed", response.body?.image_url, null);
   });
 
-  await t.step("07.09", "খালি অস্থায়ী ক্যাটাগরি মুছে ফেলা", async (s) => {
+  await t.step("07.09", "Delete empty temporary category", async (s) => {
     await s.delete(`/api/v1/categories/${ctx.categories["Eid Specials"]}`, { token: ctx.admin, expect: 204 });
     delete ctx.categories["Eid Specials"];
   });

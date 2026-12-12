@@ -5,7 +5,7 @@ export function formatCount(n: number | null | undefined) {
     return new Intl.NumberFormat('en-US').format(n);
 }
 
-/** টাকার অঙ্ক: ৳ 12,450.00 (বিজনেস সেটিংসের Currency Code অনুযায়ী) */
+/** Money amount: ৳ 12,450.00 (per the Currency Code in Business Settings) */
 export function formatMoney(amount: number | null | undefined, currency = 'BDT') {
     if (amount == null || Number.isNaN(amount)) return '—';
     try {

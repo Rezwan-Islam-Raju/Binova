@@ -1,4 +1,4 @@
-// Day 1 — গাইডলাইন ৩: ১০টা প্রোডাক্ট ক্যাটাগরি (তৈরি + একটা এডিট/rename)
+// Day 1 — Guideline 3: 10 product categories (create + one edit/rename)
 const { test, expect } = require("../lib/fixture");
 const app = require("../lib/app");
 const { feature } = require("../lib/data");
@@ -20,7 +20,7 @@ test.describe("Day 1 · Categories", () => {
       const dialog = page.getByRole("dialog");
       await expect(dialog).toBeVisible();
       await app.fillField(page, "#category-name", name);
-      // আগের রানে তৈরি থাকলে "already exists" alert — submitDialog সেটা handle করে
+      // If already created in an earlier run, an "already exists" alert appears — submitDialog handles it
       await app.submitDialog(page, dialog, "Create category");
       await expect(page.getByText(name, { exact: true }).first()).toBeVisible({ timeout: 15_000 });
     });
@@ -32,12 +32,12 @@ test.describe("Day 1 · Categories", () => {
     const { from, to } = data.rename;
     const row = page.locator("li", { hasText: from }).first();
     if (!(await row.count())) {
-      // আগের রানে rename হয়ে গেলে from আর নেই — to থাকলেই PASS
+      // If renamed in an earlier run, "from" no longer exists — PASS if "to" is present
       await expect(page.getByText(to, { exact: true }).first()).toBeVisible({ timeout: 15_000 });
       return;
     }
-    // from আর to দুটোই আছে = আগের রানে duplicate পড়ে গেছে —
-    // rename targeting engaged name-টা tomada; from-টা delete করলেই end state ঠিক
+    // Both "from" and "to" exist = a duplicate got in during an earlier run —
+    // the rename targeted the engaged name; deleting "from" gives the correct end state
     if (await page.getByText(to, { exact: true }).count()) {
       await app.humanClick(row.getByRole("button", { name: "Delete" }));
       const confirm = page.getByRole("dialog");

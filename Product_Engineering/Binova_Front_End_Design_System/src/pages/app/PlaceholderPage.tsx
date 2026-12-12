@@ -3,7 +3,7 @@ import { AppShell } from '@/components/layout/AppShell';
 import { PRIMARY_NAV, SETTINGS_NAV } from '@/components/layout/nav';
 import { EmptyState } from '@/components/ui';
 
-/** যেসব মডিউলের স্ক্রিন এখনও বানানো হয়নি; সাইডবার আর শেল দেখানোর জন্য */
+/** For modules whose screens aren't built yet; used to show the sidebar and shell */
 export function PlaceholderPage() {
     const { pathname } = useLocation();
     const navigate = useNavigate();

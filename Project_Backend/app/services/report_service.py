@@ -1,7 +1,7 @@
-"""রিপোর্ট (মডিউল ১৫)।
+"""Reports (Module 15).
 
-সব রিপোর্ট একই আকারে: title, period, columns, rows, totals — তাই একই Excel এক্সপোর্ট সবার জন্য।
-হিসাবের সংজ্ঞা services/analytics.py-তে।
+All reports share the same shape: title, period, columns, rows, totals — so one Excel export works for all.
+Calculation definitions are in services/analytics.py.
 """
 
 from dataclasses import dataclass, field
@@ -43,7 +43,7 @@ def _days(period: Period) -> list[date]:
     return [period.start + timedelta(days=i) for i in range((period.end - period.start).days + 1)]
 
 
-# ---------- সেলস ----------
+# ---------- Sales ----------
 
 
 def sales(db: Session, tenant_id: int, period: Period) -> Report:
@@ -74,7 +74,7 @@ def sales(db: Session, tenant_id: int, period: Period) -> Report:
     return Report("Sales report", period, columns, rows, totals)
 
 
-# ---------- প্রফিট / লস ----------
+# ---------- Profit / loss ----------
 
 
 def profit_loss(db: Session, tenant_id: int, period: Period) -> Report:
@@ -94,11 +94,11 @@ def profit_loss(db: Session, tenant_id: int, period: Period) -> Report:
     return Report("Profit & loss", period, [("line", "Item"), ("amount", "Amount")], rows, totals)
 
 
-# ---------- ডিউ ----------
+# ---------- Due ----------
 
 
 def due(db: Session, tenant_id: int, period: Period) -> Report:
-    """পিরিয়ডের ইনভয়েস যেগুলোতে এখনও টাকা বাকি।"""
+    """Invoices in the period that still have money outstanding."""
     rows_db = db.execute(
         select(SalesInvoice, Customer)
         .join(Customer, Customer.id == SalesInvoice.customer_id)
@@ -117,11 +117,11 @@ def due(db: Session, tenant_id: int, period: Period) -> Report:
     return Report("Due report", period, columns, rows, totals)
 
 
-# ---------- স্টক ----------
+# ---------- Stock ----------
 
 
 def stock(db: Session, tenant_id: int, period: Period) -> Report:
-    """প্রোডাক্ট অনুযায়ী: পিরিয়ডে স্টক ইন, পিরিয়ডে বিক্রি (ফেরত বাদ), বর্তমান স্টক ও তার FIFO মূল্য।"""
+    """Per product: stock in during the period, sold during the period (net of returns), current stock and its FIFO value."""
     stock_in = dict(
         db.execute(
             select(StockLayer.product_id, func.sum(StockLayer.quantity))
@@ -167,7 +167,7 @@ def stock(db: Session, tenant_id: int, period: Period) -> Report:
     return Report("Stock report", period, columns, rows, totals)
 
 
-# ---------- খরচ ----------
+# ---------- Expenses ----------
 
 
 def expenses(db: Session, tenant_id: int, period: Period) -> Report:

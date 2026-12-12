@@ -1,5 +1,5 @@
-// গাইডলাইন ৭: test/expect এখান থেকে আসে — কোনো spec-এ @playwright/test সরাসরি নয়।
-// `page` ফিক্সচার সবসময় SAME Chromium জানালার SAME tab দেয় (scripts/lib/browser.js)।
+// Guideline 7: test/expect come from here — no spec imports @playwright/test directly.
+// The `page` fixture always gives the SAME tab of the SAME Chromium window (scripts/lib/browser.js).
 const { test: base, expect } = require("@playwright/test");
 const { ensurePage } = require("./browser");
 

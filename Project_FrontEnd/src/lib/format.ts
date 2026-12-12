@@ -5,7 +5,7 @@ export function formatCount(n: number | null | undefined): string {
   return new Intl.NumberFormat("en-US").format(n);
 }
 
-/** টাকার অঙ্ক: ৳ 12,450.00 (ব্যাকএন্ড স্ট্রিং বা সংখ্যা) */
+/** Money amount: ৳ 12,450.00 (backend string or number) */
 export function formatMoney(value: string | number | null | undefined, currency = "BDT"): string {
   if (value == null || value === "") return "—";
   const amount = typeof value === "number" ? value : Number(value);

@@ -1,4 +1,4 @@
-"""কাস্টমার (মডিউল ৯)।"""
+"""Customer (module 9)."""
 
 from datetime import date, datetime
 from decimal import Decimal

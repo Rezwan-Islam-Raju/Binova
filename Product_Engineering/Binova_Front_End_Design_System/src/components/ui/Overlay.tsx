@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import { SubmitButton } from './Button';
 import { alertErrorClass, iconButtonClass, primaryButtonClass, secondaryButtonClass } from './styles';
 
-/* ---------- ফর্ম মোডাল: মোবাইলে নিচ থেকে শিট, বড় স্ক্রিনে মাঝখানে ---------- */
+/* ---------- Form modal: bottom sheet on mobile, centred on large screens ---------- */
 export function FormDialog({
     title,
     description,
@@ -73,7 +73,7 @@ export function FormDialog({
     );
 }
 
-/* ---------- নিশ্চিত করার ডায়ালগ (ডিলিট ইত্যাদি) ---------- */
+/* ---------- Confirmation dialog (delete, etc.) ---------- */
 export function ConfirmDialog({
     open,
     title,
@@ -150,7 +150,7 @@ export function ConfirmDialog({
     );
 }
 
-/* ---------- ⋮ অ্যাকশন মেনু (টেবিলের প্রতিটা রো-তে) ---------- */
+/* ---------- ⋮ actions menu (on every table row) ---------- */
 export type MenuAction = { label: string; onSelect: () => void; danger?: boolean; disabled?: boolean };
 
 const menuItemClass = 'block w-full px-3.5 py-3 text-left font-mono text-[12px] tracking-[0.06em] uppercase transition hover:bg-sb-elevated disabled:opacity-60';

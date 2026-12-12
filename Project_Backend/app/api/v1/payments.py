@@ -1,7 +1,7 @@
-"""মডিউল ১১: পেমেন্ট। লজিক services/payment_service.py-তে।
+"""Module 11: payments. Logic lives in services/payment_service.py.
 
-স্প্রিন্ট 8: পেমেন্ট মেথড (`/payment-methods`)
-স্প্রিন্ট 10: কাস্টমার পেমেন্ট (`/payments`)
+Sprint 8: payment methods (`/payment-methods`)
+Sprint 10: customer payments (`/payments`)
 """
 
 from datetime import date
@@ -36,30 +36,30 @@ _errors = {code: {"model": ErrorResponse} for code in (401, 403, 404, 409, 422)}
 def list_payment_methods(
     user: CurrentUser, db: DbSession, method_status: Annotated[MethodStatus | None, Query(alias="status")] = None
 ) -> list[PaymentMethodResponse]:
-    """পেমেন্ট নেওয়ার সময় সবার লাগে; `?status=active` দিলে শুধু চালু মেথড।"""
+    """Everyone needs this when taking payments; `?status=active` returns only active methods."""
     return [PaymentMethodResponse.model_validate(m) for m in service.list_methods(db, user.tenant_id, method_status)]
 
 
 @methods_router.post("", response_model=PaymentMethodResponse, status_code=status.HTTP_201_CREATED, responses=_errors)
 def create_payment_method(body: PaymentMethodCreate, admin: AdminUser, db: DbSession) -> PaymentMethodResponse:
-    """নতুন পেমেন্ট মেথড (শুধু Admin); নাম কেস-ইনসেনসিটিভ ইউনিক।"""
+    """New payment method (admin only); name is case-insensitively unique."""
     return PaymentMethodResponse.model_validate(service.create_method(db, admin.tenant_id, body.name))
 
 
 @methods_router.patch("/{method_id}", response_model=PaymentMethodResponse, responses=_errors)
 def update_payment_method(method_id: int, body: PaymentMethodUpdate, admin: AdminUser, db: DbSession) -> PaymentMethodResponse:
-    """নাম বা Active / Inactive। Inactive মেথডে নতুন পেমেন্ট নেওয়া যায় না।"""
+    """Name or Active / Inactive. Inactive methods cannot be used for new payments."""
     method = service.update_method(db, admin.tenant_id, method_id, name=body.name, status=body.status)
     return PaymentMethodResponse.model_validate(method)
 
 
 @methods_router.delete("/{method_id}", status_code=status.HTTP_204_NO_CONTENT, responses=_errors)
 def delete_payment_method(method_id: int, admin: AdminUser, db: DbSession) -> None:
-    """পেমেন্ট বা রিফান্ডে ব্যবহৃত হলে ডিলিট নয় (409)।"""
+    """Cannot delete if used in payments or refunds (409)."""
     service.delete_method(db, admin.tenant_id, method_id)
 
 
-# ---------- কাস্টমার পেমেন্ট (স্প্রিন্ট 10) ----------
+# ---------- Customer payments (sprint 10) ----------
 
 router = APIRouter(route_class=AsyncSessionRoute)
 
@@ -99,7 +99,7 @@ def list_payments(
     date_from: Annotated[date | None, Query(alias="from")] = None,
     date_to: Annotated[date | None, Query(alias="to")] = None,
 ) -> Page[PaymentResponse]:
-    """নতুন তারিখ আগে।"""
+    """Newest date first."""
     views, meta = service.list_payments(
         db, user.tenant_id, page=paging.page, per_page=paging.per_page, customer_id=customer_id, invoice_id=invoice_id,
         method_id=payment_method_id, date_from=date_from, date_to=date_to,
@@ -109,24 +109,24 @@ def list_payments(
 
 @router.post("", response_model=PaymentResponse, status_code=status.HTTP_201_CREATED, responses=_errors)
 def create_payment(body: PaymentCreate, user: MenuUser, db: DbSession) -> PaymentResponse:
-    """ইনভয়েসের বিপরীতে পেমেন্ট। শুধু Completed / Returned ইনভয়েসে, Due-এর বেশি নয়।
-    রেসপন্সে ইনভয়েসের নতুন Paid, Due ও পেমেন্ট স্ট্যাটাস।"""
+    """Payment against an invoice. Only Completed / Returned invoices, not above Due.
+    The response includes the invoice's new Paid, Due and payment status."""
     return _out(service.create_payment(db, user.id, user.tenant_id, body))
 
 
 @router.get("/{payment_id}", response_model=PaymentResponse, responses=_errors)
 def get_payment(payment_id: int, user: MenuUser, db: DbSession) -> PaymentResponse:
-    """একটা পেমেন্ট, ইনভয়েসের বর্তমান অবস্থাসহ।"""
+    """A single payment, with the invoice's current status."""
     return _out(service.get_payment(db, user.tenant_id, payment_id))
 
 
 @router.patch("/{payment_id}", response_model=PaymentResponse, responses=_errors)
 def update_payment(payment_id: int, body: PaymentUpdate, user: MenuUser, db: DbSession) -> PaymentResponse:
-    """অঙ্ক, মেথড, তারিখ বা নোট; ইনভয়েস ও কাস্টমারের হিসাব আবার হয়।"""
+    """Amount, method, date or note; invoice and customer totals are recalculated."""
     return _out(service.update_payment(db, user.tenant_id, payment_id, body.model_dump(exclude_unset=True)))
 
 
 @router.delete("/{payment_id}", status_code=status.HTTP_204_NO_CONTENT, responses=_errors)
 def delete_payment(payment_id: int, user: MenuUser, db: DbSession) -> None:
-    """পেমেন্ট মুছে ইনভয়েস ও কাস্টমারের হিসাব আবার হয়।"""
+    """Delete the payment; invoice and customer totals are recalculated."""
     service.delete_payment(db, user.tenant_id, payment_id)

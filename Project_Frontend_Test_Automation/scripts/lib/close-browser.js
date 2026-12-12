@@ -1,4 +1,4 @@
-// npm run browser:close — খোলা Chromium জানালাটা বন্ধ করা
+// npm run browser:close — close the open Chromium window
 const fs = require("node:fs");
 const path = require("node:path");
 const http = require("node:http");
@@ -9,24 +9,24 @@ const PID_FILE = path.join(ROOT, ".state", "browser.pid");
 const CDP_PORT = Number(process.env.CDP_PORT || 9333);
 
 async function main() {
-  // আগে CDP দিয়ে চালু browser-টা gracefully বন্ধ করার চেষ্টা — CDP-তে Browser.close নেই,
-  // তাই PID দিয়েই kill করতে হয়।
+  // First try to close the browser gracefully via CDP — there is no Browser.close in CDP,
+  // so we have to kill it by PID.
   let pid = null;
   try {
     pid = Number(fs.readFileSync(PID_FILE, "utf8").trim());
   } catch {
-    /* pid file নেই */
+    /* no pid file */
   }
 
   if (pid) {
     try {
       execSync(`taskkill /PID ${pid} /T /F`, { stdio: "ignore" });
-      console.log(`Chromium (PID ${pid}) বন্ধ করা হয়েছে।`);
+      console.log(`Chromium (PID ${pid}) closed.`);
     } catch {
-      console.log("PID পাওয়া গেছে কিন্তু process আগে থেকেই বন্ধ।");
+      console.log("PID found but the process was already closed.");
     }
   } else {
-    console.log("PID file (.state/browser.pid) নেই — browser:close কিছু করতে পারেনি।");
+    console.log("No PID file (.state/browser.pid) — browser:close had nothing to do.");
   }
 
   try {

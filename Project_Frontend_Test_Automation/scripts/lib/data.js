@@ -1,4 +1,4 @@
-// গাইডলাইন ৪: data/day-N/<feature>.json থেকে ডেমো ডেটা পড়া
+// Guideline 4: read demo data from data/day-N/<feature>.json
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -8,7 +8,7 @@ function dataDir(day) {
   return path.join(DATA_ROOT, `day-${day}`);
 }
 
-// একটা দিনের সব JSON ফাইল একসাথে (feature name → parsed object)
+// All JSON files of one day together (feature name → parsed object)
 function loadDay(day) {
   const dir = dataDir(day);
   const out = {};
@@ -21,16 +21,16 @@ function loadDay(day) {
   return out;
 }
 
-// নির্দিষ্ট ফিচারের JSON
+// A specific feature's JSON
 function feature(day, name) {
   const file = path.join(dataDir(day), `${name}.json`);
   if (!fs.existsSync(file)) {
-    throw new Error(`ডেটা ফাইল নেই: ${file}`);
+    throw new Error(`Data file missing: ${file}`);
   }
   return JSON.parse(fs.readFileSync(file, "utf8"));
 }
 
-// আগের দিনগুলোর ডেটাও পড়া (যেমন day-3-এ day-1-এর admin ক্রেডেনশিয়াল লাগে)
+// Also read earlier days' data (e.g. day-3 needs day-1's admin credentials)
 function previousDays(day) {
   const merged = {};
   for (let d = 1; d < day; d++) Object.assign(merged, loadDay(d));

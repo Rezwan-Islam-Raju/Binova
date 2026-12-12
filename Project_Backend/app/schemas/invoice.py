@@ -1,4 +1,4 @@
-"""সেলস ইনভয়েস (মডিউল ১০)।"""
+"""Sales invoices (module 10)."""
 
 from datetime import date, datetime
 from decimal import Decimal
@@ -12,13 +12,13 @@ InvoiceStatus = Literal["draft", "completed", "returned"]
 PaymentStatus = Literal["unpaid", "partial", "paid", "settled"]
 
 
-# ---------- রিকোয়েস্ট ----------
+# ---------- Requests ----------
 
 
 class InvoiceLineIn(BaseModel):
     product_id: int
     quantity: Qty
-    unit_price: Amount | None = Field(default=None, description="না দিলে প্রোডাক্টের Sales Price")
+    unit_price: Amount | None = Field(default=None, description="Defaults to the product's Sales Price")
     line_discount_amount: Amount = Decimal("0")
 
 
@@ -28,16 +28,16 @@ class InvoicePreviewRequest(BaseModel):
 
 
 class InvoiceCreate(InvoicePreviewRequest):
-    customer_id: int | None = Field(default=None, description="না দিলে Walk-in Customer")
-    invoice_date: date | None = Field(default=None, description="না দিলে আজ")
+    customer_id: int | None = Field(default=None, description="Defaults to Walk-in Customer")
+    invoice_date: date | None = Field(default=None, description="Defaults to today")
     note: Annotated[str | None, StringConstraints(strip_whitespace=True, max_length=2000)] = None
 
 
 class InvoiceUpdate(InvoiceCreate):
-    """Draft ইনভয়েস পুরোপুরি বদলে সেভ (লাইনসহ)।"""
+    """Saves a Draft invoice in full (including lines)."""
 
 
-# ---------- রেসপন্স ----------
+# ---------- Responses ----------
 
 
 class LineTotals(BaseModel):
@@ -69,7 +69,7 @@ class InvoiceLineOut(LineTotals):
     product_code: str
     product_name: str
     returned_quantity: Decimal
-    cost_of_goods: Decimal | None = Field(description="FIFO অনুযায়ী আসল ক্রয়মূল্য; Completed হওয়ার পরে")
+    cost_of_goods: Decimal | None = Field(description="Actual FIFO purchase cost; available once Completed")
 
 
 class InvoicePaymentOut(BaseModel):

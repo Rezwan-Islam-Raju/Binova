@@ -2,7 +2,7 @@ import { demo } from "../data/demo-data.js";
 import { ctx } from "../data/context.js";
 
 export async function run(t) {
-  await t.step("02.01", "নতুন বিজনেস ও Admin রেজিস্ট্রেশন", async (s) => {
+  await t.step("02.01", "Register a new business & Admin", async (s) => {
     const response = await s.post("/api/v1/auth/register", {
       json: { name: "Abdur Rahman", email: demo.business.email, password: demo.business.password },
       expect: 201,
@@ -14,7 +14,7 @@ export async function run(t) {
     s.eq("registered role", response.body?.user?.role, "admin");
   });
 
-  await t.step("02.02", "একই ইমেইলে ডুপ্লিকেট রেজিস্ট্রেশন প্রত্যাখ্যান", async (s) => {
+  await t.step("02.02", "Duplicate registration with the same email is rejected", async (s) => {
     await s.post("/api/v1/auth/register", {
       json: { name: "Duplicate", email: demo.business.email, password: demo.business.password },
       expect: 409,
@@ -22,7 +22,7 @@ export async function run(t) {
     });
   });
 
-  await t.step("02.03", "ভুল ইমেইল ও ছোট পাসওয়ার্ড যাচাই", async (s) => {
+  await t.step("02.03", "Bad email & short password validation", async (s) => {
     const response = await s.post("/api/v1/auth/register", {
       json: { name: "", email: "not-an-email", password: "tiny" },
       expect: 422,
@@ -31,7 +31,7 @@ export async function run(t) {
     s.truthy("validation details included", Array.isArray(response.body?.error?.details) && response.body.error.details.length > 0);
   });
 
-  await t.step("02.04", "ভুল পাসওয়ার্ডে লগইন ব্যর্থ", async (s) => {
+  await t.step("02.04", "Login fails with wrong password", async (s) => {
     await s.post("/api/v1/auth/login", {
       json: { email: demo.business.email, password: "Wrong@2026" },
       expect: 401,
@@ -39,7 +39,7 @@ export async function run(t) {
     });
   });
 
-  await t.step("02.05", "সঠিক পরিচয়ে লগইন", async (s) => {
+  await t.step("02.05", "Login with correct credentials", async (s) => {
     const response = await s.post("/api/v1/auth/login", {
       json: { email: demo.business.email, password: demo.business.password },
       expect: 200,
@@ -48,18 +48,18 @@ export async function run(t) {
     s.truthy("positive token expiry", Number(response.body?.expires_in) > 0);
   });
 
-  await t.step("02.06", "লগইন করা Admin-এর প্রোফাইল ও মেনু", async (s) => {
+  await t.step("02.06", "Logged-in Admin profile & menus", async (s) => {
     const response = await s.get("/api/v1/auth/me", { token: ctx.admin, expect: 200 });
     s.eq("Admin role", response.body?.user?.role, "admin");
     s.eq("default menu count", response.body?.menus?.length, 15);
   });
 
-  await t.step("02.07", "অনুপস্থিত ও ভুল টোকেন প্রত্যাখ্যান", async (s) => {
+  await t.step("02.07", "Missing & wrong tokens rejected", async (s) => {
     await s.get("/api/v1/auth/me", { expect: 401, errorCode: "not_authenticated" });
     await s.get("/api/v1/auth/me", { token: "invalid-token", expect: 401, errorCode: "invalid_token" });
   });
 
-  await t.step("02.08", "মাল্টি-টেন্যান্ট পরীক্ষার দ্বিতীয় বিজনেস", async (s) => {
+  await t.step("02.08", "Second business for multi-tenant testing", async (s) => {
     const response = await s.post("/api/v1/auth/register", {
       json: { name: demo.secondBusiness.name, email: demo.secondBusiness.email, password: demo.secondBusiness.password },
       expect: 201,

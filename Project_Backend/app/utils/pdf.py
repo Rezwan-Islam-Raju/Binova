@@ -1,6 +1,6 @@
-"""ইনভয়েস PDF: Standard (A4) ও Thermal (৮০ মিমি রসিদ)।
+"""Invoice PDF: Standard (A4) and Thermal (80 mm receipt).
 
-শুধু PDF বানায়; ডেটা আসে services/invoice_service.py থেকে (এখানে ডেটাবেস নেই)।
+Only builds the PDF; data comes from services/invoice_service.py (no database access here).
 """
 
 from dataclasses import dataclass, field
@@ -85,7 +85,7 @@ def _logo(url: str | None, max_w: float, max_h: float) -> Image | None:
         scale = min(max_w / img.imageWidth, max_h / img.imageHeight, 1)
         img.drawWidth, img.drawHeight = img.imageWidth * scale, img.imageHeight * scale
         return img
-    except Exception:  # ভাঙা ছবি হলে লোগো ছাড়াই PDF
+    except Exception:  # if the image is broken, build the PDF without a logo
         return None
 
 
@@ -174,7 +174,7 @@ def _standard(inv: PdfInvoice) -> bytes:
     return buffer.getvalue()
 
 
-# ---------- Thermal (৮০ মিমি) ----------
+# ---------- Thermal (80 mm) ----------
 
 
 def _thermal(inv: PdfInvoice) -> bytes:

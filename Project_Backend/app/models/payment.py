@@ -25,7 +25,7 @@ class CustomerPayment(IdMixin, TimestampMixin, Base):
 
     tenant_id: Mapped[int] = tenant_fk("customer_payments")
     invoice_id: Mapped[int] = fk("sales_invoices.id", "fk_customer_payments_invoice", ondelete="RESTRICT")
-    # ইনভয়েসের customer_id-এর সমান হবে (অ্যাপ লেভেল)
+    # Must equal the invoice's customer_id (app level)
     customer_id: Mapped[int] = fk("customers.id", "fk_customer_payments_customer", ondelete="RESTRICT")
     payment_method_id: Mapped[int] = fk("payment_methods.id", "fk_customer_payments_method")
     amount: Mapped[Decimal] = money(default=False)

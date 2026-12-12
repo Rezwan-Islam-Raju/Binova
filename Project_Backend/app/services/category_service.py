@@ -1,7 +1,7 @@
-"""প্রোডাক্ট ক্যাটাগরির বিজনেস লজিক (মডিউল ৬)।
+"""Business logic for product categories (Module 6).
 
-নিয়ম: নাম কেস-ইনসেনসিটিভ ইউনিক; ইমেজ অপশনাল; Drag & Drop ক্রম (position);
-প্রোডাক্ট থাকলে ডিলিট নয়।
+Rules: names are case-insensitive unique; image is optional; Drag & Drop order (position);
+can't be deleted if it has products.
 """
 
 from fastapi import UploadFile
@@ -48,7 +48,7 @@ def get_category(db: Session, tenant_id: int, category_id: int) -> Category:
 
 def create_category(db: Session, tenant_id: int, name: str) -> Category:
     _ensure_name_free(db, tenant_id, name)
-    # নতুন ক্যাটাগরি তালিকার শেষে
+    # New category goes to the end of the list
     last = db.scalar(select(func.max(Category.position)).where(Category.tenant_id == tenant_id)) or 0
     category = Category(tenant_id=tenant_id, name=name, position=last + 1)
     db.add(category)
@@ -103,9 +103,9 @@ def remove_image(db: Session, tenant_id: int, category_id: int) -> Category:
 
 
 def reorder(db: Session, tenant_id: int, ids: list[int]) -> list[Category]:
-    """Drag & Drop-এর পর পুরো ক্রম একসাথে সেভ (একটা ট্রানজেকশনে)।
+    """Save the whole order at once after Drag & Drop (in a single transaction).
 
-    টেন্যান্টের সব ক্যাটাগরির id ঠিক একবার করে দিতে হবে।
+    Every category id of the tenant must be sent exactly once.
     """
     categories = {c.id: c for c in db.scalars(select(Category).where(Category.tenant_id == tenant_id))}
     if len(ids) != len(set(ids)) or set(ids) != set(categories):
